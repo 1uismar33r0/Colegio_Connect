@@ -24,7 +24,7 @@ class FlywayUpgradeIntegrationTest {
     @Autowired private DataSource dataSource;
 
     @Test
-    void v5IdentityAndAuditDataSurvivesDashboardMigrations() {
+    void v5IdentityAndAuditDataSurvivesDashboardAndLifecycleMigrations() {
         String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
         flyway(schema, MigrationVersion.fromVersion("5")).migrate();
 
@@ -76,7 +76,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("8");
+                String.class)).isEqualTo("9");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();
@@ -87,8 +87,8 @@ class FlywayUpgradeIntegrationTest {
         }
 
         assertThat(jdbc.queryForObject(
-                "SELECT count(*) FROM " + schema + ".audit_log WHERE id = ?",
-                Integer.class, auditId)).isEqualTo(1);
+                "SELECT action FROM " + schema + ".audit_log WHERE id = ?",
+                String.class, auditId)).isEqualTo("ORGANIZATION_APPROVED");
     }
 
     private Flyway flyway(String schema, MigrationVersion target) {

@@ -45,6 +45,15 @@ public class DashboardAccess {
         return organization;
     }
 
+    public void requireApprovedCompany(UUID actorId, UUID organizationId) {
+        Organization organization = require(actorId, organizationId,
+                AccountType.EXTERNAL_ORGANIZATION, Role.COMPANY);
+        if (organization.getOrgType() != OrgType.EXTERNAL_COMPANY
+                || organization.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw denied();
+        }
+    }
+
     public UUID resolveOfficeId(UUID actorId, UUID selectedId) {
         return resolveOffice(actorId, selectedId);
     }
