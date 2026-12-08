@@ -76,7 +76,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("10");
+                String.class)).isEqualTo("11");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();
@@ -92,7 +92,7 @@ class FlywayUpgradeIntegrationTest {
     }
 
     @Test
-    void v10FlagsOnlyThePosterOfAHistoricallyRemovedListing() {
+    void upgradeRestoresPosterFlagsAndOnlyDistinctApprovalsAfterTheLastCompanyRemoval() {
         String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
         flyway(schema, MigrationVersion.fromVersion("9")).migrate();
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
@@ -112,7 +112,8 @@ class FlywayUpgradeIntegrationTest {
                 + "organization_id, title, summary, opportunity_type, trust_label, status, posted_at, closes_at) "
                 + "VALUES (?, ?, ?, ?, 'Synthetic summary', 'JOB', 'APPROVED_EXTERNAL_COMPANY', ?, "
                 + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '1 day')";
-        jdbc.update(insertListing, UUID.randomUUID(), removedPoster, company, "Removed job", "REMOVED");
+        UUID removed = UUID.randomUUID();
+        jdbc.update(insertListing, removed, removedPoster, company, "Removed job", "REMOVED");
         jdbc.update(insertListing, UUID.randomUUID(), hiddenPoster, company, "Hidden job", "HIDDEN");
         UUID reportedListing = UUID.randomUUID();
         jdbc.update(insertListing, reportedListing, reportedPoster, company, "Reported job", "PUBLISHED");
@@ -131,6 +132,25 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForList(listingRows, String.class)).containsExactlyElementsOf(originalListings);
         assertThat(jdbc.queryForObject("SELECT status FROM " + schema + ".listing_reports WHERE listing_id = ?",
                 String.class, reportedListing)).isEqualTo("OPEN");
+
+        String audit = "INSERT INTO " + schema + ".audit_log (actor_id, action, target_type, target_id, occurred_at)"
+                + " VALUES (?, ?, 'LISTING', ?, CAST(? AS timestamptz))";
+        UUID old = UUID.randomUUID();
+        jdbc.update(insertListing, old, reportedPoster, company, "Old approval", "CLOSED");
+        jdbc.update(audit, hiddenPoster, "LISTING_APPROVED", old, "2026-11-01T00:00:00Z");
+        jdbc.update(audit, hiddenPoster, "LISTING_REMOVED", removed, "2026-11-02T00:00:00Z");
+        jdbc.update(audit, hiddenPoster, "LISTING_APPROVED", reportedListing, "2026-11-03T00:00:00Z");
+        jdbc.update(audit, hiddenPoster, "LISTING_APPROVED", reportedListing, "2026-11-04T00:00:00Z");
+        UUID undocumented = UUID.randomUUID();
+        jdbc.update("INSERT INTO " + schema + ".organizations (id, name, org_type, approval_status) "
+                + "VALUES (?, 'Undated removal', 'EXTERNAL_COMPANY', 'APPROVED')", undocumented);
+        jdbc.update(insertListing, UUID.randomUUID(), removedPoster, undocumented, "Legacy removal", "REMOVED");
+        UUID ambiguous = UUID.randomUUID();
+        jdbc.update(insertListing, ambiguous, reportedPoster, undocumented, "Approval", "PUBLISHED");
+        jdbc.update(audit, hiddenPoster, "LISTING_APPROVED", ambiguous, "2026-11-04T00:00:00Z");
+        flyway(schema, null).migrate();
+        assertThat(jdbc.queryForList("SELECT listing_id FROM " + schema + ".company_listing_credits",
+                UUID.class)).containsExactly(reportedListing);
     }
 
     private Flyway flyway(String schema, MigrationVersion target) {

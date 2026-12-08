@@ -61,13 +61,23 @@ abstract class ListingLifecycleFixtures extends NegativeAuthorizationTestHarness
     }
 
     Publisher company(ApprovalStatus status) {
-        User user = new User("company@example.com", passwordEncoder.encode(TEST_PASSWORD),
+        return companyMember("company@example.com", organization("Synthetic company", OrgType.EXTERNAL_COMPANY, status));
+    }
+
+    Publisher companyMember(String email, Organization org) {
+        User user = new User(email, passwordEncoder.encode(TEST_PASSWORD),
                 AccountType.EXTERNAL_ORGANIZATION);
         user.setEmailVerified(true);
         userRepository.saveAndFlush(user);
-        Organization org = organization("Synthetic company", OrgType.EXTERNAL_COMPANY, status);
         assign(user, Role.COMPANY, org);
         return new Publisher(user, org, null, "APPROVED_EXTERNAL_COMPANY");
+    }
+
+    UUID approveNewListing(Publisher owner, UUID moderator) {
+        UUID draft = listing(owner, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(owner.id(), draft)).isEqualTo(ListingStatus.IN_REVIEW);
+        assertThat(lifecycle.moderate(moderator, draft, ListingModeration.APPROVE)).isEqualTo(ListingStatus.PUBLISHED);
+        return draft;
     }
 
     Publisher student() {

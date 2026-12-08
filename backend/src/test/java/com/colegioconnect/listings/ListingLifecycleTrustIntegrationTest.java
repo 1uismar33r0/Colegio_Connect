@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.organizations.entity.ApprovalStatus;
+import com.colegioconnect.organizations.entity.OrgType;
 import com.colegioconnect.organizations.entity.Role;
 
 @SpringBootTest(properties = "app.listings.close-cron=-")
@@ -86,6 +87,71 @@ class ListingLifecycleTrustIntegrationTest extends ListingLifecycleFixtures {
         lifecycle.moderate(moderator, first, APPROVE);
         assertThat(lifecycle.submit(poster.id(), second)).isEqualTo(IN_REVIEW);
         assertThat(visible()).containsExactly(first);
+    }
+
+    @Test
+    void thirdDistinctModeratedPublicationUnlocksCompanySubmissions() {
+        Publisher poster = company(ApprovalStatus.APPROVED);
+        UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        UUID first = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), first)).isEqualTo(IN_REVIEW);
+        lifecycle.moderate(mod, first, REJECT);
+        lifecycle.reopenDraft(poster.id(), first);
+        assertThat(lifecycle.submit(poster.id(), first)).isEqualTo(IN_REVIEW);
+        lifecycle.moderate(mod, first, APPROVE);
+        expectStatus(HttpStatus.CONFLICT, () -> lifecycle.moderate(mod, first, APPROVE));
+        lifecycle.close(poster.id(), first);
+        lifecycle.renew(poster.id(), first, FUTURE);
+        lifecycle.moderate(mod, first, HIDE);
+        lifecycle.moderate(mod, first, CLEAR);
+        for (int i = 0; i < 2; i++) {
+            UUID next = listing(poster, "DRAFT", "JOB", FUTURE);
+            assertThat(lifecycle.submit(poster.id(), next)).isEqualTo(IN_REVIEW);
+            lifecycle.moderate(mod, next, APPROVE);
+        }
+        jdbc.update("INSERT INTO listing_reports (listing_id, reporter_user_id, detail, status) "
+                + "VALUES (?, ?, 'Synthetic report', 'OPEN')", first, mod);
+        UUID direct = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), direct)).isEqualTo(PUBLISHED);
+        assertThat(visible()).contains(direct);
+    }
+
+    @Test
+    void resetIsCompanyScopedAndPosterMustBeClearedSeparatelyAcrossMemberships() {
+        Publisher responsible = company(ApprovalStatus.APPROVED);
+        Publisher colleague = companyMember("colleague@example.com", responsible.org());
+        var otherCompany = organization("Other company",
+                OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
+        assign(responsible.user(), Role.COMPANY, otherCompany);
+        Publisher elsewhere = new Publisher(responsible.user(), otherCompany, null, responsible.trustLabel());
+        UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        UUID violation = approveNewListing(responsible, mod);
+        approveNewListing(colleague, mod);
+        approveNewListing(colleague, mod);
+        for (int i = 0; i < 3; i++) approveNewListing(elsewhere, mod);
+        assertThat(submitNew(colleague)).isEqualTo(PUBLISHED);
+        lifecycle.moderate(mod, violation, HIDE);
+        lifecycle.moderate(mod, violation, REMOVE);
+        assertThat(submitNew(elsewhere)).isEqualTo(IN_REVIEW);
+        expectStatus(HttpStatus.FORBIDDEN, () -> lifecycle.clearPosterFlag(colleague.id(), responsible.id()));
+        for (int i = 0; i < 3; i++) approveNewListing(colleague, mod);
+        assertThat(submitNew(colleague)).isEqualTo(PUBLISHED);
+        assertThat(submitNew(responsible)).isEqualTo(IN_REVIEW);
+        transactions.executeWithoutResult(tx -> {
+            lifecycle.clearPosterFlag(mod, responsible.id());
+            tx.setRollbackOnly();
+        });
+        assertThat(submitNew(responsible)).isEqualTo(IN_REVIEW);
+        lifecycle.clearPosterFlag(mod, responsible.id());
+        expectStatus(HttpStatus.CONFLICT, () -> lifecycle.clearPosterFlag(mod, responsible.id()));
+        assertThat(jdbc.queryForList("SELECT actor_id FROM audit_log WHERE action = 'POSTER_FLAG_CLEARED' "
+                + "AND target_type = 'USER' AND target_id = ?", UUID.class, responsible.id())).containsExactly(mod);
+        assertThat(submitNew(responsible)).isEqualTo(PUBLISHED);
+        assertThat(submitNew(elsewhere)).isEqualTo(PUBLISHED);
+    }
+
+    private ListingStatus submitNew(Publisher poster) {
+        return lifecycle.submit(poster.id(), listing(poster, "DRAFT", "JOB", FUTURE));
     }
 
     @Test

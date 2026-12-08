@@ -1144,6 +1144,7 @@
               "LISTING_CLEARED",
               "LISTING_HIDDEN",
               "LISTING_REMOVED",
+              "POSTER_FLAG_CLEARED",
               "ACCOUNT_SUSPENDED",
               "SPONSORSHIP_ACCEPTED"
             ]

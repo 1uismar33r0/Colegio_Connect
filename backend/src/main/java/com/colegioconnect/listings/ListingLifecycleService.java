@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.colegioconnect.audit.AuditService;
+import com.colegioconnect.audit.AuditAction;
 import com.colegioconnect.audit.AuditTargetType;
 import com.colegioconnect.security.AuthorizationPolicy;
 
@@ -38,7 +39,7 @@ public class ListingLifecycleService {
 
     public ListingStatus submit(UUID actorId, UUID listingId) {
         LifecycleListing listing = lockPostedListing(actorId, listingId);
-        boolean direct = trust.hasUnflaggedInstitutionalMembership(actorId, listingId);
+        boolean direct = trust.permitsDirectPublication(listing);
         // The flag/membership lock can wait for moderation or revocation. Authorize after the wait.
         requireEligiblePublisher(listing);
         ListingTransition action = direct ? ListingTransition.PUBLISH_TRUSTED : ListingTransition.SUBMIT_FOR_REVIEW;
@@ -64,17 +65,31 @@ public class ListingLifecycleService {
     public ListingStatus moderate(UUID actorId, UUID listingId, ListingModeration action) {
         if (actorId == null || !authorization.canModerateUser(actorId)) throw denied();
         LifecycleListing listing = lock(listingId, null);
+        boolean affectsCompany = (action == ListingModeration.APPROVE || action == ListingModeration.REMOVE)
+                && trust.lockCompanyForModeration(listing.organizationId());
         // Revocation or suspension may have committed while this command waited for the row.
         if (!authorization.canModerateUser(actorId)) throw denied();
         if (action == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a moderation action.");
         }
         ListingStatus result = apply(listing, action.transition, listing.deadline());
+        if (affectsCompany && action == ListingModeration.APPROVE) trust.creditApproval(listing);
         if (action == ListingModeration.REMOVE) {
+            if (affectsCompany) trust.resetCompany(listing.organizationId());
             trust.flagForConfirmedViolation(listing.publisherId());
         }
         audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
         return result;
+    }
+
+    public void clearPosterFlag(UUID actorId, UUID posterId) {
+        if (actorId == null || !authorization.canModerateUser(actorId)) throw denied();
+        int cleared = jdbc.update("""
+                UPDATE users SET listing_review_required = FALSE WHERE id = ? AND listing_review_required
+                """, posterId);
+        if (!authorization.canModerateUser(actorId)) throw denied();
+        if (cleared == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "No active poster flag to clear.");
+        audit.record(actorId, AuditAction.POSTER_FLAG_CLEARED, AuditTargetType.USER, posterId);
     }
 
     /** PostgreSQL rechecks the status and deadline after waiting for a competing row update. */

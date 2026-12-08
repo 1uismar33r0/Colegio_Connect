@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.colegioconnect.TestcontainersConfiguration;
+import com.colegioconnect.organizations.entity.ApprovalStatus;
 import com.colegioconnect.organizations.entity.Role;
 
 @SpringBootTest(properties = "app.listings.close-cron=-")
@@ -91,6 +92,44 @@ class ListingLifecycleConcurrencyIntegrationTest extends ListingLifecycleFixture
                 () -> lifecycle.submit(poster.id(), draft), () -> {});
         assertThat(result).isEqualTo(ListingStatus.IN_REVIEW);
         assertThat(visible()).isEmpty();
+    }
+
+    @Test
+    void colleagueSubmissionWaitsForThirdApprovalAndForCompanyReset() throws Exception {
+        Publisher owner = company(ApprovalStatus.APPROVED);
+        Publisher colleague = companyMember("peer@example.com", owner.org());
+        UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        UUID first = approveNewListing(owner, mod);
+        approveNewListing(colleague, mod);
+        UUID third = listing(owner, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(owner.id(), third)).isEqualTo(ListingStatus.IN_REVIEW);
+        UUID waiting = listing(colleague, "DRAFT", "JOB", FUTURE);
+        assertThat(whileLocked(() -> lifecycle.moderate(mod, third, ListingModeration.APPROVE),
+                () -> lifecycle.submit(colleague.id(), waiting), () -> {})).isEqualTo(ListingStatus.PUBLISHED);
+        lifecycle.moderate(mod, first, ListingModeration.HIDE);
+        UUID afterReset = listing(colleague, "DRAFT", "JOB", FUTURE);
+        assertThat(whileLocked(() -> lifecycle.moderate(mod, first, ListingModeration.REMOVE),
+                () -> lifecycle.submit(colleague.id(), afterReset), () -> {})).isEqualTo(ListingStatus.IN_REVIEW);
+        assertThat(visible()).doesNotContain(first, afterReset);
+    }
+
+    @Test
+    void approvalWaitingOnRemovalStartsTheFreshCompanyHistory() throws Exception {
+        Publisher owner = company(ApprovalStatus.APPROVED);
+        Publisher peer = companyMember("peer@example.com", owner.org());
+        UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        UUID removed = approveNewListing(owner, mod);
+        approveNewListing(peer, mod);
+        UUID pending = listing(peer, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(peer.id(), pending)).isEqualTo(ListingStatus.IN_REVIEW);
+        lifecycle.moderate(mod, removed, ListingModeration.HIDE);
+        assertThat(whileLocked(() -> lifecycle.moderate(mod, removed, ListingModeration.REMOVE),
+                () -> lifecycle.moderate(mod, pending, ListingModeration.APPROVE), () -> {}))
+                .isEqualTo(ListingStatus.PUBLISHED);
+        approveNewListing(peer, mod);
+        approveNewListing(peer, mod);
+        assertThat(lifecycle.submit(peer.id(), listing(peer, "DRAFT", "JOB", FUTURE)))
+                .isEqualTo(ListingStatus.PUBLISHED);
     }
 
     @Test

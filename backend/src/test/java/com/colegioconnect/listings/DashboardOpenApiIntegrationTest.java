@@ -37,6 +37,8 @@ class DashboardOpenApiIntegrationTest {
             assertThat(paths.path(route).has("get")).as(route).isTrue();
         }
         JsonNode schemas = api.path("components").path("schemas");
+        assertThat(schemas.path("AuditEventResponse").path("properties").path("action").path("enum"))
+                .anyMatch(value -> "POSTER_FLAG_CLEARED".equals(value.asText()));
         assertProperties(schemas, "FeedItem", "id", "title", "source", "sourceLabel", "postedAt",
                 "type", "summary", "tags");
         assertProperties(schemas, "StudentActivityResponse", "activeResponses", "saved");

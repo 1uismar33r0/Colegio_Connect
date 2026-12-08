@@ -16,6 +16,7 @@ const ACTION_LABEL: Record<NonNullable<AuditEvent['action']>, string> = {
   LISTING_CLEARED: 'Listing cleared',
   LISTING_HIDDEN: 'Listing hidden',
   LISTING_REMOVED: 'Listing removed',
+  POSTER_FLAG_CLEARED: 'Poster review flag cleared',
   ACCOUNT_SUSPENDED: 'Account suspended',
   SPONSORSHIP_ACCEPTED: 'Sponsorship accepted',
 }
