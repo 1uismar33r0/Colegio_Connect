@@ -142,6 +142,33 @@ class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
     }
 
     @Test
+    void moderatorCanClearExpiredListingAfterPublisherLosesMembership() {
+        Publisher poster = office();
+        UUID moderator = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        User colleague = activeVerifiedUser("replacement@upr.edu");
+        assign(colleague, Role.INSTITUTIONAL, poster.org());
+        UUID expired = listing(poster, "HIDDEN", "JOB", NOW.minusSeconds(1));
+        UUID unexpired = listing(poster, "HIDDEN", "JOB", FUTURE);
+        jdbc.update("DELETE FROM role_assignments WHERE user_id = ? AND organization_id = ?",
+                poster.id(), poster.org().getId());
+
+        expectStatus(FORBIDDEN, () -> lifecycle.moderate(colleague.getId(), expired, CLEAR));
+        expectStatus(FORBIDDEN, () -> lifecycle.moderate(moderator, unexpired, CLEAR));
+        assertThat(state(unexpired)).isEqualTo("HIDDEN");
+        assertThat(lifecycle.moderate(moderator, expired, CLEAR)).isEqualTo(CLOSED);
+        assertThat(state(expired)).isEqualTo("CLOSED");
+        assertThat(dates(expired)).isEqualTo(new Dates(PAST, NOW.minusSeconds(1)));
+        expectStatus(FORBIDDEN, () -> lifecycle.renew(poster.id(), expired, FUTURE));
+        expectStatus(FORBIDDEN, () -> lifecycle.renew(colleague.getId(), expired, FUTURE));
+        assertThat(visible()).isEmpty();
+        assertThat(jdbc.queryForList("""
+                SELECT action FROM audit_log WHERE actor_id = ? AND target_type = 'LISTING' AND target_id = ?
+                   AND occurred_at IS NOT NULL
+                """, String.class, moderator, expired)).containsExactly("LISTING_CLEARED");
+        assertThat(auditEventRepository.count()).isOne();
+    }
+
+    @Test
     void publicationAndRenewalRequireFutureDeadlines() {
         Publisher owner = office();
         UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
@@ -223,14 +250,23 @@ class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
     }
 
     @Test
-    void studentSubmissionRequiresCurrentTeamOwner() {
+    void teamOwnershipTransferDoesNotTransferListingWriteAccess() {
         Publisher owner = student();
         UUID id = listing(owner, "DRAFT", "CAPSTONE", FUTURE);
+        UUID published = listing(owner, "PUBLISHED", "CAPSTONE", FUTURE);
+        UUID closed = listing(owner, "CLOSED", "CAPSTONE", PAST);
+        assertThat(visible()).containsExactly(published);
         User other = activeVerifiedUser("other.student@upr.edu", Role.STUDENT);
         jdbc.update("UPDATE capstone_teams SET owner_user_id = ? WHERE id = ?", other.getId(), owner.team());
-        expectStatus(FORBIDDEN, () -> lifecycle.submit(owner.id(), id));
-        expectStatus(FORBIDDEN, () -> lifecycle.submit(other.getId(), id));
+        for (UUID actor : List.of(owner.id(), other.getId())) {
+            expectStatus(FORBIDDEN, () -> lifecycle.submit(actor, id));
+            expectStatus(FORBIDDEN, () -> lifecycle.close(actor, published));
+            expectStatus(FORBIDDEN, () -> lifecycle.renew(actor, closed, FUTURE));
+        }
         assertThat(state(id)).isEqualTo("DRAFT");
+        assertThat(state(published)).isEqualTo("PUBLISHED");
+        assertThat(state(closed)).isEqualTo("CLOSED");
+        assertThat(visible()).isEmpty();
     }
 
     @Test
@@ -285,11 +321,18 @@ class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
         Publisher owner = office();
         UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
         UUID id = listing(owner, "PUBLISHED", "JOB", FUTURE);
-        jdbc.execute("ALTER TABLE audit_log ADD CONSTRAINT synthetic_audit_failure CHECK (action <> 'LISTING_HIDDEN')");
+        UUID expired = listing(owner, "HIDDEN", "JOB", PAST);
+        jdbc.execute("""
+                ALTER TABLE audit_log ADD CONSTRAINT synthetic_audit_failure
+                CHECK (action NOT IN ('LISTING_HIDDEN', 'LISTING_CLEARED'))
+                """);
         try {
             assertThatThrownBy(() -> lifecycle.moderate(mod, id, HIDE))
                     .hasRootCauseInstanceOf(java.sql.SQLException.class);
             assertThat(state(id)).isEqualTo("PUBLISHED");
+            assertThatThrownBy(() -> lifecycle.moderate(mod, expired, CLEAR))
+                    .hasRootCauseInstanceOf(java.sql.SQLException.class);
+            assertThat(state(expired)).isEqualTo("HIDDEN");
             assertThat(visible()).containsExactly(id);
             assertThat(auditEventRepository.count()).isZero();
         } finally {

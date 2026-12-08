@@ -69,9 +69,6 @@ public class ListingLifecycleService {
         if (action == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a moderation action.");
         }
-        if (action == ListingModeration.APPROVE || action == ListingModeration.CLEAR) {
-            requireEligiblePublisher(listing);
-        }
         ListingStatus result = apply(listing, action.transition, listing.deadline());
         audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
         return result;
@@ -92,23 +89,25 @@ public class ListingLifecycleService {
 
     private ListingStatus apply(LifecycleListing listing, ListingTransition action, Instant deadline) {
         ListingStatus target = action.apply(listing.status());
+        Instant now = now();
+        if (action == ListingTransition.CLEAR && deadline != null && !deadline.isAfter(now)) {
+            // Resolve both Figure 4 edges under the row lock. Only CLOSED becomes observable.
+            target = ListingTransition.CLOSE.apply(target);
+        }
         if (target != ListingStatus.PUBLISHED) {
             setStatus(listing.id(), target);
             return target;
         }
-        Instant now = now();
-        if (deadline == null || (action != ListingTransition.CLEAR && !deadline.isAfter(now))) {
+        if (action == ListingTransition.APPROVE || action == ListingTransition.CLEAR) {
+            requireEligiblePublisher(listing);
+        }
+        if (deadline == null || !deadline.isAfter(now)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Publication requires a future deadline.");
         }
         jdbc.update("""
                 UPDATE listings SET status = ?, posted_at = COALESCE(posted_at, ?), closes_at = ?
                  WHERE id = ?
                 """, target.name(), Timestamp.from(now), Timestamp.from(deadline), listing.id());
-        if (!deadline.isAfter(now)) {
-            // A cleared listing retains its deadline. Apply the ordinary expiry edge before commit.
-            target = ListingTransition.CLOSE.apply(target);
-            setStatus(listing.id(), target);
-        }
         return target;
     }
 

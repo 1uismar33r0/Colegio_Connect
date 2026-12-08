@@ -24,6 +24,20 @@ The fixed-clock cases exercise public service commands, persisted status and dat
 
 Automated review identified the V8-specific upgrade assertion and a lookup that could reveal another publisher's listing. The tested revision updates the migration check, scopes the owner lookup, and rechecks moderator authority after waiting for the listing. The UI verification covers the audit reader. End-to-end publishing (#18/#20), trust decisions (#17), reporting and moderation (#37/#39), paired team review of authorization, and hosted CI remain pending.
 
+#### Review of ownership and expired clearance · December 8, 2026
+
+The reviewed range was `0397d98..4c92eeb`. The backend and frontend Git tree IDs at `4c92eeb` exactly matched tested commit `62c6e7f`. The eight-file documentation commit added the lifecycle contract and implementation plan and updated the development log, status, traceability, midterm index, authorization matrix and this evidence register. The saved Maven summaries confirm the earlier 89 focused and 201 full tests passed on that code.
+
+On the additional case where a hidden listing had expired **and** the poster had lost membership, the authorized moderator's clearance returned 403 on the reviewed code. The focused regression failed before the fix. After the fix it verified CLOSED, preserved dates, an empty feed and exactly one LISTING_CLEARED with actor, target and timestamp. Audit insertion failure leaves the listing HIDDEN. A future-dated clearance still requires an eligible publisher. The team transfer regression exercises the former and successor team owners against the same listing. The [ownership decision for Gabriel](../listings/lifecycle.md#ownership-trust-and-time) remains open.
+
+Rerun on the corrected sources, using the same Windows Java 25 / PostgreSQL 18.6 Testcontainers environment as above. Relative to `4c92eeb`, the changed backend blobs are `b1c3cd2d486799c8afd662d952e113e5f970c7a0` (service) and `ee83db2a13ac338228cd8e1c928213e60b88cd4b` (integration test).
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest' test` | 93/93 passed, including 3 discovery tests |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 202/202 passed, zero failures, errors or skips |
+| `npm.cmd test` from `frontend` | 177/177 passed in 20 files |
+
 <a id="te-00"></a>
 
 ### TE-00 — Main source inventory
