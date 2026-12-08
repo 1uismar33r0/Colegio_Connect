@@ -40,11 +40,11 @@ public class ReviewQueueService {
                         rs.getLong("companies"), rs.getLong("reported_listings")
                 });
         List<ReviewQueueItem> items = jdbc.query("""
-                SELECT id, submission, submitted_by, reason, received_at
+                SELECT id, submission, submitted_by, trust_label, reason, received_at
                   FROM (
                     SELECT organization.id, organization.name AS submission,
                            organization.name AS submitted_by,
-                           'NEW_ORGANIZATION' AS reason,
+                           NULL AS trust_label, 'NEW_ORGANIZATION' AS reason,
                            organization.review_received_at AS received_at
                       FROM organizations organization
                      WHERE organization.org_type = 'EXTERNAL_COMPANY'
@@ -52,7 +52,7 @@ public class ReviewQueueService {
                     UNION ALL
                     SELECT listing.id, listing.title AS submission,
                            organization.name AS submitted_by,
-                           'REPORTED_LISTING' AS reason,
+                           listing.trust_label, 'REPORTED_LISTING' AS reason,
                            max(report.received_at) AS received_at
                       FROM listing_reports report
                       JOIN listings listing ON listing.id = report.listing_id
@@ -63,12 +63,16 @@ public class ReviewQueueService {
                  ORDER BY received_at DESC NULLS LAST, id DESC
                  LIMIT :size OFFSET :offset
                 """, Map.of("size", size, "offset", (long) page * size),
-                (rs, rowNumber) -> new ReviewQueueItem(
+                (rs, rowNumber) -> {
+                    String trustLabel = rs.getString("trust_label");
+                    return new ReviewQueueItem(
                         rs.getObject("id", UUID.class), rs.getString("submission"),
                         rs.getString("submitted_by"),
+                        trustLabel == null ? null : TrustLabel.valueOf(trustLabel).label(),
                         ReviewReason.valueOf(rs.getString("reason")),
                         rs.getObject("received_at", OffsetDateTime.class) == null ? null
-                                : rs.getObject("received_at", OffsetDateTime.class).toInstant()));
+                                : rs.getObject("received_at", OffsetDateTime.class).toInstant());
+                });
         return new ReviewQueueResponse(
                 new ReviewQueueStats(counts[0] + counts[1], counts[1], counts[0]), items);
     }

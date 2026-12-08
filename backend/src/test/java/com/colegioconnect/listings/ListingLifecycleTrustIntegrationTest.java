@@ -2,58 +2,105 @@ package com.colegioconnect.listings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static com.colegioconnect.listings.ListingModeration.*;
+import static com.colegioconnect.listings.ListingStatus.*;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.organizations.entity.ApprovalStatus;
+import com.colegioconnect.organizations.entity.Role;
 
 @SpringBootTest(properties = "app.listings.close-cron=-")
 @AutoConfigureMockMvc
 @Import({TestcontainersConfiguration.class, ListingLifecycleFixtures.FixedTime.class})
 class ListingLifecycleTrustIntegrationTest extends ListingLifecycleFixtures {
-    // Test-scope substitute for #17. Production has no trusted-publisher decision yet.
-    @MockitoBean ListingPublicationPolicy policy;
+    @Autowired TransactionTemplate transactions;
 
     @Test
-    void positiveDecisionPublishesEligibleOfficeAndCompanyOnly() {
-        for (Publisher owner : List.of(office(), company(ApprovalStatus.APPROVED))) {
-            UUID trusted = listing(owner, "DRAFT", "JOB", FUTURE);
-            UUID needsReview = listing(owner, "DRAFT", "JOB", FUTURE);
-            when(policy.canPublishDirectly(owner.id(), trusted)).thenReturn(true);
+    void authorizedInstitutionPublishesUntilFlaggedForAConfirmedViolation() {
+        Publisher poster = office();
+        UUID moderator = activeVerifiedUser("moderator@upr.edu", Role.MODERATOR).getId();
+        UUID original = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), original)).isEqualTo(PUBLISHED);
+        assertThat(dates(original)).isEqualTo(new Dates(NOW, FUTURE));
+        assertThat(visible()).containsExactly(original);
+        lifecycle.moderate(moderator, original, HIDE);
+        UUID beforeConfirmation = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), beforeConfirmation)).isEqualTo(PUBLISHED);
+        lifecycle.moderate(moderator, original, REMOVE);
 
-            assertThat(lifecycle.submit(owner.id(), trusted)).isEqualTo(ListingStatus.PUBLISHED);
-            assertThat(state(trusted)).isEqualTo("PUBLISHED");
-            assertThat(dates(trusted)).isEqualTo(new Dates(NOW, FUTURE));
-            assertThat(lifecycle.submit(owner.id(), needsReview)).isEqualTo(ListingStatus.IN_REVIEW);
-            assertThat(visible()).contains(trusted).doesNotContain(needsReview);
-        }
+        UUID next = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), next)).isEqualTo(IN_REVIEW);
+        assertThat(state(next)).isEqualTo("IN_REVIEW");
+        assertThat(visible()).containsExactly(beforeConfirmation);
+        var colleague = activeVerifiedUser("colleague@upr.edu");
+        assign(colleague, Role.INSTITUTIONAL, poster.org());
+        Publisher other = new Publisher(colleague, poster.org(), null, poster.trustLabel());
+        UUID independent = listing(other, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(other.id(), independent)).isEqualTo(PUBLISHED);
     }
 
     @Test
-    void positiveDecisionStillRequiresStudentProjectReview() {
+    void displayMetadataCannotGrantPublisherRights() {
+        Publisher pending = company(ApprovalStatus.PENDING);
+        UUID id = listing(pending, "DRAFT", "JOB", FUTURE);
+        expectStatus(HttpStatus.FORBIDDEN, () -> lifecycle.submit(pending.id(), id));
+        pending.org().setApprovalStatus(ApprovalStatus.APPROVED);
+        organizationRepository.saveAndFlush(pending.org());
+        jdbc.update("UPDATE listings SET trust_label = 'VERIFIED_UPRM_INSTITUTION' WHERE id = ?", id);
+        expectStatus(HttpStatus.FORBIDDEN, () -> lifecycle.submit(pending.id(), id));
+        assertThat(state(id)).isEqualTo("DRAFT");
+        assertThat(visible()).isEmpty();
+    }
+
+    @Test
+    void withdrawnCompanyApprovalOverridesAnAlreadyLoadedOrganization() {
+        Publisher company = company(ApprovalStatus.APPROVED);
+        UUID draft = listing(company, "DRAFT", "JOB", FUTURE);
+        expectStatus(HttpStatus.FORBIDDEN, () -> transactions.executeWithoutResult(tx -> {
+            organizationRepository.findById(company.org().getId()).orElseThrow();
+            jdbc.update("UPDATE organizations SET approval_status = 'REJECTED' WHERE id = ?", company.org().getId());
+            lifecycle.submit(company.id(), draft);
+        }));
+        assertThat(state(draft)).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void companyStaysInReviewEvenAfterADistinctApprovedListing() {
+        Publisher poster = company(ApprovalStatus.APPROVED);
+        UUID first = listing(poster, "DRAFT", "JOB", FUTURE);
+        UUID second = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(poster.id(), first)).isEqualTo(IN_REVIEW);
+        assertThat(visible()).isEmpty();
+        UUID moderator = activeVerifiedUser("moderator@upr.edu", Role.MODERATOR).getId();
+        lifecycle.moderate(moderator, first, APPROVE);
+        assertThat(lifecycle.submit(poster.id(), second)).isEqualTo(IN_REVIEW);
+        assertThat(visible()).containsExactly(first);
+    }
+
+    @Test
+    void verifiedStudentProjectRequiresReview() {
         Publisher owner = student();
         UUID id = listing(owner, "DRAFT", "CAPSTONE", FUTURE);
-        when(policy.canPublishDirectly(owner.id(), id)).thenReturn(true);
         assertThat(lifecycle.submit(owner.id(), id)).isEqualTo(ListingStatus.IN_REVIEW);
         assertThat(state(id)).isEqualTo("IN_REVIEW");
         assertThat(visible()).isEmpty();
     }
 
     @Test
-    void positiveDecisionCannotPublishAnExpiredListing() {
+    void institutionalDirectPublicationRequiresAFutureDeadline() {
         Publisher owner = office();
         UUID id = listing(owner, "DRAFT", "JOB", NOW);
-        when(policy.canPublishDirectly(owner.id(), id)).thenReturn(true);
         assertThatThrownBy(() -> lifecycle.submit(owner.id(), id))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         error -> assertThat(error.getStatusCode().is4xxClientError()).isTrue());

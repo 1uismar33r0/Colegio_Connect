@@ -16,8 +16,8 @@ public record CompanyDashboardResponse(CompanyStats stats, List<CompanyActiveIte
                                ApprovalStatus approvalStatus) {
     }
 
-    @Schema(requiredProperties = {"id", "title", "type", "closesAt", "responses"})
-    public record CompanyActiveItem(UUID id, String title, String type,
+    @Schema(requiredProperties = {"id", "title", "type", "sourceLabel", "closesAt", "responses"})
+    public record CompanyActiveItem(UUID id, String title, String type, String sourceLabel,
                                     Instant closesAt, long responses) {
     }
 

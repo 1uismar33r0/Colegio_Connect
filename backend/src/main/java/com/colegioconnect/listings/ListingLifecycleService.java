@@ -4,7 +4,6 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -23,12 +22,12 @@ public class ListingLifecycleService {
     private final JdbcTemplate jdbc;
     private final DashboardAccess access;
     private final AuthorizationPolicy authorization;
-    private final Optional<ListingPublicationPolicy> trust;
+    private final ListingPublicationPolicy trust;
     private final AuditService audit;
     private final Clock clock;
 
     public ListingLifecycleService(JdbcTemplate jdbc, DashboardAccess access, AuthorizationPolicy authorization,
-                                   Optional<ListingPublicationPolicy> trust, AuditService audit, Clock clock) {
+                                   ListingPublicationPolicy trust, AuditService audit, Clock clock) {
         this.jdbc = jdbc;
         this.access = access;
         this.authorization = authorization;
@@ -38,9 +37,10 @@ public class ListingLifecycleService {
     }
 
     public ListingStatus submit(UUID actorId, UUID listingId) {
-        LifecycleListing listing = lockOwned(actorId, listingId);
-        boolean direct = listing.teamId() == null && trust
-                .map(policy -> policy.canPublishDirectly(actorId, listingId)).orElse(false);
+        LifecycleListing listing = lockPostedListing(actorId, listingId);
+        boolean direct = trust.hasUnflaggedInstitutionalMembership(actorId, listingId);
+        // The flag/membership lock can wait for moderation or revocation. Authorize after the wait.
+        requireEligiblePublisher(listing);
         ListingTransition action = direct ? ListingTransition.PUBLISH_TRUSTED : ListingTransition.SUBMIT_FOR_REVIEW;
         return apply(listing, action, listing.deadline());
     }
@@ -70,6 +70,9 @@ public class ListingLifecycleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a moderation action.");
         }
         ListingStatus result = apply(listing, action.transition, listing.deadline());
+        if (action == ListingModeration.REMOVE) {
+            trust.flagForConfirmedViolation(listing.publisherId());
+        }
         audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
         return result;
     }
@@ -116,10 +119,14 @@ public class ListingLifecycleService {
     }
 
     private LifecycleListing lockOwned(UUID actorId, UUID listingId) {
-        if (actorId == null) throw denied();
-        LifecycleListing listing = lock(listingId, actorId);
+        LifecycleListing listing = lockPostedListing(actorId, listingId);
         requireEligiblePublisher(listing);
         return listing;
+    }
+
+    private LifecycleListing lockPostedListing(UUID actorId, UUID listingId) {
+        if (actorId == null) throw denied();
+        return lock(listingId, actorId);
     }
 
     private LifecycleListing lock(UUID listingId, UUID requiredPublisher) {

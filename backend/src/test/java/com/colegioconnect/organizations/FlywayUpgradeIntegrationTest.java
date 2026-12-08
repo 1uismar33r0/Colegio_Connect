@@ -76,7 +76,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("9");
+                String.class)).isEqualTo("10");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();
@@ -89,6 +89,48 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT action FROM " + schema + ".audit_log WHERE id = ?",
                 String.class, auditId)).isEqualTo("ORGANIZATION_APPROVED");
+    }
+
+    @Test
+    void v10FlagsOnlyThePosterOfAHistoricallyRemovedListing() {
+        String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
+        flyway(schema, MigrationVersion.fromVersion("9")).migrate();
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID removedPoster = UUID.randomUUID();
+        UUID hiddenPoster = UUID.randomUUID();
+        UUID reportedPoster = UUID.randomUUID();
+        for (UUID poster : new UUID[] {removedPoster, hiddenPoster, reportedPoster}) {
+            jdbc.update("INSERT INTO " + schema + ".users "
+                            + "(id, email, password_hash, account_type, email_verified) "
+                            + "VALUES (?, ?, 'synthetic-hash', 'EXTERNAL_ORGANIZATION', TRUE)",
+                    poster, poster + "@example.com");
+        }
+        UUID company = UUID.randomUUID();
+        jdbc.update("INSERT INTO " + schema + ".organizations (id, name, org_type, approval_status) "
+                + "VALUES (?, 'Synthetic shared company', 'EXTERNAL_COMPANY', 'APPROVED')", company);
+        String insertListing = "INSERT INTO " + schema + ".listings (id, publisher_user_id, "
+                + "organization_id, title, summary, opportunity_type, trust_label, status, posted_at, closes_at) "
+                + "VALUES (?, ?, ?, ?, 'Synthetic summary', 'JOB', 'APPROVED_EXTERNAL_COMPANY', ?, "
+                + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '1 day')";
+        jdbc.update(insertListing, UUID.randomUUID(), removedPoster, company, "Removed job", "REMOVED");
+        jdbc.update(insertListing, UUID.randomUUID(), hiddenPoster, company, "Hidden job", "HIDDEN");
+        UUID reportedListing = UUID.randomUUID();
+        jdbc.update(insertListing, reportedListing, reportedPoster, company, "Reported job", "PUBLISHED");
+        jdbc.update("INSERT INTO " + schema + ".listing_reports (listing_id, reporter_user_id, detail, status) "
+                        + "VALUES (?, ?, 'Synthetic open report', 'OPEN')",
+                reportedListing, hiddenPoster);
+        String listingRows = "SELECT to_jsonb(listing)::text FROM " + schema + ".listings listing ORDER BY id";
+        var originalListings = jdbc.queryForList(listingRows, String.class);
+
+        flyway(schema, MigrationVersion.fromVersion("10")).migrate();
+
+        assertThat(jdbc.queryForList("SELECT id FROM " + schema + ".users WHERE listing_review_required",
+                UUID.class)).containsExactly(removedPoster);
+        assertThat(jdbc.queryForList("SELECT id FROM " + schema + ".users WHERE NOT listing_review_required",
+                UUID.class)).containsExactlyInAnyOrder(hiddenPoster, reportedPoster);
+        assertThat(jdbc.queryForList(listingRows, String.class)).containsExactlyElementsOf(originalListings);
+        assertThat(jdbc.queryForObject("SELECT status FROM " + schema + ".listing_reports WHERE listing_id = ?",
+                String.class, reportedListing)).isEqualTo("OPEN");
     }
 
     private Flyway flyway(String schema, MigrationVersion target) {

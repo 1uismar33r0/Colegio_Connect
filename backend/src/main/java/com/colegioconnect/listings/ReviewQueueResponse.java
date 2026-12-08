@@ -14,8 +14,10 @@ public record ReviewQueueResponse(ReviewQueueStats stats, List<ReviewQueueItem> 
                                    long pendingVerification) {
     }
 
-    @Schema(requiredProperties = {"id", "submission", "submittedBy", "reason", "receivedAt"})
+    @Schema(requiredProperties = {"id", "submission", "submittedBy", "sourceLabel", "reason", "receivedAt"})
     public record ReviewQueueItem(UUID id, String submission, String submittedBy,
+                                  @Schema(nullable = true, description = "Listing source label, null for company applications")
+                                  String sourceLabel,
                                   ReviewReason reason,
                                   @Schema(nullable = true, description = "Unknown for legacy "
                                           + "organization records without a UUIDv7 timestamp")

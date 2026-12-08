@@ -77,9 +77,44 @@ class ListingLifecycleConcurrencyIntegrationTest extends ListingLifecycleFixture
     // Start the second business transaction and observe its actual PostgreSQL lock wait
     // before writing and committing the first transaction.
     private <T> T whileListingLocked(UUID id, Supplier<T> waitingCommand, Runnable beforeCommit) throws Exception {
+        return whileLocked(() -> jdbc.queryForObject("SELECT id FROM listings WHERE id = ? FOR UPDATE",
+                UUID.class, id), waitingCommand, beforeCommit);
+    }
+
+    @Test
+    void waitingSubmitSeesConcurrentConfirmedViolation() throws Exception {
+        Publisher poster = office();
+        UUID hidden = listing(poster, "HIDDEN", "JOB", FUTURE);
+        UUID draft = listing(poster, "DRAFT", "JOB", FUTURE);
+        UUID moderator = activeVerifiedUser("moderator@upr.edu", Role.MODERATOR).getId();
+        ListingStatus result = whileLocked(() -> lifecycle.moderate(moderator, hidden, ListingModeration.REMOVE),
+                () -> lifecycle.submit(poster.id(), draft), () -> {});
+        assertThat(result).isEqualTo(ListingStatus.IN_REVIEW);
+        assertThat(visible()).isEmpty();
+    }
+
+    @Test
+    void waitingSubmitRechecksAccountAfterSuspensionCommits() {
+        Publisher poster = office();
+        UUID draft = listing(poster, "DRAFT", "JOB", FUTURE);
+        assertThatThrownBy(() -> whileLocked(
+                () -> jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE id = ?", poster.id()),
+                () -> {
+                    // A draft-creation caller may already have loaded the authenticated user in this transaction.
+                    userRepository.findById(poster.id()).orElseThrow();
+                    return lifecycle.submit(poster.id(), draft);
+                }, () -> {}))
+                .isInstanceOfSatisfying(ExecutionException.class, error ->
+                        assertThat(error.getCause()).isInstanceOfSatisfying(ResponseStatusException.class,
+                                denial -> assertThat(denial.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN)));
+        assertThat(state(draft)).isEqualTo("DRAFT");
+        assertThat(visible()).isEmpty();
+    }
+
+    private <T> T whileLocked(Runnable acquireLock, Supplier<T> waitingCommand, Runnable beforeCommit) throws Exception {
         try (var worker = Executors.newSingleThreadExecutor()) {
             Future<T> result = transactions.execute(holder -> {
-                jdbc.queryForObject("SELECT id FROM listings WHERE id = ? FOR UPDATE", UUID.class, id);
+                acquireLock.run();
                 int holderPid = jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class);
                 var workerPid = new CompletableFuture<Integer>();
                 Future<T> work = worker.submit(() -> transactions.execute(contender -> {

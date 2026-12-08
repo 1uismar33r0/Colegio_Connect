@@ -32,19 +32,19 @@ import com.colegioconnect.organizations.entity.Role;
 @Import({TestcontainersConfiguration.class, ListingLifecycleFixtures.FixedTime.class})
 class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
     @Test
-    void approvedPublishersWithoutTrustPolicySubmitToReview() {
-        for (Publisher owner : List.of(office(), company(ApprovalStatus.APPROVED))) {
-            UUID id = listing(owner, "DRAFT", "JOB", FUTURE);
-            assertThat(lifecycle.submit(owner.id(), id)).isEqualTo(IN_REVIEW);
-            assertThat(state(id)).isEqualTo("IN_REVIEW");
-            assertThat(dates(id).postedAt()).isNull();
-            assertThat(visible()).isEmpty();
-        }
+    void flaggedInstitutionSubmitsToReviewWithoutPublicationDate() {
+        Publisher owner = office();
+        jdbc.update("UPDATE users SET listing_review_required = TRUE WHERE id = ?", owner.id());
+        UUID id = listing(owner, "DRAFT", "JOB", FUTURE);
+        assertThat(lifecycle.submit(owner.id(), id)).isEqualTo(IN_REVIEW);
+        assertThat(state(id)).isEqualTo("IN_REVIEW");
+        assertThat(dates(id).postedAt()).isNull();
+        assertThat(visible()).isEmpty();
     }
 
     @Test
     void figureFourTransitionsUpdateFeedDatesAndModeratorAudit() {
-        Publisher owner = office();
+        Publisher owner = company(ApprovalStatus.APPROVED);
         UUID mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
         UUID id = listing(owner, "DRAFT", "JOB", FUTURE);
         assertThat(visible()).isEmpty();
@@ -324,7 +324,7 @@ class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
         UUID expired = listing(owner, "HIDDEN", "JOB", PAST);
         jdbc.execute("""
                 ALTER TABLE audit_log ADD CONSTRAINT synthetic_audit_failure
-                CHECK (action NOT IN ('LISTING_HIDDEN', 'LISTING_CLEARED'))
+                CHECK (action NOT IN ('LISTING_HIDDEN', 'LISTING_CLEARED', 'LISTING_REMOVED'))
                 """);
         try {
             assertThatThrownBy(() -> lifecycle.moderate(mod, id, HIDE))
@@ -333,6 +333,11 @@ class ListingLifecycleIntegrationTest extends ListingLifecycleFixtures {
             assertThatThrownBy(() -> lifecycle.moderate(mod, expired, CLEAR))
                     .hasRootCauseInstanceOf(java.sql.SQLException.class);
             assertThat(state(expired)).isEqualTo("HIDDEN");
+            assertThatThrownBy(() -> lifecycle.moderate(mod, expired, REMOVE))
+                    .hasRootCauseInstanceOf(java.sql.SQLException.class);
+            assertThat(state(expired)).isEqualTo("HIDDEN");
+            assertThat(jdbc.queryForObject("SELECT listing_review_required FROM users WHERE id = ?",
+                    Boolean.class, owner.id())).isFalse();
             assertThat(visible()).containsExactly(id);
             assertThat(auditEventRepository.count()).isZero();
         } finally {

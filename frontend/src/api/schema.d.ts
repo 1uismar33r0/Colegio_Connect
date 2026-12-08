@@ -356,6 +356,7 @@ export interface components {
             id: string;
             title: string;
             type: string;
+            sourceLabel: string;
             /** Format: int64 */
             newResponses: number | null;
             /** @enum {string} */
@@ -374,6 +375,7 @@ export interface components {
             id: string;
             title: string;
             type: string;
+            sourceLabel: string;
             /** Format: date-time */
             closesAt: string;
             /** Format: int64 */
@@ -401,6 +403,8 @@ export interface components {
             id: string;
             submission: string;
             submittedBy: string;
+            /** @description Listing source label, null for company applications */
+            sourceLabel: string | null;
             /** @enum {string} */
             reason: "NEW_ORGANIZATION" | "REPORTED_LISTING";
             /**

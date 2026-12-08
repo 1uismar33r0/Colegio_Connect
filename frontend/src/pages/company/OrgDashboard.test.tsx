@@ -44,6 +44,9 @@ describe('External organization Dashboard', () => {
     expect(active).toHaveTextContent('Internship · Closes Jun 14')
     expect(active).toHaveTextContent('9 responses')
     expect(active).toHaveTextContent('1 response') // singular
+    for (const listing of within(active).getAllByRole('listitem')) {
+      expect(within(listing).getByText('Approved external company')).toBeVisible()
+    }
 
     const attention = screen.getByRole('region', { name: 'Needs attention' })
     expect(attention).toHaveTextContent('New student responses')
