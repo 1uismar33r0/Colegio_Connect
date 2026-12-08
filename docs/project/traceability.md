@@ -606,13 +606,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #19 / alias #61: Listing lifecycle state machine (Figure 4)
 
-Sources: [canonical #19](https://github.com/1uismar33r0/Colegio_Connect/issues/19) and [alias #61](https://github.com/1uismar33r0/Colegio_Connect/issues/61); both open. Lead: **Gabriel**. Support: Cristian (role checks), Luis (screens), per Table 17 approval/lifecycle/ZAP group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources checked December 8, 2026. [Canonical #19](https://github.com/1uismar33r0/Colegio_Connect/issues/19) is open and unassigned. Historical alias #61 returned HTTP 410. The issue and Table 17 name **Gabriel** as lead, with Cristian supporting role checks and Luis supporting screens.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I1, Figure 4. Proposal mapping: **O1, O3; I1, I8; US5, US11; Figure 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Code location: local `gabriel/issue-19-listing-lifecycle`, based on `0397d98`. Persisted transitions, expiry and administrative audit are implemented. Integration and acceptance remain open.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+For AC1, [the transition matrix](../listings/lifecycle.md) identifies the missing #17 decision, #18/#20 publisher flow, and #37/#39 report and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) records audit and rollback coverage. Both criteria await teammate review and hosted CI.
 
 Exact source description shared by both issues:
 

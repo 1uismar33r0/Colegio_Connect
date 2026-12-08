@@ -33,7 +33,7 @@ Defined in `security/AuthorizationPolicy` and used from `@PreAuthorize` as `@aut
 | Approval status | `isApproved(orgId)` | An administrator approved the organization. |
 | Moderator actions | `canModerate(authentication)` | In the dashboard branch, account must be active, email verified, and a UPRM member with a current global persisted `MODERATOR` assignment. Used for audit-history reading, pending-company queue access, role administration and company decisions, so revocation denies the next request even with an existing session. |
 | Role management | `canModerate(authentication)` | Only an active moderator can list, assign, or revoke `INSTITUTIONAL` and `MODERATOR` roles (`/api/admin/role-assignments`). Each change writes an audit record. A moderator cannot remove their own moderator role. The first moderator is created at startup from `APP_BOOTSTRAP_ADMIN_EMAIL`, never through the API. |
-| Ownership | Planned for M2 | User owns the listing. Listings do not exist yet. |
+| Listing lifecycle ownership | `ListingLifecycleService` on the #19 branch | Recorded publisher plus current scope in its organization or team. Company approval and permitted category also apply. See the [transition and actor matrix](../listings/lifecycle.md). |
 
 ## Matrix
 

@@ -6,6 +6,24 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-16"></a>
+
+### TE-16 — Listing lifecycle, #19 (historical alias #61)
+
+December 8, 2026, Windows PowerShell. Fetched main `0397d98f6316d74033941866d985c0acd391c9e0`. Tested code and generated contract at local commit `62c6e7fba2bdc749aa32c49c74ff4112886d7527` on `gabriel/issue-19-listing-lifecycle`. See the [Figure 4 matrix and service contract](../listings/lifecycle.md).
+
+| Check | Procedure and observed result |
+| --- | --- |
+| Regression baseline | An initial compile caught a BOM in a newly written test. After correcting the encoding, `./mvnw.cmd -o -q '-Dtest=ListingLifecycleIntegrationTest' test` failed at test compilation because the baseline lacked ListingLifecycleService and ListingStatus. |
+| Focused backend | From `backend`, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test' test` passed **89/89**. The 70 unit cases cover every action from every state. The 19 integration cases use synthetic persisted rows. |
+| Normal backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` passed **201/201**. Surefire reported 25 suites, zero failures, errors or skips. Temurin 25.0.5.1+2, Spring Boot 4.1.2, Docker Desktop engine 29.5.2 and disposable PostgreSQL 18.6. The process selected Java 25 via JAVA_HOME and cleared the inherited DEBUG setting. The upgrade test retained the V5 audit action and applied through V9. |
+| Contract and frontend | From `frontend`, `npm.cmd ci --no-audit --no-fund`, `npm.cmd run api:fetch` from a loopback backend, and `npm.cmd run api:gen`. OpenAPI 3.1.0 has 16 paths. The audit action enum gains three values. Type generation repeated byte-identically. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (**177/177** in 20 files), and `npm.cmd run build` passed on Node 24.16.0 and npm 11.13.0. |
+| Formatting | Native `npm.cmd run format:check` reported 81 files with CRLF endings. `npm.cmd run format:check -- --end-of-line auto` passed. The same installed Prettier with `--check .` passed on a temporary LF copy of the tracked frontend. |
+
+The fixed-clock cases exercise public service commands, persisted status and dates, and the discovery query before and after transitions. The scheduler case runs a one-second test cron and observes the database until closure. Three contention tests observe the PostgreSQL lock wait before another transaction renews, hides, or revokes a moderator role. The audit failure case forces a real database constraint violation and verifies that visibility and state roll back. The positive direct-publication case injects a test-only policy. In production, the absent #17 provider sends submissions to review.
+
+Automated review identified the V8-specific upgrade assertion and a lookup that could reveal another publisher's listing. The tested revision updates the migration check, scopes the owner lookup, and rechecks moderator authority after waiting for the listing. The UI verification covers the audit reader. End-to-end publishing (#18/#20), trust decisions (#17), reporting and moderation (#37/#39), paired team review of authorization, and hosted CI remain pending.
+
 <a id="te-00"></a>
 
 ### TE-00 — Main source inventory
