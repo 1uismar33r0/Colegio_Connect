@@ -1,8 +1,8 @@
 # Project status
 
-**December 8, 2026 · #17/#57.** Engineering state **In progress**. Code location is local `gabriel/issue-19-listing-lifecycle`, commit `a4c8278`. The submit integration and listing badges have [branch verification](../testing/test-evidence.md#te-17). Company graduation and team acceptance remain open.
+**December 8, 2026 · #17/#57 and #19/#61.** Engineering state **Verified on branch** for the submit and moderation services, ownership checks and existing listing views. Code location is `gabriel/issue-19-listing-lifecycle`, based on main `0397d98`. The team approved the [company trust policy and original-poster ownership scope](../listings/lifecycle.md). Publisher and moderator UI write flows, reassignment and teammate code review remain open. See the [combined verification](../testing/test-evidence.md#te-18).
 
-**December 8, 2026 · #19/#61.** Engineering state **In progress**. Code location is the local branch `gabriel/issue-19-listing-lifecycle`, based on main `0397d98`. See [lifecycle evidence](../testing/test-evidence.md#te-16) for the verified service scope and pending integrations.
+The initial [#19 lifecycle](../testing/test-evidence.md#te-16) and [#17 label](../testing/test-evidence.md#te-17) evidence records identify the earlier tested revisions.
 
 **Dashboard reconciliation checkpoint (2026-11-10):** Main `18ae2ba` now includes Cristian's #124 role API and #125 current roles in login/`/me`. The main-based `gabriel/issue-122-role-dashboard-main` branch adds five dashboard read APIs without importing Gabriel's competing #123 role service, bootstrap, or V6 migration. This is **In progress** on a feature branch, not merged or accepted. Read foundations do not supply listing/response/report write journeys, company applicant registration, or a browser rendering result. See [TE-15](../testing/test-evidence.md#te-15), [contract](../roles/dashboard-api-contract.md), and [role reconciliation](../roles/reconciliation-123-124-125.md). The older main snapshot below is historical.
 

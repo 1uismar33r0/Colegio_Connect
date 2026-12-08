@@ -554,9 +554,9 @@ Sources checked December 8, 2026. [Canonical #17](https://github.com/1uismar33r0
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: Table 9, C9. Proposal mapping: **O1, O3; I1, I9; US5; Figures 2, 4**.
 
-Engineering state: **In progress**. Code location: local `gabriel/issue-19-listing-lifecycle`, #17 implementation `a4c8278` after reviewed #19 head `02fa89e`.
+Engineering state: **Verified on branch** for submit routing and the current API/UI surfaces. Code location: `gabriel/issue-19-listing-lifecycle`.
 
-AC1 has persisted submit, override and authorization coverage. Company graduation awaits the [source policy decisions](../listings/lifecycle.md#source-policy). AC2 has API and component evidence for all current listing views. #18/#20 publisher integration, team review and hosted CI remain open. See [TE-17](../testing/test-evidence.md#te-17).
+AC1 has persisted coverage for the approved [per-company policy](../listings/lifecycle.md#source-policy), poster flags, moderator clearance and concurrent decisions. AC2 has API and component evidence for all current listing views. #18/#20 and #39 own the remaining interactive callers. See [TE-17](../testing/test-evidence.md#te-17) and [TE-18](../testing/test-evidence.md#te-18).
 
 Exact source description shared by both issues:
 
@@ -610,9 +610,9 @@ Sources checked December 8, 2026. [Canonical #19](https://github.com/1uismar33r0
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I1, Figure 4. Proposal mapping: **O1, O3; I1, I8; US5, US11; Figure 4**.
 
-Engineering state: **In progress**. Code location: local `gabriel/issue-19-listing-lifecycle`, based on `0397d98`. Persisted transitions, expiry and administrative audit are implemented. Integration and acceptance remain open.
+Engineering state: **Verified on branch** for the persisted lifecycle, expiry and administrative audit. Code location: `gabriel/issue-19-listing-lifecycle` based on `0397d98`. Integration and team acceptance remain open.
 
-For AC1, [the transition matrix](../listings/lifecycle.md) records the #17 submit integration, outstanding company graduation decision, #18/#20 publisher flow and #37/#39 reporting and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) records audit and rollback coverage. Both criteria await teammate review and hosted CI.
+For AC1, the team approved the [transition and ownership scope](../listings/lifecycle.md). Explicit listing reassignment is a follow-up. #18/#20 own the publisher flow and #37/#39 own reporting and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) and the [combined regression run](../testing/test-evidence.md#te-18) cover the audit and rollback behavior.
 
 Exact source description shared by both issues:
 

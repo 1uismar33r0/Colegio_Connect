@@ -6,6 +6,26 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-18"></a>
+
+### TE-18 — Approved company trust and combined lifecycle verification
+
+December 8, 2026. Implementation `c8d2ce365b6f5e079df32ee11c7a765065b99d7c` follows `f7cf126` on `gabriel/issue-19-listing-lifecycle`, based on fetched main `0397d98`. The user conveyed team approval of the [three-listing company policy and #19 ownership scope](../listings/lifecycle.md). The live canonical issues #17 and #19 were open and unassigned. No competing open PR for the branch was found.
+
+Local environment was Windows, Temurin 25.0.5.1+2, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. The red test on the prior implementation returned IN_REVIEW for the first submission after three qualifying publications. Final results follow.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,FlywayUpgradeIntegrationTest,DashboardOpenApiIntegrationTest,AuditControllerIntegrationTest' test` | 114/114 passed. Includes the #19 expiry, departed-poster clearance, owner denials, audit rollback, discovery and scheduler regressions. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 212/212 passed, zero failures, errors or skips. Application JAR packaged. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx` | 6/6 passed, including the readable clearance action and target. |
+| frontend | `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. 180/180 tests across 20 files. |
+| frontend | `npm.cmd run api:gen`, `git diff --exit-code -- src/api/schema.d.ts`, `npm.cmd run format:check -- --end-of-line auto` | Generated types matched the commit. Windows checkout formatting passed with native line endings. The backend test also checked the new audit action in the live OpenAPI response. |
+
+Persisted tests cover the third moderated publication, submission by another member, duplicate attempts, resubmission, renewal, a report without removal, isolation between companies, reset, three fresh approvals, the cross-membership poster flag, unauthorized and repeated clearance, and clearance rollback. PostgreSQL lock-wait tests order a colleague’s submit against the third approval and a removal, then order approval after a removal. The migration test verifies distinct credits after a dated removal and conservative recovery for an undated legacy removal.
+
+Coverage ends at the real submit and moderation services, the published API schemas and the existing rendered read views. #18/#20 own interactive creation and submission, #37 report intake, and #39 moderator controls including poster-flag clearance. Reassignment is a follow-up. Team code review and hosted checks are tracked on the combined PR.
+
 <a id="te-17"></a>
 
 ### TE-17 — Source labels and trusted submission (#17, historical alias #57)
