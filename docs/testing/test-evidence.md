@@ -6,6 +6,34 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-17"></a>
+
+### TE-17 — Source labels and trusted submission (#17, historical alias #57)
+
+December 8, 2026. Fetched `origin/main` at `0397d98f6316d74033941866d985c0acd391c9e0`. Reviewed #19 parent `02fa89ee9dd9abf58af4955c965a774e5fa48f51`. Tested #17 code `a4c8278a40121b0dc3ae1045ef40c548e30ee76f` on `gabriel/issue-19-listing-lifecycle`. Live #17 and #19 were open, unassigned, and had no comments. Historical #57 and #61 returned HTTP 410. The branch/PR inspection found no overlapping trust implementation. [Cristian’s #127 review](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783519474) covers the earlier read model. See the [source policy](../listings/lifecycle.md#source-policy) for approved rules, branch decisions and the unresolved company threshold.
+
+**Backend.** Windows PowerShell, Temurin 25.0.5.1+2, native Maven wrapper, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. JAVA_HOME selected Java 25, PATH used its bin directory, and the shell cleared DEBUG. Commands ran from `backend`.
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleTrustIntegrationTest,DashboardOpenApiIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest' test` | Before implementation, 5 of 12 failed on institutional submission, its deadline, missing source labels or OpenAPI shape. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleConcurrencyIntegrationTest#waitingSubmitRechecksAccountAfterSuspensionCommits' test` | The regression failed on the intermediate code when the enclosing transaction had already loaded the poster. The final runs include the corrected database check. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest,DashboardOpenApiIntegrationTest,ReviewQueueIntegrationTest,FlywayUpgradeIntegrationTest' test` | **111/111 passed**. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | **208/208 passed**, zero failures, errors or skips. Includes authorization, migration upgrade, audit rollback, expired clearance and scheduler regressions. |
+
+Synthetic persisted fixtures call the same submit and moderation services that future publisher and moderator callers will use. Tests observe status, discoverability, the real moderator removal and the flag's effect on another submission. PostgreSQL blocking checks force submit to wait for a confirmation or suspension. The V9→V10 test exercises historical removed, hidden and open-reported listings. The company test covers first submission and submission after an approved listing. No positive company graduation boundary exists to exercise.
+
+**Frontend and OpenAPI.** Windows, Node 24.16.0 and npm 11.13.0, from `frontend`. Dependencies installed with `npm.cmd ci --offline --no-audit --no-fund`. An isolated backend with V10 and PostgreSQL 18.6 supplied `/v3/api-docs` over loopback to `npm.cmd run api:fetch` via VITE_API_TARGET.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/company/OrgDashboard.test.tsx src/pages/institution/OfficeOverview.test.tsx` | Before the dashboard changes, 2 failed and 40 passed. Afterward, **42/42 passed** across the three rendered listing views. |
+| `npm.cmd run api:gen`, then `git diff --exit-code -- src/api/schema.d.ts` against the implementation commit | Passed. OpenAPI 3.1.0 has 16 paths. Only the three item schemas gained a source label. Repeated generation produced the same SHA-256, `330f7d2cabc1a412d020c818e6d2c78c6d0e455254788d69c5120136c2516999`. |
+| `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. **179/179 tests** across 20 files. |
+| `npm.cmd run format:check` | Native mixed-ending Windows checkout reported 73 CRLF files. `npm.cmd run format:check -- --end-of-line auto` passed. Strict Prettier `--check .` passed on the LF export from `git -c core.autocrlf=false archive --format=zip --output=<temporary-zip> a4c8278 frontend`. |
+
+Component tests consumed typed API fixtures; separate PostgreSQL and OpenAPI checks verified the real response fields. Browser end-to-end draft publication awaits #18/#20, report intake awaits #37, and moderator UI actions await #39. Hosted CI and teammate review remain pending.
+
 <a id="te-16"></a>
 
 ### TE-16 — Listing lifecycle, #19 (historical alias #61)

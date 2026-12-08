@@ -550,13 +550,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #17 / alias #57: Source labels and trust/review rules
 
-Sources: [canonical #17](https://github.com/1uismar33r0/Colegio_Connect/issues/17) and [alias #57](https://github.com/1uismar33r0/Colegio_Connect/issues/57); both open. Lead: **Gabriel**. Support: Cristian (role checks), Luis (screens), per Table 17 approval/lifecycle/ZAP group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources checked December 8, 2026. [Canonical #17](https://github.com/1uismar33r0/Colegio_Connect/issues/17) is open and unassigned. Historical alias #57 returned HTTP 410. The issue names **Gabriel** as lead. Table 17 identifies Cristian for role checks and Luis for screens.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: Table 9, C9. Proposal mapping: **O1, O3; I1, I9; US5; Figures 2, 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Code location: local `gabriel/issue-19-listing-lifecycle`, #17 implementation `a4c8278` after reviewed #19 head `02fa89e`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 has persisted submit, override and authorization coverage. Company graduation awaits the [source policy decisions](../listings/lifecycle.md#source-policy). AC2 has API and component evidence for all current listing views. #18/#20 publisher integration, team review and hosted CI remain open. See [TE-17](../testing/test-evidence.md#te-17).
 
 Exact source description shared by both issues:
 
@@ -612,7 +612,7 @@ Milestone: **M2 - Publishing and discovery**. Original issue references: I1, Fig
 
 Engineering state: **In progress**. Code location: local `gabriel/issue-19-listing-lifecycle`, based on `0397d98`. Persisted transitions, expiry and administrative audit are implemented. Integration and acceptance remain open.
 
-For AC1, [the transition matrix](../listings/lifecycle.md) identifies the missing #17 decision, #18/#20 publisher flow, and #37/#39 report and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) records audit and rollback coverage. Both criteria await teammate review and hosted CI.
+For AC1, [the transition matrix](../listings/lifecycle.md) records the #17 submit integration, outstanding company graduation decision, #18/#20 publisher flow and #37/#39 reporting and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) records audit and rollback coverage. Both criteria await teammate review and hosted CI.
 
 Exact source description shared by both issues:
 
