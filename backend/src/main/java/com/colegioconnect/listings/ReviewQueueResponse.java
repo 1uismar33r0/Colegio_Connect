@@ -26,6 +26,8 @@ public record ReviewQueueResponse(ReviewQueueStats stats, List<ReviewQueueItem> 
 
     public enum ReviewReason {
         NEW_ORGANIZATION,
-        REPORTED_LISTING
+        REPORTED_LISTING,
+        PENDING_LISTING,
+        HELD_LISTING
     }
 }

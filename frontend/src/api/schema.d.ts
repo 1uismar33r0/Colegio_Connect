@@ -120,6 +120,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/listings/{id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewListing"];
+        put?: never;
+        post: operations["decideListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountRestrictions"];
+        put?: never;
+        post: operations["changeRestriction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/activity": {
         parameters: {
             query?: never;
@@ -231,7 +263,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Review pending companies and reported listings
+         * Review pending companies, submissions, holds and reported listings
          * @description Pending verification counts pending company profile checks in the existing approval queue. Results are paged and ordered by persisted receipt time and ID.
          */
         get: operations["find_1"];
@@ -352,6 +384,24 @@ export interface components {
             decision: "PENDING" | "APPROVED" | "REJECTED";
             reason?: string;
         };
+        ListingDecision: {
+            /** @enum {string} */
+            action: "APPROVE" | "REJECT" | "HIDE" | "CLEAR" | "REMOVE";
+            revision: string;
+        };
+        DecisionResult: {
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+        };
+        RestrictionRequest: {
+            /** @enum {string} */
+            action: "SUSPEND" | "CLEAR_POSTER_FLAG";
+        };
+        AccountRestrictions: {
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+            reviewRequired: boolean;
+        };
         StudentActivityResponse: {
             /** Format: int64 */
             activeResponses: number;
@@ -429,7 +479,7 @@ export interface components {
             /** @description Listing source label, null for company applications */
             sourceLabel: string | null;
             /** @enum {string} */
-            reason: "NEW_ORGANIZATION" | "REPORTED_LISTING";
+            reason: "NEW_ORGANIZATION" | "REPORTED_LISTING" | "PENDING_LISTING" | "HELD_LISTING";
             /**
              * Format: date-time
              * @description Unknown for legacy organization records without a UUIDv7 timestamp
@@ -465,6 +515,24 @@ export interface components {
             name?: string;
             /** @enum {string} */
             approvalStatus?: "PENDING" | "APPROVED" | "REJECTED";
+        };
+        ModerationCase: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: uuid */
+            publisherId: string;
+            /** Format: date-time */
+            closesAt?: string | null;
+            reports: components["schemas"]["ReportReason"][];
+            revision: string;
+        };
+        ReportReason: {
+            text: string;
+            /** Format: date-time */
+            receivedAt: string;
+            contributedToHold: boolean;
         };
         AuditEventResponse: {
             /** Format: uuid */
@@ -694,6 +762,102 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    reviewListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModerationCase"];
+                };
+            };
+        };
+    };
+    decideListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DecisionResult"];
+                };
+            };
+        };
+    };
+    accountRestrictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
+            };
+        };
+    };
+    changeRestriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
             };
         };
     };

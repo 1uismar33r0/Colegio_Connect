@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { getReviewQueue } from '../../api/admin'
 import { useApiData } from '../../api/useApiData'
 import { AsyncContent } from '../../components/AsyncContent'
@@ -12,11 +12,16 @@ import {
 } from '../../components/PagePieces'
 import { Pager } from '../../components/Pager'
 import { twoDigits } from '../format'
+import { ListingReview } from './ListingReview'
+import { Notice } from '../../components/Notice'
 
 const PENDING_NOTE_ID = 'review-pending-note'
 
 export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }) {
   const [page, setPage] = useState(0)
+  const [selected, setSelected] = useState<string>()
+  const [notice, setNotice] = useState<string>()
+  const opener = useRef<HTMLButtonElement>(null)
   const load = useCallback(() => getReviewQueue(page, reportedOnly), [page, reportedOnly])
   const queue = useApiData(load)
 
@@ -27,9 +32,25 @@ export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }
         description="Triage submissions and keep the community safe."
       />
       <p id={PENDING_NOTE_ID} className="hint">
-        Review actions open with the company approval screens (#16) and listing moderation tools
-        (#39).
+        Company applications are handled by the company approval screens (#16).
       </p>
+      {notice && <Notice>{notice}</Notice>}
+      {selected && (
+        <ListingReview
+          key={selected}
+          id={selected}
+          onClose={() => {
+            setSelected(undefined)
+            opener.current?.focus()
+          }}
+          onDecision={(state) => {
+            setSelected(undefined)
+            setNotice(`Listing decision recorded. Status: ${state}.`)
+            setPage(0)
+            queue.reload()
+          }}
+        />
+      )}
 
       <AsyncContent result={queue} loadingLabel="Loading the review queue…">
         {({ items, stats }) => (
@@ -59,9 +80,14 @@ export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }
                         <tr key={item.reason + item.id}>
                           <td>{item.submission}</td>
                           <td>
-                            {item.reason === 'REPORTED_LISTING'
-                              ? 'Reported listing'
-                              : 'New organization'}
+                            {
+                              {
+                                REPORTED_LISTING: 'Reported listing',
+                                NEW_ORGANIZATION: 'New organization',
+                                PENDING_LISTING: 'Awaiting publication',
+                                HELD_LISTING: 'Hidden listing',
+                              }[item.reason]
+                            }
                           </td>
                           <td>
                             {item.submittedBy}
@@ -71,8 +97,15 @@ export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }
                             <button
                               type="button"
                               className="secondary small"
-                              disabled
-                              aria-describedby={PENDING_NOTE_ID}
+                              disabled={item.reason === 'NEW_ORGANIZATION'}
+                              aria-describedby={
+                                item.reason === 'NEW_ORGANIZATION' ? PENDING_NOTE_ID : undefined
+                              }
+                              onClick={(event) => {
+                                opener.current = event.currentTarget
+                                setNotice(undefined)
+                                setSelected(item.id)
+                              }}
                               aria-label={`Review ${item.submission}`}
                             >
                               Review

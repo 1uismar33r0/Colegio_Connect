@@ -242,6 +242,146 @@
         }
       }
     },
+    "/api/admin/listings/{id}/moderation": {
+      "get": {
+        "tags": [
+          "moderation-case-controller"
+        ],
+        "operationId": "reviewListing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCase"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "moderation-case-controller"
+        ],
+        "operationId": "decideListing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/accounts/{id}/restrictions": {
+      "get": {
+        "tags": [
+          "account-restriction-controller"
+        ],
+        "operationId": "accountRestrictions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRestrictions"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "account-restriction-controller"
+        ],
+        "operationId": "changeRestriction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestrictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRestrictions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/activity": {
       "get": {
         "tags": [
@@ -464,7 +604,7 @@
         "tags": [
           "review-queue-controller"
         ],
-        "summary": "Review pending companies and reported listings",
+        "summary": "Review pending companies, submissions, holds and reported listings",
         "description": "Pending verification counts pending company profile checks in the existing approval queue. Results are paged and ordered by persisted receipt time and ID.",
         "operationId": "find_1",
         "parameters": [
@@ -811,6 +951,83 @@
           "decision"
         ]
       },
+      "ListingDecision": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "HIDE",
+              "CLEAR",
+              "REMOVE"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "action",
+          "revision"
+        ]
+      },
+      "DecisionResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RestrictionRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SUSPEND",
+              "CLEAR_POSTER_FLAG"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "AccountRestrictions": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reviewRequired",
+          "status"
+        ]
+      },
       "StudentActivityResponse": {
         "type": "object",
         "properties": {
@@ -1071,7 +1288,9 @@
             "type": "string",
             "enum": [
               "NEW_ORGANIZATION",
-              "REPORTED_LISTING"
+              "REPORTED_LISTING",
+              "PENDING_LISTING",
+              "HELD_LISTING"
             ]
           },
           "receivedAt": {
@@ -1178,6 +1397,77 @@
             ]
           }
         }
+      },
+      "ModerationCase": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          },
+          "publisherId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closesAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportReason"
+            }
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publisherId",
+          "reports",
+          "revision",
+          "status",
+          "summary",
+          "title"
+        ]
+      },
+      "ReportReason": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contributedToHold": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contributedToHold",
+          "receivedAt",
+          "text"
+        ]
       },
       "AuditEventResponse": {
         "type": "object",

@@ -20,7 +20,7 @@ public class ReviewQueueController {
 
     @GetMapping("/review-queue")
     @PreAuthorize("@authz.canModerate(authentication)")
-    @Operation(summary = "Review pending companies and reported listings",
+    @Operation(summary = "Review pending companies, submissions, holds and reported listings",
             description = "Pending verification counts pending company profile checks "
                     + "in the existing approval queue. Results are paged "
                     + "and ordered by persisted receipt time and ID.")

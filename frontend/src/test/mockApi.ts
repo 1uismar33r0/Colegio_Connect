@@ -208,6 +208,7 @@ export const adminFixtures = {
 type AdminApi = Pick<
   typeof adminApi,
   | 'getReviewQueue'
+  | 'getRestrictions'
   | 'getPendingCompanies'
   | 'getAuditEvents'
   | 'getRoleAssignments'
@@ -220,6 +221,7 @@ type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 export function mockAdminApi(overrides: AdminOverrides = {}) {
   const defaults: Required<AdminOverrides> = {
     getPendingCompanies: async () => adminFixtures.pendingCompanies,
+    getRestrictions: async () => ({ status: 'ACTIVE', reviewRequired: false }),
     getReviewQueue: async (_page, reportedOnly) => ({
       ...adminFixtures.reviewQueue,
       items: adminFixtures.reviewQueue.items.filter(

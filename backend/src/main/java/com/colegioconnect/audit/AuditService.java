@@ -23,8 +23,10 @@ public class AuditService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void record(UUID actorId, AuditAction action, AuditTargetType targetType, UUID targetId) {
-        auditEventRepository.save(new AuditEvent(
-                actorId, action, targetType, targetId, Instant.now()));
+    public UUID record(UUID actorId, AuditAction action, AuditTargetType targetType, UUID targetId) {
+        AuditEvent event = auditEventRepository.save(new AuditEvent(actorId, action, targetType, targetId, Instant.now()));
+        // Manual holds link the reviewed reports to this event through JDBC before commit.
+        if (action == AuditAction.LISTING_HIDDEN) auditEventRepository.flush();
+        return event.getId();
     }
 }

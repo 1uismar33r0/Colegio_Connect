@@ -79,20 +79,25 @@ public class ListingLifecycleService {
         if (action == ListingModeration.CLEAR) {
             jdbc.update("""
                     UPDATE listing_reports SET status = 'CLEARED'
-                     WHERE listing_id = ? AND status = 'OPEN' AND auto_hide_event_id IS NOT NULL
+                     WHERE listing_id = ? AND status = 'OPEN' AND hold_event_id IS NOT NULL
                     """, listingId);
         }
         if (affectsCompany && action == ListingModeration.APPROVE) trust.creditApproval(listing);
         if (action == ListingModeration.REMOVE) {
+            jdbc.update("UPDATE listing_reports SET status = 'RESOLVED' WHERE listing_id = ? AND status = 'OPEN'", listingId);
             if (affectsCompany) trust.resetCompany(listing.organizationId());
             trust.flagForConfirmedViolation(listing.publisherId());
         }
-        audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
+        UUID eventId = audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
+        if (action == ListingModeration.HIDE) {
+            jdbc.update("UPDATE listing_reports SET hold_event_id = ? WHERE listing_id = ? AND status = 'OPEN'",
+                    eventId, listingId);
+        }
         return result;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    Optional<LifecycleListing> lockForReport(UUID listingId) {
+    Optional<LifecycleListing> lockForDecision(UUID listingId) {
         return findAndLock(listingId, null);
     }
 

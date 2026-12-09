@@ -10,6 +10,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { FormField } from '../../components/FormField'
 import { Notice } from '../../components/Notice'
 import { EmptyState, PageHeading, Panel } from '../../components/PagePieces'
+import { AccountRestrictions } from './AccountRestrictions'
 
 const ROLE_LABEL: Record<Role, string> = {
   STUDENT: 'Student',
@@ -39,6 +40,7 @@ export function RoleManagement() {
       />
       <UserLookup key={userId} initial={userId} onFind={(id) => setParams({ userId: id })} />
       {validUserId && <UserRoles key={validUserId} userId={validUserId} />}
+      {validUserId && <AccountRestrictions key={'restriction-' + validUserId} id={validUserId} />}
     </>
   )
 }

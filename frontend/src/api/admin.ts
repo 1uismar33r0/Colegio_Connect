@@ -29,6 +29,18 @@ export const getPendingCompanies = (page = 0) =>
     }),
   )
 
+export const getModerationCase = (id: string) =>
+  unwrap(api.GET('/api/admin/listings/{id}/moderation', { params: { path: { id } } }))
+
+export const decideListing = (id: string, body: Schemas['ListingDecision']) =>
+  unwrap(api.POST('/api/admin/listings/{id}/moderation', { params: { path: { id } }, body }))
+
+export const getRestrictions = (id: string) =>
+  unwrap(api.GET('/api/admin/accounts/{id}/restrictions', { params: { path: { id } } }))
+
+export const changeRestriction = (id: string, body: Schemas['RestrictionRequest']) =>
+  unwrap(api.POST('/api/admin/accounts/{id}/restrictions', { params: { path: { id } }, body }))
+
 export const getAuditEvents = (page = 0) =>
   unwrap(api.GET('/api/admin/audit-events', { params: { query: { page, size: PAGE_SIZE } } }))
 

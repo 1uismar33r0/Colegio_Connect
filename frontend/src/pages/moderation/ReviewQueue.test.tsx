@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../../router'
+import { decideListing, getModerationCase } from '../../api/admin'
 import {
   adminFixtures,
   apiFailure,
@@ -49,11 +50,13 @@ describe('Administrator Review queue (GET /api/admin/review-queue)', () => {
     expect(rows[1]).toHaveTextContent('Verified student project')
   })
 
-  it('keeps Review disabled until the approval screens exist', async () => {
+  it('opens listing reviews while company applications retain the #16 handoff', async () => {
     renderQueue()
     const review = await screen.findByRole('button', { name: 'Review Green Block Network' })
     expect(review).toBeDisabled()
     expect(review).toHaveAccessibleDescription(/company approval screens \(#16\)/)
+    const listing = adminFixtures.reviewQueue.items[1]
+    expect(screen.getByRole('button', { name: `Review ${listing.submission}` })).toBeEnabled()
   })
 
   it('pages through the queue', async () => {
@@ -67,6 +70,49 @@ describe('Administrator Review queue (GET /api/admin/review-queue)', () => {
     expect(await screen.findByRole('cell', { name: 'Company page 2' })).toBeInTheDocument()
     expect(api.getReviewQueue).toHaveBeenLastCalledWith(1, false)
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument()
+  })
+
+  it('requires confirmation and reloads a changed case after a conflict', async () => {
+    const listing = adminFixtures.reviewQueue.items[1]
+    const snapshot = {
+      title: listing.submission,
+      summary: 'Review the posted description.',
+      status: 'HIDDEN' as const,
+      publisherId: listing.id,
+      revision: 'first',
+      reports: [
+        {
+          text: 'Check the requirements',
+          receivedAt: '2026-12-08T14:00:00Z',
+          contributedToHold: true,
+        },
+      ],
+    }
+    vi.mocked(getModerationCase)
+      .mockResolvedValueOnce(snapshot)
+      .mockResolvedValue({ ...snapshot, revision: 'second' })
+    vi.mocked(decideListing)
+      .mockImplementationOnce(() => apiFailure(409))
+      .mockResolvedValue({ status: 'CLOSED' })
+    renderQueue()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Review ' + listing.submission }),
+    )
+    expect(await screen.findByText(/Check the requirements/)).toHaveTextContent(
+      'Included in this hold',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Clear hold' }))
+    expect(decideListing).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(decideListing).toHaveBeenCalledWith(listing.id, { action: 'CLEAR', revision: 'first' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear hold' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+    expect(await screen.findByText('Listing decision recorded. Status: CLOSED.')).toBeVisible()
+    expect(decideListing).toHaveBeenLastCalledWith(listing.id, {
+      action: 'CLEAR',
+      revision: 'second',
+    })
   })
 
   it('lists the administration sections in the sidebar', () => {

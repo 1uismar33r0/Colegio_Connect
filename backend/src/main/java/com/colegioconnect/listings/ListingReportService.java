@@ -28,7 +28,7 @@ public class ListingReportService {
     @Transactional
     void receive(UUID reporter, UUID listingId, String reason) {
         // Serialize intake with other reports and with the listing lifecycle.
-        var locked = lifecycle.lockForReport(listingId);
+        var locked = lifecycle.lockForDecision(listingId);
         if (jdbc.queryForList("""
                 SELECT id FROM users WHERE id = ? AND status = 'ACTIVE' AND email_verified FOR SHARE
                 """, UUID.class, reporter).isEmpty()) {
@@ -54,7 +54,7 @@ public class ListingReportService {
         if (qualifying.size() >= AUTO_HIDE_THRESHOLD) {
             var cause = new ReportThresholdCause(inserted.getFirst(), qualifying.size(), AUTO_HIDE_THRESHOLD, POLICY_VERSION);
             UUID eventId = lifecycle.hideForReports(listing, cause);
-            jdbc.update("UPDATE listing_reports SET auto_hide_event_id = ? WHERE id = ANY(?)",
+            jdbc.update("UPDATE listing_reports SET hold_event_id = ? WHERE id = ANY(?)",
                     eventId, qualifying.toArray(UUID[]::new));
         }
     }
