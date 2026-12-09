@@ -1,4 +1,6 @@
 import { useCallback, useId, useState, type FormEvent } from 'react'
+import { api, unwrap } from '../../api/client'
+import { companyCategories } from '../company/companyCategories'
 import { Link } from 'react-router'
 import { uuidError } from '../../api/ids'
 import { FEED_PAGE_SIZE, OPPORTUNITY_CATEGORIES, SOURCE_LABELS } from '../../api/listingOptions'
@@ -52,7 +54,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
           <p id={PENDING_NOTE_ID} className="hint">
-            Listing details and saving open with the discovery screens (#22, #23).
+            Saving opportunities opens with saved listings (#23).
           </p>
           <AsyncContent result={feed} loadingLabel="Loading opportunities…">
             {(items) =>
@@ -220,6 +222,7 @@ function FeedFilters({ onApply }: { onApply: (filters: StudentFeedFilters) => vo
 }
 
 function OpportunityCard({ item }: { item: FeedItem }) {
+  const [opened, setOpened] = useState(false)
   const headingId = `opportunity-${item.id}`
   return (
     <article className="card" aria-labelledby={headingId}>
@@ -243,9 +246,10 @@ function OpportunityCard({ item }: { item: FeedItem }) {
           ))}
         </ul>
       )}
+      {opened && <ListingDetails id={item.id} />}
       <div className="card-actions">
-        <button type="button" disabled aria-describedby={PENDING_NOTE_ID}>
-          View details
+        <button type="button" aria-expanded={opened} onClick={() => setOpened(!opened)}>
+          {opened ? 'Close details' : 'View details'}
         </button>
         <button type="button" className="secondary" disabled aria-describedby={PENDING_NOTE_ID}>
           Save
@@ -253,5 +257,34 @@ function OpportunityCard({ item }: { item: FeedItem }) {
         <ReportListingDialog item={item} />
       </div>
     </article>
+  )
+}
+
+function ListingDetails({ id }: { id: string }) {
+  const load = useCallback(
+    () => unwrap(api.GET('/api/listings/{id}/details', { params: { path: { id } } })),
+    [id],
+  )
+  const result = useApiData(load)
+  return (
+    <AsyncContent result={result} loadingLabel="Loading listing details">
+      {(detail) => (
+        <section aria-label="Listing details">
+          <h4>{detail.title}</h4>
+          <p>{detail.summary}</p>
+          {detail.categoryDetail && (
+            <p>
+              <strong>
+                {detail.category && detail.category in companyCategories
+                  ? companyCategories[detail.category as keyof typeof companyCategories].field
+                  : 'Details'}
+              </strong>{' '}
+              {detail.categoryDetail}
+            </p>
+          )}
+          {detail.deadline && <p>Application deadline: {shortDate(detail.deadline)}</p>}
+        </section>
+      )}
+    </AsyncContent>
   )
 }

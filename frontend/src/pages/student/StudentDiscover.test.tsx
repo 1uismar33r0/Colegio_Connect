@@ -277,7 +277,8 @@ describe('Student Discover', () => {
     const card = await screen.findByRole('article', { name: 'Summer Software Internship' })
     const save = within(card).getByRole('button', { name: 'Save' })
     expect(save).toBeDisabled()
-    expect(save).toHaveAccessibleDescription(/discovery screens \(#22, #23\)/)
+    expect(save).toHaveAccessibleDescription(/saved listings \(#23\)/)
+    expect(within(card).getByRole('button', { name: 'View details' })).toBeEnabled()
   })
 
   it('reaches another section with the keyboard only', async () => {

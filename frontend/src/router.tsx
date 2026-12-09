@@ -91,7 +91,7 @@ export const roleRoutes: RouteObject[] = [
     'Organization sections',
     { label: 'Dashboard', element: <OrgDashboard /> },
     [
-      { path: 'opportunities', label: 'Opportunities', issue: 20 },
+      { path: 'opportunities', label: 'Opportunities', element: <OrgDashboard /> },
       { path: 'responses', label: 'Student responses', issue: 33 },
       { path: 'profile', label: 'Organization profile', issue: 16 },
     ],

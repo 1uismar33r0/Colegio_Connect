@@ -11,6 +11,40 @@
     }
   ],
   "paths": {
+    "/api/company/listings/{id}": {
+      "put": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "edit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/listings/{listingId}/reports": {
       "post": {
         "tags": [
@@ -43,6 +77,143 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/company/listings": {
+      "get": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "mine",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{id}/{action}": {
+      "post": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "transition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUBMIT",
+                "REOPEN",
+                "CLOSE",
+                "RENEW"
+              ]
+            }
+          },
+          {
+            "name": "deadline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "DRAFT",
+                    "IN_REVIEW",
+                    "PUBLISHED",
+                    "REJECTED",
+                    "CLOSED",
+                    "HIDDEN",
+                    "REMOVED"
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -396,6 +567,37 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings/{id}/details": {
+      "get": {
+        "tags": [
+          "discovery-feed-controller"
+        ],
+        "operationId": "details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
                 }
               }
             }
@@ -765,6 +967,51 @@
   },
   "components": {
     "schemas": {
+      "Draft": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "category",
+          "categoryDetail",
+          "deadline",
+          "summary",
+          "title"
+        ]
+      },
       "ReportRequest": {
         "type": "object",
         "properties": {
@@ -1068,6 +1315,35 @@
           "saved"
         ]
       },
+      "Detail": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "RESEARCH_POSITION",
+              "RESEARCH_PARTICIPATION",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "FeedItem": {
         "type": "object",
         "properties": {
@@ -1192,6 +1468,55 @@
           "newResponses",
           "published"
         ]
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "RESEARCH_POSITION",
+              "RESEARCH_PARTICIPATION",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "CompanyActiveItem": {
         "type": "object",
