@@ -68,6 +68,7 @@ that student responds to its listing, or a student team accepts its Express Inte
 | Student activity | Verified UPRM account with current global `STUDENT` assignment | Only the session user's response and saved counts |
 | Office overview | Verified UPRM account with current `INSTITUTIONAL` assignment in the selected office/department | That organization only; omission allowed only for one eligible membership |
 | Company dashboard | Verified external account with current `COMPANY` assignment in an approved company | That company only; a separate pending applicant ownership link allows a read-only pending status, with no listings or responses |
+| Listing decisions and account restrictions | Active verified UPRM moderator with a global assignment. Writes require CSRF. | The [moderation contract](../listings/moderation.md) defines outcomes, account restrictions and audit attribution. |
 | Review queue | Verified UPRM account with current global `MODERATOR` assignment | Pending companies and distinct open reported listings; no reporter identity or report detail |
 | Report intake | Active verified session, CSRF and current listing discovery eligibility on first submission | One report per account per listing. Valid retries preserve the original row. The [report policy](../listings/reporting.md#auto-hide-proposal) defines which reports count toward a SYSTEM hold and which reports a moderator clears. |
 

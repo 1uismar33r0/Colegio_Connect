@@ -8,7 +8,7 @@ US10 lets a signed-in user report a suspicious listing for moderator review. On 
 
 V8 enforces one lifetime report per listing and reporter. The first accepted reason and receipt time are retained. A valid retry after hiding or clearance acknowledges the original report without reopening it. A new reporter sees 404 once a listing is hidden. The report intake transaction uses the same listing lock as manual moderation.
 
-The moderator’s **Review queue** includes pending company applications and one row per listing with open reports. **Reports** uses the same endpoint with `reportedOnly=true` to filter before pagination. Both pages show the organization or student-team name and listing source label. Queue statistics cover the full queue. The summary omits reporter identities and free text. #39 owns the restricted case UI and moderator action controls.
+The moderator’s **Review queue** includes pending company applications and one row per listing with open reports. **Reports** uses the same endpoint with `reportedOnly=true` to filter before pagination. Both pages show the organization or student-team name and listing source label. Queue statistics cover the full queue. The summary omits reporter identities and free text. The [#39 case workflow](moderation.md) adds pending and held listings to the queue and exposes report reasons to moderators.
 
 <a id="auto-hide-proposal"></a>
 

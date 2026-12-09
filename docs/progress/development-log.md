@@ -35,6 +35,7 @@ Reconstructed and last updated **2026-11-10** using the [status checkpoint](../p
 | 2026-12-08 | Gabriel's #17/#57 and #19/#61 branch, assisted by Codex | Implemented the team-approved [company trust and poster clearance rules](../listings/lifecycle.md#source-policy). Retained current owner checks and recorded reassignment as a follow-up. | [TE-18 combined verification](../testing/test-evidence.md#te-18) | Publisher, report and moderator UI integrations and teammate code review. |
 | 2026-12-08 | Gabriel's #37/#72 branch, assisted by Codex | Implemented [report intake and moderator queue delivery](../listings/reporting.md) in an isolated worktree from PR #140. | [TE-19](../testing/test-evidence.md#te-19) includes concurrent retries and a real browser run with zero offices. | Team decision on automatic hiding and audit attribution, packaging with #39, CI and teammate review. |
 | 2026-12-08 | Gabriel’s local #37/#72 branch, assisted by Codex | Implemented the [report threshold and clearance rule](../listings/reporting.md#auto-hide-proposal). | [TE-20](../testing/test-evidence.md#te-20) covers the third report, competing writes, transaction rollback and discovery. | Teammate review of policy v1, #39 decision UI and packaging. |
+| 2026-12-08 | Gabriel's #39/#73 branch, assisted by Codex | Connected the [moderation workflow](../listings/moderation.md) to #37 and ran the zero-office Chrome journey. | [TE-21](../testing/test-evidence.md#te-21) | Team review of combined change, LIMITED permissions and hosted CI. |
 
 ## Adding an entry
 

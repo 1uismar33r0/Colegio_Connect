@@ -6,6 +6,29 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-21"></a>
+
+### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
+
+December 8, 2026. Local implementation `274fcc743616d7475caa221bd14b195ab51c03ff` on `gabriel/issue-39-moderation` starts at verified #37 head `7b5e310`. Live #39 was open with no comments or assignee. PR #140 was open at `c5250f4` with no submitted reviews. Fetched main was `0397d98`. The [moderation contract](../listings/moderation.md) records the defined restrictions and outstanding LIMITED decision.
+
+| Directory | Procedure on Windows | Result on tested code |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ModerationCaseIntegrationTest,ReviewQueueIntegrationTest,ListingReportIntegrationTest,ListingLifecycle*Test,Audit*IntegrationTest,FlywayUpgradeIntegrationTest,DiscoveryFeedIntegrationTest' package` | 130/130 passed. Covers stale decisions, authorization, CSRF, duplicate suspension, forced audit rollback, V13 upgrade, report concurrency, expired clearance and company/poster trust. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 223/223 passed with Java 25.0.5.1+2 and PostgreSQL 18.6 Testcontainers. Zero errors, failures or skips. |
+| frontend | `npm.cmd test -- src/pages/moderation/ReviewQueue.test.tsx src/pages/moderation/RoleManagement.test.tsx src/pages/moderation/AuditLog.test.tsx src/pages/student/StudentDiscover.test.tsx` | 52/52 passed across four files. The case UI asks for fresh confirmation after a 409 and displays the returned CLOSED state. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | Passed on Node 24.16.0/npm 11.13.0. Full suite 186/186 across 20 files. Strict `prettier --check .` also passed on the frontend bytes committed to Git. |
+| frontend | `npm.cmd run api:fetch` from the verified JAR, then `npm.cmd run api:gen` | OpenAPI 3.1.0 contains 19 paths. Preserved the localhost:8080 example after fetching on an ephemeral port. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed. |
+| repository root | `.\scripts\testing\moderation-chrome.ps1` | Headless Google Chrome 158.0.8127.108, real backend and PostgreSQL 18.6, zero organizations before and after the run. Ten expected audit records matched ten actual events. |
+
+**Reproduction.** Build the JAR with the Maven command above and install the frontend dependencies (`npm.cmd ci` from `frontend`). Set JAVA_HOME to Java 25, CHROME_PATH to the Chrome executable, and PLAYWRIGHT_CORE to an installed Playwright Core module (1.64.1 in this run). The [launcher](../../scripts/testing/moderation-chrome.ps1) creates a disposable database and loopback servers. The [browser test](../../scripts/testing/moderation-chrome.mjs) seeds five synthetic accounts, one student team and three listings. It moves one hidden listing’s deadline into the past to exercise expiry. Reports, listing decisions and account changes go through the UI.
+
+**Observed outcomes.** Approve returned PUBLISHED for one listing and reject returned REJECTED for another. Two reports left a published listing visible and the third hid it. Clearing the first hold returned PUBLISHED, restored discovery and resolved exactly three reports. The original poster’s separate report stayed open. Clearing the expired hold returned CLOSED and kept it out of discovery. The moderator then manually hid and removed the first listing. Removal resolved its remaining report and flagged the poster. The moderator cleared that flag and separately suspended the account. An established session received HTTP 403 and a new login returned ACCOUNT_SUSPENDED.
+
+Both automatic holds had one SYSTEM event each, with the correct triggering report, count, threshold, policy version and time. All eight human decisions had the expected moderator UUID, target, action and time. Audit counts describe the exercised workflow. Team review, hosted CI and project-wide I8 acceptance are pending.
+
+On the starting revision, the new backend tests found the missing pending queue item and missing moderator endpoints. The frontend test found the listing Review button disabled. The first Chrome run exposed an ambiguous test locator when two listing dialogs were mounted. Scoping it to the open dialog fixed the driver; the final run used a fresh database.
+
 <a id="te-20"></a>
 
 ### TE-20 — Third report, automatic hide and moderator clearance (#37/#72)

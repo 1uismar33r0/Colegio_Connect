@@ -4,6 +4,8 @@
 
 ## Confirmed course instructions and provenance
 
+**December 8 end-to-end moderation evidence.** [TE-21](../../testing/test-evidence.md#te-21) records a local Chrome/PostgreSQL run of the #37/#39 listing and account decisions with zero organizations.
+
 **December 8 report moderation evidence.** The local #37/#72 branch exercises the report-to-hide path for I9, including the discovery result and the SYSTEM audit record. [TE-20](../../testing/test-evidence.md#te-20) identifies the tested revision. The end-to-end moderator decision screen belongs to #39.
 
 **December 8 lifecycle evidence.** The local #19/#61 implementation supplies persisted Figure 4 transitions and administrative audit coverage. Use the [verification record](../../testing/test-evidence.md#te-16) for its revision, exercised paths and integration limits.
