@@ -823,9 +823,7 @@ Sources: [canonical #31](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US8, I7, I10. Proposal mapping: **O2, O4; I7, I10; US8; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 
@@ -850,9 +848,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 

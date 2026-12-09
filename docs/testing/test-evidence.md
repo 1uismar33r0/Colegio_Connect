@@ -6,6 +6,28 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-24"></a>
+
+### TE-24 - Ordinary internship applications and introductions (#31/#69 and #33/#70)
+
+**Local revision.** December 9, 2026. Code and browser runner: `b366d6a23f0f9fea4753c9fbd6c350d04ec91e85` on `gabriel/company-applications`, based on publishing head `985f6a9`. Fetched origin and inspected canonical #31, #33, #50 and #52, proposal US8/US9, fetched teammate refs and PRs. The local base already contained the V7 uniquely keyed response table, company dashboard, current authorization, shared discovery predicate, moderation, and after-commit notification adapter. No separate respondent writer or editable student profile implementation was found. [Prototype policy and review boundary](../listings/applications.md).
+
+**Verification.** Java 25, disposable PostgreSQL 18.6, local Mailpit and Chrome. Only synthetic accounts. The new database, mail and application used separate loopback ports from the publishing demo.
+
+- From `backend`, `.\mvnw.cmd -B -ntp "-Dtest=ApplicationPrivacyIntegrationTest" test` passed 4 PostgreSQL tests. They cover simultaneous submission retries, immutable snapshots, changed-preview denial, deadline boundary, verified student requirement, different students, a same-company colleague, role revocation, withdrawal, final decline, and privacy-safe notification bodies.
+- `.\mvnw.cmd -B -ntp clean verify` passed **231 tests**, zero failures/errors/skips. An earlier run exposed an unrelated timestamp assertion: PostgreSQL returned microseconds and the host bound had another 400 nanoseconds. The regression assertion now compares at database precision.
+- From `frontend`, ran `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against port 18131, retained the repository's documented default server URL, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 31 paths. Lint, typecheck and production build passed. `npm.cmd test` passed **186 tests in 20 files**.
+- From the root, `node scripts/testing/company-applications-chrome.mjs` uses `CHROME_PATH`, `PLAYWRIGHT_CORE`, and `APPLICATION_ACCOUNTS` (local account directory below). The runner opens independent publisher, student, second student, moderator and foreign-company contexts. It creates a fresh internship via the publisher form and handles the existing moderation/trust route. Final case: **Estuary mapping internship c1eacb4e**, listing `01a25cc6-879f-7773-8052-5dcf4e64d81a`.
+- Two applicants set SCIENCE and GRADUATE on their private profiles, previewed and shared only SCIENCE. Each receipt survived refresh; retry returned the original ID. PostgreSQL snapshots contained only `{"studyArea":"SCIENCE"}`. Both parties saw the contact offer before deciding, without the counterpart address. One accepted; the other declined. The company detail API and both dashboards were checked for the agreed addresses or their absence. Opening the accepted applicant's review URL as a second approved company showed an access error and no receipt; collection, individual GET and request-contact POST all returned 404. The negative checks also ran on the declined case. Local SMTP application notices had one recipient and a generic sign-in message.
+- Human authorization and contact-release review remains unassigned per the requester. No human pairing, security approval or hosted CI result is recorded. Evidence covers the ordinary company internship prototype, not #50/#52 or issue-wide privacy acceptance.
+
+**Repeat on the local demo.** Open `http://127.0.0.1:15131/login` in independent browser profiles. Use the two-line synthetic logins in `%LOCALAPPDATA%/ColegioConnect/applications-demo` (company, student, second-student, moderator and other-company text files). Credentials are outside Git.
+
+1. Company: **Company > + Post an opportunity**, choose Internship, enter a unique title, description, learning objectives and future deadline. **Save draft > Submit listing**. If IN_REVIEW, moderator: **Moderation > Review [title] > Approve listing > Confirm decision**.
+2. Student: **Student > Profile**, choose study area and study level, **Save profile**. **Browse listings > View details > Apply** on the new title. Select one field, inspect the preview, then **Submit application > View receipt**.
+3. Company: refresh **Company**, find the exact title under **My opportunities**, choose **Applicants > Review application [receipt]**, check the shared snapshot and offered address, then **Request contact**.
+4. Student: refresh **My responses**, read the disclosure and choose **Accept contact**. Refresh the company review. Repeat with the second student and choose **Decline contact**. To test isolation manually, paste the company review URL into the other-company profile. Port 15120 remains the independent prior publishing demo.
+
 <a id="te-23"></a>
 
 ### TE-23 ? Company publishing and student discovery (#18/#59, #20/#62)
