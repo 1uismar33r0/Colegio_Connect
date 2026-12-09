@@ -35,15 +35,15 @@ public class CompanyDashboardService {
                     new CompanyStats(0, 0, organization.getApprovalStatus(), organization.getDecisionReason()),
                     List.of(), new CompanyAttention(0));
         }
-        Map<String, ?> parameters = Map.of("organizationId", organizationId);
+        Map<String, ?> parameters = Map.of("organizationId", organizationId, "publisher", actorId);
         CompanyStats stats = jdbc.queryForObject("""
                 SELECT (SELECT count(*) FROM listings
-                         WHERE organization_id = :organizationId
+                         WHERE organization_id = :organizationId AND publisher_user_id = :publisher
                            AND status = 'PUBLISHED'
                            AND closes_at > CURRENT_TIMESTAMP) AS active_listings,
                        (SELECT count(*) FROM listing_responses response
                          JOIN listings listing ON listing.id = response.listing_id
-                         WHERE listing.organization_id = :organizationId
+                         WHERE listing.organization_id = :organizationId AND listing.publisher_user_id = :publisher
                            AND response.status = 'ACTIVE') AS responses
                 """, parameters, (rs, rowNumber) -> new CompanyStats(
                 rs.getLong("active_listings"), rs.getLong("responses"),
@@ -52,7 +52,7 @@ public class CompanyDashboardService {
                 SELECT count(*) AS new_responses
                   FROM listing_responses response
                   JOIN listings listing ON listing.id = response.listing_id
-                 WHERE listing.organization_id = :organizationId
+                 WHERE listing.organization_id = :organizationId AND listing.publisher_user_id = :publisher
                    AND response.status = 'ACTIVE'
                    AND response.seen_at IS NULL
                 """, parameters, (rs, rowNumber) -> new CompanyAttention(
@@ -61,7 +61,7 @@ public class CompanyDashboardService {
                 WITH active AS (
                     SELECT id, title, opportunity_type, trust_label, closes_at
                       FROM listings
-                     WHERE organization_id = :organizationId
+                     WHERE organization_id = :organizationId AND publisher_user_id = :publisher
                        AND status = 'PUBLISHED'
                        AND closes_at > CURRENT_TIMESTAMP
                      ORDER BY closes_at ASC, id ASC

@@ -11,6 +11,47 @@
     }
   ],
   "paths": {
+    "/api/student/application-profile": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "profile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fields"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "profile_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/company/listings/{id}": {
       "put": {
         "tags": [
@@ -41,6 +82,106 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/applications/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/applications/{id}/decision": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "decision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Answer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/listings/{listing}/applications": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "apply",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           }
         }
       }
@@ -151,6 +292,49 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{listing}/applicants/{id}/request-contact": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "request",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Offer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -553,6 +737,29 @@
         }
       }
     },
+    "/api/student/applications": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "mine_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/activity": {
       "get": {
         "tags": [
@@ -729,6 +936,80 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{listing}/applicants": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "applicants",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{listing}/applicants/{id}": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "applicant",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
                 }
               }
             }
@@ -967,6 +1248,29 @@
   },
   "components": {
     "schemas": {
+      "Fields": {
+        "type": "object",
+        "properties": {
+          "studyArea": {
+            "type": "string",
+            "enum": [
+              "ENGINEERING",
+              "SCIENCE",
+              "BUSINESS",
+              "HUMANITIES",
+              "AGRICULTURE",
+              "OTHER"
+            ]
+          },
+          "studyLevel": {
+            "type": "string",
+            "enum": [
+              "UNDERGRADUATE",
+              "GRADUATE"
+            ]
+          }
+        }
+      },
       "Draft": {
         "type": "object",
         "properties": {
@@ -1012,6 +1316,24 @@
           "title"
         ]
       },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "DECLINE"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
       "ReportRequest": {
         "type": "object",
         "properties": {
@@ -1023,6 +1345,18 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email"
         ]
       },
       "VerifyRequest": {
@@ -1297,6 +1631,47 @@
           "reviewRequired",
           "status"
         ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studyArea": {
+            "type": "string"
+          },
+          "studyLevel": {
+            "type": "string"
+          },
+          "introduction": {
+            "type": "string"
+          },
+          "companyEmail": {
+            "type": "string"
+          },
+          "studentEmail": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "StudentActivityResponse": {
         "type": "object",

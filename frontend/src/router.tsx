@@ -17,6 +17,7 @@ import { ReviewQueue } from './pages/moderation/ReviewQueue'
 import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
+import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
 import { StudentDiscover } from './pages/student/StudentDiscover'
 import { Register } from './pages/Register'
 import { Verify } from './pages/Verify'
@@ -69,9 +70,9 @@ export const roleRoutes: RouteObject[] = [
     'Student sections',
     { label: 'Discover', element: <StudentDiscover /> },
     [
-      { path: 'responses', label: 'My responses', issue: 31 },
+      { path: 'responses', label: 'My responses', element: <StudentApplications /> },
       { path: 'saved', label: 'Saved opportunities', issue: 23 },
-      { path: 'profile', label: 'Profile', issue: 31 },
+      { path: 'profile', label: 'Profile', element: <ApplicationProfile /> },
     ],
   ),
   roleArea(
@@ -92,7 +93,7 @@ export const roleRoutes: RouteObject[] = [
     { label: 'Dashboard', element: <OrgDashboard /> },
     [
       { path: 'opportunities', label: 'Opportunities', element: <OrgDashboard /> },
-      { path: 'responses', label: 'Student responses', issue: 33 },
+      { path: 'responses', label: 'Student responses', element: <OrgDashboard /> },
       { path: 'profile', label: 'Organization profile', issue: 16 },
     ],
   ),

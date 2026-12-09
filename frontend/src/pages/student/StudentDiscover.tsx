@@ -1,6 +1,7 @@
 import { useCallback, useId, useState, type FormEvent } from 'react'
 import { api, unwrap } from '../../api/client'
 import { companyCategories } from '../company/companyCategories'
+import { Apply } from './Applications'
 import { Link } from 'react-router'
 import { uuidError } from '../../api/ids'
 import { FEED_PAGE_SIZE, OPPORTUNITY_CATEGORIES, SOURCE_LABELS } from '../../api/listingOptions'
@@ -246,7 +247,13 @@ function OpportunityCard({ item }: { item: FeedItem }) {
           ))}
         </ul>
       )}
-      {opened && <ListingDetails id={item.id} />}
+      {opened && (
+        <ListingDetails
+          id={item.id}
+          organization={item.source}
+          company={item.sourceLabel === 'Approved external company'}
+        />
+      )}
       <div className="card-actions">
         <button type="button" aria-expanded={opened} onClick={() => setOpened(!opened)}>
           {opened ? 'Close details' : 'View details'}
@@ -260,7 +267,15 @@ function OpportunityCard({ item }: { item: FeedItem }) {
   )
 }
 
-function ListingDetails({ id }: { id: string }) {
+function ListingDetails({
+  id,
+  organization,
+  company,
+}: {
+  id: string
+  organization: string
+  company: boolean
+}) {
   const load = useCallback(
     () => unwrap(api.GET('/api/listings/{id}/details', { params: { path: { id } } })),
     [id],
@@ -281,6 +296,9 @@ function ListingDetails({ id }: { id: string }) {
               </strong>{' '}
               {detail.categoryDetail}
             </p>
+          )}
+          {company && detail.category === 'INTERNSHIP' && (
+            <Apply listing={id} organization={organization} />
           )}
           {detail.deadline && <p>Application deadline: {shortDate(detail.deadline)}</p>}
         </section>

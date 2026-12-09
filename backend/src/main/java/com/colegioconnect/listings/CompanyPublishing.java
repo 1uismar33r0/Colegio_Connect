@@ -78,7 +78,7 @@ public class CompanyPublishing {
                 d.categoryDetail().strip(), Timestamp.from(d.deadline()));
     }
 
-    private Entry lock(UUID user, UUID id) {
+    Entry lock(UUID user, UUID id) {
         var entry = jdbc.query("SELECT * FROM listings WHERE id=? AND publisher_user_id=? AND organization_id IS NOT NULL FOR UPDATE",
                 this::entry, id, user).stream().findFirst().orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
         UUID org = jdbc.queryForObject("SELECT organization_id FROM listings WHERE id=?", UUID.class, id);

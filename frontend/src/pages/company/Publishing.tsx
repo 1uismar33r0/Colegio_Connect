@@ -1,5 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
+import { Applicants } from '../student/Applications'
 import { api, unwrap } from '../../api/client'
 import type { components } from '../../api/schema'
 import { useApiData } from '../../api/useApiData'
@@ -189,6 +190,7 @@ export function Publishing({ refreshDashboard }: { refreshDashboard: () => void 
           }}
         />
       )}
+      {params.get('applicants') && <Applicants listing={params.get('applicants')!} />}
       <h2>My opportunities</h2>
       {list.status === 'error' && (
         <p>
@@ -202,6 +204,18 @@ export function Publishing({ refreshDashboard }: { refreshDashboard: () => void 
             <div>
               <strong>{e.title}</strong> <span>{e.status}</span>
             </div>
+            {e.category === 'INTERNSHIP' && e.status !== 'DRAFT' && (
+              <button
+                onClick={() => {
+                  const next = new URLSearchParams(params)
+                  next.set('applicants', e.id!)
+                  next.delete('applicant')
+                  setParams(next)
+                }}
+              >
+                Applicants
+              </button>
+            )}
             {e.status === 'DRAFT' && (
               <>
                 <button onClick={() => select(e.id)}>Edit draft</button>

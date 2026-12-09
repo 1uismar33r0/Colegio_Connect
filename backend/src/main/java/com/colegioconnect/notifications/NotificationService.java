@@ -40,6 +40,16 @@ public class NotificationService {
         }
     }
 
+    @TransactionalEventListener
+    public void applicationChanged(ApplicationNotice notice) {
+        try {
+            deliver("application-update", new EmailMessage(notice.recipient(), "Colegio Connect application update",
+                    "Sign in to Colegio Connect to view your application updates."));
+        } catch (EmailDeliveryException ignored) {
+            // The dashboard is authoritative. The delivery adapter logs a masked failure.
+        }
+    }
+
     private void deliver(String template, EmailMessage message) {
         String provider = sender.getClass().getSimpleName();
         String recipient = mask(message.to());
