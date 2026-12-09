@@ -13,8 +13,13 @@ vi.mock('./client', async (importOriginal) => {
   return { ...original, api: original.createApiClient('http://localhost') }
 })
 
-const { getCompanyDashboard, getOfficeOverview, getStudentActivity, getStudentFeed } =
-  await import('./roleData')
+const {
+  getCompanyDashboard,
+  getOfficeOverview,
+  getStudentActivity,
+  getStudentFeed,
+  reportListing,
+} = await import('./roleData')
 
 const ORG = '0190bbbb-0000-7000-8000-000000000001'
 
@@ -31,6 +36,20 @@ afterEach(() => {
 })
 
 describe('role dashboard API (real endpoints)', () => {
+  it('posts only the reason to the listing report endpoint with CSRF protection', async () => {
+    document.cookie = 'XSRF-TOKEN=test-token'
+    try {
+      const request = stubFetch(() => new Response(null, { status: 204 }))
+      await reportListing(ORG, 'Synthetic reason')
+      expect(request().method).toBe('POST')
+      expect(new URL(request().url).pathname).toBe(`/api/listings/${ORG}/reports`)
+      expect(request().headers.get('X-XSRF-TOKEN')).toBe('test-token')
+      expect(await request().json()).toEqual({ reason: 'Synthetic reason' })
+    } finally {
+      document.cookie = 'XSRF-TOKEN=; Max-Age=0'
+    }
+  })
+
   it('sends only the approved filters that are set, plus paging', async () => {
     const request = stubFetch(() => json([]))
     await getStudentFeed(

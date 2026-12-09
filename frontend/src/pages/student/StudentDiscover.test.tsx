@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FEED_PAGE_SIZE } from '../../api/listingOptions'
 import { routes } from '../../router'
 import {
@@ -15,6 +15,16 @@ import { fakeAuth, renderWithAuth } from '../../test/renderWithAuth'
 
 vi.mock('../../api/roleData')
 
+// jsdom has no native dialog methods. Browser focus and modality use the platform implementation.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function () {
+    this.open = false
+  }
+})
+
 const renderDiscover = () => renderWithAuth(routes, '/student', fakeAuth({ roles: ['STUDENT'] }))
 
 const applyFilters = () => userEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
@@ -24,6 +34,37 @@ beforeEach(() => {
 })
 
 describe('Student Discover', () => {
+  it('sends a reason for the selected listing and confirms receipt', async () => {
+    const api = mockRoleApi()
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[1].title })
+    await userEvent.click(within(card).getByRole('button', { name: 'Report listing' }))
+    const dialog = screen.getByRole('dialog', { name: /Report Summer Software Internship/ })
+    await userEvent.type(within(dialog).getByLabelText('Reason'), 'Misleading description')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Submit report' }))
+    expect(api.reportListing).toHaveBeenCalledWith(fixtures.feed[1].id, 'Misleading description')
+    expect(await within(card).findByText('Report received.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('keeps a failed report editable and cancels without sending another report', async () => {
+    const api = mockRoleApi({ reportListing: () => apiFailure(500) })
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[0].title })
+    const trigger = within(card).getByRole('button', { name: 'Report listing' })
+    await userEvent.click(trigger)
+    const dialog = screen.getByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Submit report' })
+    expect(submit).toBeDisabled()
+    await userEvent.type(within(dialog).getByLabelText('Reason'), 'Synthetic reason')
+    await userEvent.click(submit)
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Please try again')
+    expect(within(dialog).getByLabelText('Reason')).toHaveValue('Synthetic reason')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.reportListing).toHaveBeenCalledTimes(1)
+  })
+
   it('shows opportunity cards and activity from the API', async () => {
     renderDiscover()
 

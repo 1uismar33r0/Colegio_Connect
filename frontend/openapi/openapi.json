@@ -11,6 +11,42 @@
     }
   ],
   "paths": {
+    "/api/listings/{listingId}/reports": {
+      "post": {
+        "tags": [
+          "listing-report-controller"
+        ],
+        "summary": "Report a discoverable listing",
+        "description": "The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.",
+        "operationId": "reportListing",
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/auth/verify": {
       "post": {
         "tags": [
@@ -451,6 +487,15 @@
               "format": "int32",
               "default": 20
             }
+          },
+          {
+            "name": "reportedOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -580,6 +625,19 @@
   },
   "components": {
     "schemas": {
+      "ReportRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
       "VerifyRequest": {
         "type": "object",
         "properties": {

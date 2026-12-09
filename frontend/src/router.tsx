@@ -104,7 +104,7 @@ export const roleRoutes: RouteObject[] = [
     [
       { path: 'organizations', label: 'Organizations', issue: 16 },
       { path: 'accounts', label: 'Accounts', element: <RoleManagement /> },
-      { path: 'reports', label: 'Reports', issue: 37 },
+      { path: 'reports', label: 'Reports', element: <ReviewQueue key="reports" reportedOnly /> },
       { path: 'audit', label: 'Audit log', element: <AuditLog /> },
     ],
   ),
@@ -124,6 +124,11 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
+          {
+            path: 'listings',
+            element: <StudentDiscover studentArea={false} />,
+            handle: title('Browse listings'),
+          },
           { path: 'dashboard', element: <Dashboard />, handle: title('Dashboard') },
           ...roleRoutes,
         ],

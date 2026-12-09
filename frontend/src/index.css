@@ -379,6 +379,23 @@ button.small {
   margin-top: 0;
 }
 
+.report-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+}
+
+.report-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.report-dialog textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
 .row {
   display: flex;
   justify-content: space-between;

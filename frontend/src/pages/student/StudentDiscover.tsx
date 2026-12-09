@@ -19,17 +19,17 @@ import {
 } from '../../components/PagePieces'
 import { Pager } from '../../components/Pager'
 import { shortDate } from '../format'
+import { ReportListingDialog } from './ReportListingDialog'
 
 const PENDING_NOTE_ID = 'discover-pending-note'
 
-export function StudentDiscover() {
+export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
   const [query, setQuery] = useState<{ filters: StudentFeedFilters; page: number }>({
     filters: {},
     page: 0,
   })
   const loadFeed = useCallback(() => getStudentFeed(query.filters, query.page), [query])
   const feed = useApiData(loadFeed)
-  const activity = useApiData(getStudentActivity)
   const filtered = Object.values(query.filters).some(Boolean)
 
   return (
@@ -38,15 +38,17 @@ export function StudentDiscover() {
         title="Find your next opportunity"
         description="Explore jobs, internships, co-ops, research and capstone sponsorships."
         action={
-          <Link className="button-link secondary" to="/student/responses">
-            View my responses
-          </Link>
+          studentArea && (
+            <Link className="button-link secondary" to="/student/responses">
+              View my responses
+            </Link>
+          )
         }
       />
 
       <FeedFilters onApply={(filters) => setQuery({ filters, page: 0 })} />
 
-      <div className="columns">
+      <div className={studentArea ? 'columns' : undefined}>
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
           <p id={PENDING_NOTE_ID} className="hint">
@@ -83,32 +85,39 @@ export function StudentDiscover() {
           </AsyncContent>
         </section>
 
-        <div>
-          <Panel title="My activity" headingId="activity-heading">
-            <AsyncContent result={activity} loadingLabel="Loading your activity…">
-              {(a) => (
-                <ul className="rows">
-                  <li className="row">
-                    <div>
-                      <strong>Responses</strong>
-                      <span className="hint">Opportunities you've contacted</span>
-                    </div>
-                    <StatusPill>{a.activeResponses} active</StatusPill>
-                  </li>
-                  <li className="row">
-                    <div>
-                      <strong>Saved</strong>
-                      <span className="hint">Come back to these later</span>
-                    </div>
-                    <StatusPill>{a.saved} saved</StatusPill>
-                  </li>
-                </ul>
-              )}
-            </AsyncContent>
-          </Panel>
-        </div>
+        {studentArea && <StudentActivityPanel />}
       </div>
     </>
+  )
+}
+
+function StudentActivityPanel() {
+  const activity = useApiData(getStudentActivity)
+  return (
+    <div>
+      <Panel title="My activity" headingId="activity-heading">
+        <AsyncContent result={activity} loadingLabel="Loading your activity…">
+          {(a) => (
+            <ul className="rows">
+              <li className="row">
+                <div>
+                  <strong>Responses</strong>
+                  <span className="hint">Opportunities you've contacted</span>
+                </div>
+                <StatusPill>{a.activeResponses} active</StatusPill>
+              </li>
+              <li className="row">
+                <div>
+                  <strong>Saved</strong>
+                  <span className="hint">Come back to these later</span>
+                </div>
+                <StatusPill>{a.saved} saved</StatusPill>
+              </li>
+            </ul>
+          )}
+        </AsyncContent>
+      </Panel>
+    </div>
   )
 }
 
@@ -241,6 +250,7 @@ function OpportunityCard({ item }: { item: FeedItem }) {
         <button type="button" className="secondary" disabled aria-describedby={PENDING_NOTE_ID}>
           Save
         </button>
+        <ReportListingDialog item={item} />
       </div>
     </article>
   )

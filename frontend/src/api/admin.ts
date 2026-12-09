@@ -15,6 +15,12 @@ export type RoleAssignmentRequest = Schemas['RoleAssignmentRequest']
 // The assignable roles live in auth/roles.ts (ASSIGNABLE_ROLES), so tests that vi.mock() this
 // module still see the real list.
 const PAGE_SIZE = 20
+export const getReviewQueue = (page = 0, reportedOnly = false) =>
+  unwrap(
+    api.GET('/api/admin/review-queue', {
+      params: { query: { page, size: PAGE_SIZE, reportedOnly } },
+    }),
+  )
 
 export const getPendingCompanies = (page = 0) =>
   unwrap(

@@ -25,7 +25,7 @@ public class ReviewQueueService {
     }
 
     @Transactional(readOnly = true)
-    public ReviewQueueResponse find(int page, int size) {
+    public ReviewQueueResponse find(int page, int size, boolean reportedOnly) {
         if (page < 0 || page > 10_000 || size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "page must be between 0 and 10000; size must be between 1 and 100");
@@ -49,20 +49,22 @@ public class ReviewQueueService {
                       FROM organizations organization
                      WHERE organization.org_type = 'EXTERNAL_COMPANY'
                        AND organization.approval_status = 'PENDING'
+                       AND NOT :reportedOnly
                     UNION ALL
                     SELECT listing.id, listing.title AS submission,
-                           organization.name AS submitted_by,
+                           COALESCE(organization.name, team.name) AS submitted_by,
                            listing.trust_label, 'REPORTED_LISTING' AS reason,
                            max(report.received_at) AS received_at
                       FROM listing_reports report
                       JOIN listings listing ON listing.id = report.listing_id
-                      JOIN organizations organization ON organization.id = listing.organization_id
+                      LEFT JOIN organizations organization ON organization.id = listing.organization_id
+                      LEFT JOIN capstone_teams team ON team.id = listing.capstone_team_id
                      WHERE report.status = 'OPEN'
-                     GROUP BY listing.id, listing.title, organization.name
+                     GROUP BY listing.id, listing.title, organization.name, team.name
                   ) queue
                  ORDER BY received_at DESC NULLS LAST, id DESC
                  LIMIT :size OFFSET :offset
-                """, Map.of("size", size, "offset", (long) page * size),
+                """, Map.of("size", size, "offset", (long) page * size, "reportedOnly", reportedOnly),
                 (rs, rowNumber) -> {
                     String trustLabel = rs.getString("trust_label");
                     return new ReviewQueueItem(

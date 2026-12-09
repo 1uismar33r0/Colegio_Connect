@@ -34,6 +34,14 @@ export const getStudentFeed = (filters: StudentFeedFilters = {}, page = 0) =>
 
 export const getStudentActivity = () => unwrap(api.GET('/api/me/activity'))
 
+export const reportListing = (listingId: string, reason: string) =>
+  unwrap(
+    api.POST('/api/listings/{listingId}/reports', {
+      params: { path: { listingId } },
+      body: { reason },
+    }),
+  )
+
 /**
  * With no organizationId the backend picks the user's only eligible office; with several it
  * answers 409 until one is chosen (see components/OrganizationScope.tsx).

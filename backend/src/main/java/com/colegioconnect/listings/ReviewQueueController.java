@@ -25,7 +25,8 @@ public class ReviewQueueController {
                     + "in the existing approval queue. Results are paged "
                     + "and ordered by persisted receipt time and ID.")
     public ReviewQueueResponse find(@RequestParam(defaultValue = "0") int page,
-                                    @RequestParam(defaultValue = "20") int size) {
-        return queue.find(page, size);
+                                    @RequestParam(defaultValue = "20") int size,
+                                    @RequestParam(defaultValue = "false") boolean reportedOnly) {
+        return queue.find(page, size, reportedOnly);
     }
 }

@@ -102,6 +102,9 @@ class ReviewQueueIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.items[0].sourceLabel").value(org.hamcrest.Matchers.nullValue()));
         mockMvc.perform(get("/api/admin/review-queue?size=101").session(session))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/admin/review-queue?reportedOnly=true&size=1&page=1").session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.stats.pendingVerification").value(1));
     }
 
     @Test

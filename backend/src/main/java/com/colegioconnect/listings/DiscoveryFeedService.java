@@ -21,33 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class DiscoveryFeedService {
     private static final ZoneId PUERTO_RICO = ZoneId.of("America/Puerto_Rico");
-    private final NamedParameterJdbcTemplate jdbc;
-    private final Clock clock;
-
-    public DiscoveryFeedService(NamedParameterJdbcTemplate jdbc, Clock clock) {
-        this.jdbc = jdbc;
-        this.clock = clock;
-    }
-
-    @Transactional(readOnly = true)
-    public List<FeedItem> find(String keyword, OpportunityType category, String sourceLabel,
-                               UUID organizationId, LocalDate deadlineOnOrBefore,
-                               int page, int size) {
-        if (page < 0 || page > 10_000 || size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "page must be between 0 and 10000; size must be between 1 and 100");
-        }
-        String normalizedKeyword = keyword == null ? null : keyword.strip();
-        if (normalizedKeyword != null && (normalizedKeyword.isEmpty()
-                || normalizedKeyword.length() > 100)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "keyword must be between 1 and 100 characters");
-        }
-        TrustLabel label = TrustLabel.fromFilter(sourceLabel);
-        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        StringBuilder sql = new StringBuilder("""
-                SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
-                       l.posted_at, l.opportunity_type, l.summary, l.tags
+    private static final String DISCOVERABLE = """
                   FROM listings l
                   LEFT JOIN organizations o ON o.id = l.organization_id
                   LEFT JOIN capstone_teams team ON team.id = l.capstone_team_id
@@ -77,7 +51,35 @@ public class DiscoveryFeedService {
                          AND EXISTS (SELECT 1 FROM role_assignments ra
                                       WHERE ra.user_id = publisher.id
                                         AND ra.role = 'STUDENT')))
-                """);
+                """;
+    private final NamedParameterJdbcTemplate jdbc;
+    private final Clock clock;
+
+    public DiscoveryFeedService(NamedParameterJdbcTemplate jdbc, Clock clock) {
+        this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<FeedItem> find(String keyword, OpportunityType category, String sourceLabel,
+                               UUID organizationId, LocalDate deadlineOnOrBefore,
+                               int page, int size) {
+        if (page < 0 || page > 10_000 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "page must be between 0 and 10000; size must be between 1 and 100");
+        }
+        String normalizedKeyword = keyword == null ? null : keyword.strip();
+        if (normalizedKeyword != null && (normalizedKeyword.isEmpty()
+                || normalizedKeyword.length() > 100)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "keyword must be between 1 and 100 characters");
+        }
+        TrustLabel label = TrustLabel.fromFilter(sourceLabel);
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        StringBuilder sql = new StringBuilder("""
+                SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
+                       l.posted_at, l.opportunity_type, l.summary, l.tags
+                """).append(DISCOVERABLE);
         MapSqlParameterSource parameters = new MapSqlParameterSource()
                 .addValue("now", java.sql.Timestamp.from(now))
                 .addValue("size", size).addValue("offset", (long) page * size);
@@ -112,6 +114,14 @@ public class DiscoveryFeedService {
                         rs.getObject("posted_at", java.time.OffsetDateTime.class).toInstant(),
                         OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
                         rs.getString("summary"), tags(rs.getArray("tags"))));
+    }
+
+    boolean isDiscoverable(UUID listingId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 " + DISCOVERABLE + " AND l.id = :id)",
+                new MapSqlParameterSource("id", listingId)
+                        .addValue("now", java.sql.Timestamp.from(clock.instant().truncatedTo(ChronoUnit.MICROS))),
+                Boolean.class));
     }
 
     private List<String> tags(Array array) throws SQLException {
