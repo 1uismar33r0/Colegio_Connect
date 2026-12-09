@@ -470,15 +470,18 @@ export interface components {
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
-            actorId?: string;
+            actorId?: string | null;
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            actorKind?: "USER" | "SYSTEM";
+            /** @enum {string} */
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
             targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */
             targetId?: string;
             /** Format: date-time */
             occurredAt?: string;
+            reportCause?: components["schemas"]["ReportThresholdCause"];
         };
         AuditPageResponse: {
             items?: components["schemas"]["AuditEventResponse"][];
@@ -490,6 +493,16 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        ReportThresholdCause: {
+            /** Format: uuid */
+            triggeringReportId?: string;
+            /** Format: int32 */
+            qualifyingCount?: number;
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            policyVersion?: number;
         };
     };
     responses: never;

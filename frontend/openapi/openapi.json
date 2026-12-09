@@ -1187,8 +1187,18 @@
             "format": "uuid"
           },
           "actorId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "SYSTEM"
+            ]
           },
           "action": {
             "type": "string",
@@ -1201,6 +1211,7 @@
               "LISTING_REJECTED",
               "LISTING_CLEARED",
               "LISTING_HIDDEN",
+              "LISTING_AUTO_HIDDEN",
               "LISTING_REMOVED",
               "POSTER_FLAG_CLEARED",
               "ACCOUNT_SUSPENDED",
@@ -1223,6 +1234,9 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reportCause": {
+            "$ref": "#/components/schemas/ReportThresholdCause"
           }
         }
       },
@@ -1248,6 +1262,27 @@
             "format": "int64"
           },
           "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReportThresholdCause": {
+        "type": "object",
+        "properties": {
+          "triggeringReportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qualifyingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "policyVersion": {
             "type": "integer",
             "format": "int32"
           }
