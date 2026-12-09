@@ -6,7 +6,25 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
-<a id="te-21"></a>
+<a id="te-23"></a>
+
+### TE-23 ? Company publishing and student discovery (#18/#59, #20/#62)
+
+**Revision and scope.** Local code `dbb802d66f90d0f9b99c5e2655bcd5eb59dc5ecc` on `gabriel/company-publishing`, based on verified #16 head `b81a8b7`. Fetched origin and checked the canonical issues and PRs on December 9, 2026. Luis's role pages (`7b04c07`) and wireframes (`182d6d6`) provide the dashboard design. The base incorporates Cristian's identity and authorization work, #127's read model, and the lifecycle, trust and moderator queue from #140/#141. No separate company authoring implementation was located in the fetched refs. No PR was published for this rehearsal.
+
+**Form and permissions.** The approved proposal's company-role table permits jobs, internships, COOPs and capstone calls. Figure 2 supplies the common listing fields. The form requires a title, description, future Puerto Rico deadline, and category-specific text. The proposed field labels are job responsibilities, internship learning objectives, COOP work term and capstone project scope. The proposal does not prescribe these exact field names; Cristian and Luis should confirm them before acceptance. PostgreSQL retains the category and its detail together. Previously stored records can have no detail. Legacy drafts must be completed before submission. Both research categories remain unavailable to companies. Faculty/office authoring and the research-participation external-form path remain open under #18/#20.
+
+Writes resolve the signed-in user and approved organization on the server. Draft creation fixes the original poster, company label and DRAFT status. Editing requires the original poster, active verified account, current scoped membership, approval, draft state and matching edit version. Submissions and state changes call the existing lifecycle service. Company approval alone confers no listing approval. Three distinct moderation-approved publications unlock the existing direct-publication path, subject to the current flag and trust policy.
+
+**Local demo.** Open `http://127.0.0.1:15120/login` in separate browser profiles. On the rehearsal host, the access-controlled directory `%LOCALAPPDATA%/ColegioConnect/publishing-demo` holds two-line synthetic logins in `company.txt`, `student.txt`, `moderator.txt` and `other-company.txt`. For a fresh trust history, register a new company at `/register`, verify through local Mailpit on port 18225, and approve its organization in the moderator queue.
+
+1. Company: open **Company ? + Post an opportunity**. Choose **Internship**, enter a distinctive title, description, learning objectives and a future application deadline. Click **Save draft**. Reload, select **Edit draft**, change the objectives and save. Click **Submit listing** and check **IN_REVIEW** in **My opportunities**.
+2. Student: open **Browse listings**. The pending internship must be absent. Moderator: open **Moderation ? Review [title] ? Approve listing ? Confirm decision**.
+3. Student: refresh Discovery and click **View details** on that exact card. Check the edited learning objectives and deadline. Refresh the company dashboard for **PUBLISHED**. The automated browser check also uses a second approved company's session and current CSRF token to attempt a direct edit.
+
+**Results, December 9, 2026.** A clean archive of the code revision above passed `backend/.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` with Java 25 and PostgreSQL 18.6 Testcontainers: **227 tests, zero failures/errors/skips**. Company-specific checks cover all four permitted categories, malformed/unsupported input, stale edit versions, approval loss and review visibility. From `frontend`, ran `npm.cmd ci --offline --no-fund --no-audit`, `npm.cmd run api:fetch` against port 18120, normalized the snapshot server to the project's localhost:8080 default, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 has 23 paths. Lint, TypeScript and the production build passed (`npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`). `npm.cmd test`: **186 tests in 20 files passed**.
+
+`node scripts/testing/company-publishing-chrome.mjs` used installed Chrome with `CHROME_PATH`, `PLAYWRIGHT_CORE` and `PUBLISHING_ACCOUNTS` pointing to the local synthetic login directory. It registered and verified a fresh applicant, approved the company through the moderator UI, and exercised separate publisher, student, moderator and foreign-company sessions against a new local PostgreSQL database. The final internship was **Coastal sensors internship 0ce62e7b**, `01a25cb3-a2e0-76e3-863a-9b07a11d771d`. Draft content survived reload and edit. A valid foreign-company PUT returned 404. The pending listing was absent from the feed and its detail URL returned 404. After moderator approval, its exact ID appeared in Discovery and its updated objectives rendered on **View details**. Closing removed it and renewal restored it. Both the previous #16 demo and the publishing instance remained available. Peer review of authorization and category requirements, hosted CI, and non-company publishing remain outstanding.
 
 <a id="te-22"></a>
 
@@ -24,6 +42,8 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 - On this demo host the site is `http://127.0.0.1:15116` and Mailpit is `http://127.0.0.1:18125`. Use synthetic addresses only. A fresh browser profile can register from `/register`; another can sign in at `/login` and open `/moderation`. Return to `/company` in the first profile and refresh.
 
 **Acceptance and review.** AC2 covers the organization decision audit. AC1's negative checks pass at the server. AC1's approved-company website journey ends on **Organization dashboard ? + Post an opportunity** (disabled). #18 owns category validation and listing creation and #20 owns the publisher screens. Company approval grants eligibility to submit; #17/#19 separately decide listing review and publication. Cristian's independent authorization review should cover the verified-owner link, grant scope, rejected-owner read access, and continued publishing denial. Luis should review the moderator and applicant journeys. Human review and hosted CI remain open before integration.
+
+<a id="te-21"></a>
 
 ### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
 

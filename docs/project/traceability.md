@@ -580,9 +580,7 @@ Sources: [canonical #18](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5, I1, Figure 2 block B. Proposal mapping: **O1; I1; US5; Figure 2 block B**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
@@ -637,9 +635,7 @@ Sources: [canonical #20](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5. Proposal mapping: **O1; I1; US5; Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
