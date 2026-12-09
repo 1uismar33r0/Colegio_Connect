@@ -8,6 +8,23 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 <a id="te-21"></a>
 
+<a id="te-22"></a>
+
+### TE-22 ? Company registration and approval (#16/#55)
+
+**Local code under test.** On December 9, 2026, `6b1a1024e4fcd2b945352a435b553fcada4da39d` on `gabriel/issue-16-company-registration`. Fetched origin before selecting PR #141 head `dab2ced`. Its ancestry includes #140's listing submit policy, Luis's role pages, Cristian's registration and authorization work, and merged [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) at `2267d52`. The change adds an application action to the shared queue and uses the existing moderator-only decision endpoint.
+
+**Workflow.** UPRM registration retains its institutional domain check. Company applicants give their organization name, description and business address. The existing emailed code verifies control of that mailbox. A verified application appears in the moderator queue and links its owner to a read-only dashboard. The existing locked decision transaction records the organization status and audit event. Approval grants the scoped COMPANY role to the verified external owner. Rejection requires a reason. Both decisions appear on the owner dashboard and trigger email after commit. Local mailbox verification exercises SMTP delivery to Mailpit. Production delivery and automatic retries were outside this run.
+
+**Procedure and results.** Windows, Java 25, Docker PostgreSQL 18.6, Mailpit v1.31.5 and Chrome 158. The new registration test first failed on the existing institutional-only handler. It passed on the final code.
+
+- From `backend`, `.\mvnw.cmd -B -ntp clean verify` passed 224 tests, zero failures, errors or skips. Coverage includes pending and rejected company submission denial through the listing service, same-session authorization checks, the moderation trust threshold, transaction rollback and database upgrades.
+- From `frontend`, `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against the local JAR, and `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 19 paths. The snapshot retains the project's default localhost server URL. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test` passed, with 186 tests in 20 files.
+- From the worktree root, `node scripts/testing/company-registration-chrome.mjs`. The runner uses `CHROME_PATH`, `PLAYWRIGHT_CORE` and `MODERATOR_FILE` (local two-line synthetic login). Register two fresh companies via the website, repeat each submission, check the queue before verification, verify with the local mailbox, sign in, inspect pending status, and decide each application in an independent moderator context. Verify approval and rejection, dashboard reason, decision email, audit screen and disabled publisher button. The duplicate check is per normalized account email. Organization display names are not unique identifiers.
+- On this demo host the site is `http://127.0.0.1:15116` and Mailpit is `http://127.0.0.1:18125`. Use synthetic addresses only. A fresh browser profile can register from `/register`; another can sign in at `/login` and open `/moderation`. Return to `/company` in the first profile and refresh.
+
+**Acceptance and review.** AC2 covers the organization decision audit. AC1's negative checks pass at the server. AC1's approved-company website journey ends on **Organization dashboard ? + Post an opportunity** (disabled). #18 owns category validation and listing creation and #20 owns the publisher screens. Company approval grants eligibility to submit; #17/#19 separately decide listing review and publication. Cristian's independent authorization review should cover the verified-owner link, grant scope, rejected-owner read access, and continued publishing denial. Luis should review the moderator and applicant journeys. Human review and hosted CI remain open before integration.
+
 ### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
 
 December 8, 2026. Local implementation `274fcc743616d7475caa221bd14b195ab51c03ff` on `gabriel/issue-39-moderation` starts at verified #37 head `7b5e310`. Live #39 was open with no comments or assignee. PR #140 was open at `c5250f4` with no submitted reviews. Fetched main was `0397d98`. The [moderation contract](../listings/moderation.md) records the defined restrictions and outstanding LIMITED decision.

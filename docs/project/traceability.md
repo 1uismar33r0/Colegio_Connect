@@ -526,9 +526,7 @@ Sources: [canonical #16](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US3, US4, I6. Proposal mapping: **O2, O3; I6, I8; US3–US4; Figures 2–3**.
 
-Engineering state: **Verified on branch for the approval backend slice**. Acceptance note: a synthetic pending-company queue and atomic approval/rejection with an audit row are locally verified; registration, real applicant data, moderator UI, decision notifications, publishing denial, teammate review, and merge remain pending. Location: [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) branch after local consolidation of former stacked [PR #120](https://github.com/1uismar33r0/Colegio_Connect/pull/120), code commits `d43afff`, `a8981f9`, and `fcd9224`.
-
-Evidence / blockers (apply to every AC below): [TE-12](../testing/test-evidence.md#te-12) and Gabriel's [Issue #16 engineering record](../gabriel/security/issue-16-company-decision.md). V5 follows audit V4; the November 10 combined branch passed 64 backend tests and an isolated V1–V3-to-V5 preservation test. AC2 is locally demonstrated for this decision operation but not yet accepted; AC1 cannot pass without publishing and its authorization tests.
+Engineering state: **Verified on branch** for registration, organization decisions and server-side publishing denial. Location: local `gabriel/issue-16-company-registration`, building on merged PR #119 and the unified moderation queue at `dab2ced`. AC2 was exercised in Chrome and PostgreSQL. AC1 still needs #18/#20 for creation and publication through the website. See [TE-22](../testing/test-evidence.md#te-22) for revision, handoff, dependencies and pending teammate review.
 
 Exact source description shared by both issues:
 
