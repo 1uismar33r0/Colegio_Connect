@@ -15,13 +15,13 @@ Call the Spring-managed `ListingLifecycleService` inside the backend. Supply the
 | REJECTED | `reopenDraft(actorId, listingId)` | DRAFT | Eligible owner. #18 can edit and call the normal submit path again. |
 | PUBLISHED | `close(actorId, listingId)` or `closeExpired()` | CLOSED | Eligible owner, or server sweep at/past deadline. |
 | CLOSED | `renew(actorId, listingId, newDeadline)` | PUBLISHED | Eligible owner, with a future replacement deadline. |
-| PUBLISHED | `moderate(..., HIDE)` | HIDDEN | Current moderator. Records LISTING_HIDDEN. Automatic hiding on a qualifying report awaits #37. |
+| PUBLISHED | `moderate(..., HIDE)` or the [#37 threshold](reporting.md#auto-hide-proposal) | HIDDEN | Manual hide records LISTING_HIDDEN for the moderator. Automatic hide records LISTING_AUTO_HIDDEN for SYSTEM with its report cause. |
 | HIDDEN, future deadline | `moderate(..., CLEAR)` | PUBLISHED | Current moderator and eligible publisher. Records LISTING_CLEARED. |
 | HIDDEN, deadline reached or passed | `moderate(..., CLEAR)` | CLOSED | Current moderator. Applies the clearance and deadline edges atomically. Records one LISTING_CLEARED. |
 | HIDDEN | `moderate(..., REMOVE)` | REMOVED | Current moderator confirms a violation. Records LISTING_REMOVED. |
 | REMOVED | Any command | Terminal | All outgoing transitions conflict. |
 
-Owner commands and expiry create no administrative audit events. Administrative events record the acting moderator, action, LISTING target, listing UUID and time through the existing mandatory-transaction audit service. A failed audit insert rolls back the listing update. V9 extends the existing action constraint and indexes published deadlines.
+Owner commands and expiry create no administrative audit events. The mandatory-transaction audit service records the action, LISTING target, listing UUID and time. Manual actions identify the moderator. An automatic hold identifies SYSTEM and includes the [report decision](reporting.md#auto-hide-proposal). A failed audit insert rolls back the listing update.
 
 ## Ownership, trust and time
 
@@ -31,7 +31,7 @@ Owner commands and expiry create no administrative audit events. Administrative 
 
 Figure 2 distinguishes the organization that owns a listing from its individual poster. With V6, the owner commands require the recorded publisher and current rights in that specific organization or team. An institutional publisher needs an active, verified UPRM account and the institutional role in the office or department. A company publisher needs an active, verified external account, the company role in the approved company, and a permitted category (job, internship, COOP or capstone). A student project needs the active, verified UPRM student with a current global student role who owns the recorded team. #48 can extend the team membership contract. Moderation requires the active, verified UPRM account with a persisted global MODERATOR role. Hiding, rejection and removal remain available to moderators when a publisher loses eligibility.
 
-The [#37 report contract](reporting.md) covers intake, queue delivery and the proposed auto-hide threshold and audit attribution. The automatic transition awaits team approval. #39 needs to resolve report records alongside its listing action.
+The [#37 report contract](reporting.md) defines automatic hiding and clearance of the reports used for that decision. #39 owns the remaining moderator UI and case workflow.
 
 The UTC job runs once per minute by default. `app.listings.close-cron` accepts a Spring cron expression or `-` to disable scheduling. Discovery immediately excludes deadlines equal to or earlier than the shared clock, even between sweeps. PostgreSQL stores microseconds. On renewal the service truncates a supplied instant to that precision before comparing it with the clock. First publication fills `posted_at`; renewal and clearance preserve an existing publication time. Clearance preserves the deadline. A hidden row missing its deadline cannot be republished. Every interactive command locks its listing before applying the Figure 4 edge. The expiry update includes both the current status and the deadline in its predicate so a competing update is rechecked by PostgreSQL.
 

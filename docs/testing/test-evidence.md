@@ -6,6 +6,28 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-20"></a>
+
+### TE-20 — Third report, automatic hide and moderator clearance (#37/#72)
+
+December 8, 2026. Tested implementation `442cf6abfac228ff133e0590dde1e3519e85e6d5` on local `gabriel/issue-37-report-intake` follows the intake baseline `f110c3f`. The [v1 rule for teammate review](../listings/reporting.md#auto-hide-proposal) defines qualifying reports, clearance and audit attribution. The [earlier browser run](#te-19) covers the intake dialog and queue on its recorded revision.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ListingLifecycle*Test,AuditControllerIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,DashboardOpenApiIntegrationTest,FlywayUpgradeIntegrationTest' package` | 124/124 passed. Includes the #17 trust and #19 expired-clearance regressions, lock contention and the V12 upgrade. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 219/219 passed, zero failures, errors or skips. Windows, Java 25.0.5.1+2, PostgreSQL 18.6 via Testcontainers. |
+| frontend | `npm.cmd run api:fetch`, `npm.cmd run api:gen` | Exported OpenAPI 3.1.0 (17 paths) from the verified JAR against a disposable database. Normalized the temporary port to the existing localhost:8080 example. Regeneration matched the committed types. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/student/StudentDiscover.test.tsx` | 37/37 passed across three files, including the System attribution in the existing audit view. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed on Node 24.16.0 and npm 11.13.0. Full suite 185/185 across 20 files. |
+
+Before implementation, three new backend cases failed on the intake baseline. The listing stayed published after the third report, both competing reporters succeeded, and the forced audit failure never triggered. The new audit-view test also failed to find the automatic action label.
+
+With two qualifying reports the feed still returned the listing. The third hid it immediately. A retry retained the original report. Competing third and fourth submissions returned 204 and 404 with one automatic audit event. Manual hide waiting behind an automatic hide returned 409. The audit API exposed the listing, SYSTEM actor, triggering report, count, threshold, policy version and timestamp.
+
+A database constraint forced the automatic audit insert to fail. The third report and status change rolled back, the listing stayed discoverable, and a retry succeeded. A forced clearance audit failure also rolled back report resolution. Successful clearance restored visibility on a current listing and resolved only the participating reports. Three fresh reporters could trigger a later hold. The trusted company still published directly during the hold. A separate confirmed removal reset its credit and flagged the poster.
+
+Verification is local. The #39 moderator decision UI, teammate review and hosted CI remain pending.
+
 <a id="te-19"></a>
 
 ### TE-19 — Report intake, retries and moderator delivery (#37/#72)

@@ -909,9 +909,9 @@ On December 8, 2026, [canonical #37](https://github.com/1uismar33r0/Colegio_Conn
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US10, Figure 2 block B. Proposal mapping: **O3; I8, I9; US10; Figure 2 block B, Figure 4**.
 
-Engineering state: **In progress**. Code location: local `gabriel/issue-37-report-intake`, based on the verified PR #140 head `c5250f4`. The [report contract](../listings/reporting.md) covers intake and queue delivery.
+Engineering state: **Verified on branch** for #37 intake, report-driven hiding, audit and service-level clearance. Code location: local `gabriel/issue-37-report-intake`, based on PR #140 head `c5250f4`.
 
-AC1 remains open pending threshold and audit attribution approval, implementation and verification of automatic hiding. [TE-19](../testing/test-evidence.md#te-19) records local intake coverage. Packaging with #39, hosted CI and teammate code review remain open.
+AC1 has local HTTP, PostgreSQL and audit evidence in [TE-20](../testing/test-evidence.md#te-20), following the [intake and queue evidence](../testing/test-evidence.md#te-19). The [v1 threshold and attribution](../listings/reporting.md#auto-hide-proposal) require teammate review. #39 moderator UI, hosted CI and integration remain pending.
 
 Exact source description shared by both issues:
 

@@ -1,6 +1,6 @@
 # Project status
 
-**December 8, 2026 · #37/#72.** Engineering state **In progress**. Code location is local `gabriel/issue-37-report-intake` from PR #140 head `c5250f4`. Intake and moderator queue delivery have [local verification](../testing/test-evidence.md#te-19). The team still needs to approve the [auto-hide rule and audit attribution](../listings/reporting.md#auto-hide-proposal) and decide packaging with #39.
+**December 8, 2026 · #37/#72.** Engineering state **Verified on branch** for intake, automatic hiding and service-level clearance. Code location is local `gabriel/issue-37-report-intake` based on PR #140 head `c5250f4`. See the [rule for teammate review](../listings/reporting.md#auto-hide-proposal) and [TE-20](../testing/test-evidence.md#te-20). Packaging with #39, its moderator UI, teammate review and hosted CI remain open.
 
 **December 8, 2026 · #17/#57 and #19/#61.** Engineering state **Verified on branch** for the submit and moderation services, ownership checks and existing listing views. Code location is `gabriel/issue-19-listing-lifecycle`, based on main `0397d98`. The team approved the [company trust policy and original-poster ownership scope](../listings/lifecycle.md). Publisher and moderator UI write flows, reassignment and teammate code review remain open. See the [combined verification](../testing/test-evidence.md#te-18).
 
