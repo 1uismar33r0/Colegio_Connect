@@ -6,6 +6,27 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-19"></a>
+
+### TE-19 — Report intake, retries and moderator delivery (#37/#72)
+
+December 8, 2026. Local implementation `1c9d022d10f6d1aadbc18e62b041b8240b739f03` on `gabriel/issue-37-report-intake`. From the live [PR #140](https://github.com/1uismar33r0/Colegio_Connect/pull/140) head `c5250f472aed9a4c9d71ac638514407f9128efb9`, its four checks were successful and it remained open. Fetched main was `0397d98`. The [#37 contract](../listings/reporting.md) records the policy search and approval question.
+
+| Directory | Procedure on Windows | Result |
+| --- | --- | --- |
+| backend | On the prior implementation, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest' test` | All three report tests failed on the missing endpoint. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,ListingLifecycle*Test,DashboardOpenApiIntegrationTest' test` | 109/109 passed on Temurin 25.0.5.1+2 with PostgreSQL 18.6 Testcontainers. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 215/215 passed, zero failures, errors or skips. |
+| frontend | `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/roleAccess.test.tsx src/api/roleData.test.ts` | 58/58 passed. Initial dialog and general-user navigation tests failed before implementation. jsdom tests emulate native dialog opening and closing. Chrome results are below. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed with Node 24.16.0 and npm 11.13.0. Full suite 184/184 across 20 files. |
+| frontend | `npm.cmd run api:fetch` against the packaged backend and a disposable PostgreSQL database, then `npm.cmd run api:gen` | OpenAPI 3.1.0, 17 paths. Normalized the ephemeral server address to the existing localhost:8080 snapshot example. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed against the implementation commit. |
+
+Concurrent HTTP requests from the same verified user and another user produced two distinct report rows and one moderator queue item. Valid retries preserved the original reason, including after a listing was hidden and its report marked CLEARED. Coverage includes CSRF, anonymous, suspended and unverified accounts, invalid reasons, unknown listings, expiry, drafts and publisher-role loss. Tests assert that open reports leave listings discoverable and preserve reporter privacy in the queue.
+
+**Browser verification.** Playwright Core 1.64.1 drove headless Chrome 158.0.8127.108 against Vite, the packaged backend and an isolated PostgreSQL 18.6 database with a student-team listing and zero offices. A verified account with no role followed **Browse listings**, opened the native modal, and pressed Escape. Focus returned to the report button. Submitting, refreshing and submitting a different reason produced two HTTP 204 responses. SQL verified exactly one OPEN row with the first reason. A separate moderator session saw the listing and its verified team label on both queue routes. The browser driver was installed under Temp. The backend, frontend and database were stopped after the run.
+
+Automatic hiding, its cause-bearing audit event, post-hide discovery exclusion, and the full I9 moderation journey await the [team decision](../listings/reporting.md#auto-hide-proposal) and #39. This branch has local verification only.
+
 <a id="te-18"></a>
 
 ### TE-18 — Approved company trust and combined lifecycle verification

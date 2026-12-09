@@ -905,13 +905,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #37 / alias #72: Reporting: users report suspicious listings
 
-Sources: [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) and [alias #72](https://github.com/1uismar33r0/Colegio_Connect/issues/72); both open. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+On December 8, 2026, [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) was open and unassigned. Historical alias #72 returned HTTP 410. Gabriel leads, with Luis supporting end-to-end tests and Cristian supporting role checks per Table 17.
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US10, Figure 2 block B. Proposal mapping: **O3; I8, I9; US10; Figure 2 block B, Figure 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Code location: local `gabriel/issue-37-report-intake`, based on the verified PR #140 head `c5250f4`. The [report contract](../listings/reporting.md) covers intake and queue delivery.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 remains open pending threshold and audit attribution approval, implementation and verification of automatic hiding. [TE-19](../testing/test-evidence.md#te-19) records local intake coverage. Packaging with #39, hosted CI and teammate code review remain open.
 
 Exact source description shared by both issues:
 
