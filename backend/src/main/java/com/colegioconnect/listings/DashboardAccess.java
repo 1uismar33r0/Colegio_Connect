@@ -74,7 +74,7 @@ public class DashboardAccess {
                 SELECT owner.organization_id FROM company_application_owners owner
                   JOIN organizations org ON org.id = owner.organization_id
                  WHERE owner.user_id = ? AND org.org_type = 'EXTERNAL_COMPANY'
-                   AND org.approval_status = 'PENDING'
+                   AND org.approval_status IN ('PENDING', 'REJECTED')
                 """, UUID.class, actorId);
         List<UUID> eligible = java.util.stream.Stream.concat(approved.stream(), pending.stream())
                 .distinct().toList();

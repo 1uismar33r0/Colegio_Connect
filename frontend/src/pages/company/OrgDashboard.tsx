@@ -58,6 +58,8 @@ export function OrgDashboard() {
               </Notice>
             )}
 
+            {stats.decisionReason && <p>Decision reason: {stats.decisionReason}</p>}
+
             <StatTiles label="Organization summary">
               <StatTile label="Active listings" value={twoDigits(stats.activeListings)} />
               <StatTile label="Student responses" value={twoDigits(stats.responses)} />

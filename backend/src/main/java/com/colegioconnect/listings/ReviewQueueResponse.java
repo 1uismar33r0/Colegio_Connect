@@ -21,7 +21,7 @@ public record ReviewQueueResponse(ReviewQueueStats stats, List<ReviewQueueItem> 
                                   ReviewReason reason,
                                   @Schema(nullable = true, description = "Unknown for legacy "
                                           + "organization records without a UUIDv7 timestamp")
-                                  Instant receivedAt) {
+                                  Instant receivedAt, @Schema(nullable = true) String description) {
     }
 
     public enum ReviewReason {

@@ -13,7 +13,7 @@ public record CompanyDashboardResponse(CompanyStats stats, List<CompanyActiveIte
 
     @Schema(requiredProperties = {"activeListings", "responses", "approvalStatus"})
     public record CompanyStats(long activeListings, long responses,
-                               ApprovalStatus approvalStatus) {
+                               ApprovalStatus approvalStatus, @Schema(nullable = true) String decisionReason) {
     }
 
     @Schema(requiredProperties = {"id", "title", "type", "sourceLabel", "closesAt", "responses"})

@@ -343,10 +343,15 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        Company: {
+            name: string;
+            description: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
             password: string;
+            company?: components["schemas"]["Company"];
         };
         LoginRequest: {
             /** Format: email */
@@ -470,6 +475,7 @@ export interface components {
             responses: number;
             /** @enum {string} */
             approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+            decisionReason?: string | null;
         };
         ReviewQueueItem: {
             /** Format: uuid */
@@ -485,6 +491,7 @@ export interface components {
              * @description Unknown for legacy organization records without a UUIDv7 timestamp
              */
             receivedAt: string | null;
+            description?: string | null;
         };
         ReviewQueueResponse: {
             stats: components["schemas"]["ReviewQueueStats"];

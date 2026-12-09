@@ -30,9 +30,9 @@ public class CompanyDashboardService {
     public CompanyDashboardResponse forOrganization(UUID actorId, UUID organizationId) {
         Organization organization = access.companyForDashboard(actorId, organizationId);
         organizationId = organization.getId();
-        if (organization.getApprovalStatus() == ApprovalStatus.PENDING) {
+        if (organization.getApprovalStatus() != ApprovalStatus.APPROVED) {
             return new CompanyDashboardResponse(
-                    new CompanyStats(0, 0, ApprovalStatus.PENDING),
+                    new CompanyStats(0, 0, organization.getApprovalStatus(), organization.getDecisionReason()),
                     List.of(), new CompanyAttention(0));
         }
         Map<String, ?> parameters = Map.of("organizationId", organizationId);
@@ -47,7 +47,7 @@ public class CompanyDashboardService {
                            AND response.status = 'ACTIVE') AS responses
                 """, parameters, (rs, rowNumber) -> new CompanyStats(
                 rs.getLong("active_listings"), rs.getLong("responses"),
-                organization.getApprovalStatus()));
+                organization.getApprovalStatus(), organization.getDecisionReason()));
         CompanyAttention attention = jdbc.queryForObject("""
                 SELECT count(*) AS new_responses
                   FROM listing_responses response

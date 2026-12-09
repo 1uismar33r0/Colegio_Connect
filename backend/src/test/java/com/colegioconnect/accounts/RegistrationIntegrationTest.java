@@ -68,6 +68,18 @@ class RegistrationIntegrationTest {
     }
 
     @Test
+    void externalRegistrationStartsVerificationAndRejectsDuplicateEmail() throws Exception {
+        String body = """
+                {"email":"rep@example.test","password":"long-password","company":{
+                 "name":"Research partners","description":"Engineering internships"}}
+                """;
+        postJson("/api/auth/register", body, status().isCreated());
+        postJson("/api/auth/register", body, status().isConflict());
+        assertThat(userRepository.findByEmail("rep@example.test").orElseThrow().isEmailVerified()).isFalse();
+        assertThat(emailSender.getSentMessages()).hasSize(1);
+    }
+
+    @Test
     void nonUprmEmailIsRejected() throws Exception {
         postJson("/api/auth/register", registerJson("someone@gmail.com"), status().isBadRequest());
 

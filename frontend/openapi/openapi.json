@@ -810,18 +810,41 @@
           "email"
         ]
       },
+      "Company": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "description",
+          "name"
+        ]
+      },
       "RegisterRequest": {
         "type": "object",
         "properties": {
           "email": {
             "type": "string",
             "format": "email",
-            "minLength": 1
+            "maxLength": 255,
+            "minLength": 0
           },
           "password": {
             "type": "string",
             "maxLength": 64,
             "minLength": 8
+          },
+          "company": {
+            "$ref": "#/components/schemas/Company"
           }
         },
         "required": [
@@ -1256,6 +1279,12 @@
               "APPROVED",
               "REJECTED"
             ]
+          },
+          "decisionReason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1300,6 +1329,12 @@
             ],
             "format": "date-time",
             "description": "Unknown for legacy organization records without a UUIDv7 timestamp"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

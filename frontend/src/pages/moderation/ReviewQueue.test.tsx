@@ -50,11 +50,11 @@ describe('Administrator Review queue (GET /api/admin/review-queue)', () => {
     expect(rows[1]).toHaveTextContent('Verified student project')
   })
 
-  it('opens listing reviews while company applications retain the #16 handoff', async () => {
+  it('opens company reviews independently of listing reviews', async () => {
     renderQueue()
     const review = await screen.findByRole('button', { name: 'Review Green Block Network' })
-    expect(review).toBeDisabled()
-    expect(review).toHaveAccessibleDescription(/company approval screens \(#16\)/)
+    await userEvent.click(review)
+    expect(screen.getByRole('button', { name: 'Reject company' })).toBeDisabled()
     const listing = adminFixtures.reviewQueue.items[1]
     expect(screen.getByRole('button', { name: `Review ${listing.submission}` })).toBeEnabled()
   })
