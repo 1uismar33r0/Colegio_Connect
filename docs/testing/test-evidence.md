@@ -702,3 +702,16 @@ Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by ope
   - Only Chromium was tested.
 
   The results are recorded in the [per-sprint log](accessibility/results-log.md).
+
+## Hosted discovery release on Render
+
+On December 11, 2026, Codex checked the hosted staging app at `b1231ac809f275fb1e4e6eff6eb4f4acf80eabce`. [Deployment and CI record](../deployment/render-staging.md#hosted-discovery-release-december-11-2026)
+
+| Hosted check | Observed result |
+| --- | --- |
+| HTTPS readiness | HTTP 200, `UP`. |
+| Direct navigation | Both `/listings` and `/moderation/organizations` served the SPA over HTTPS. A fresh Edge window in the moderator profile opened the Organizations URL and rendered the Colegio Connect sign-in page. |
+| Released frontend | Both routes referenced `index-D_6MpdtA.js`. SHA-256 of the downloaded script and the rehearsed local artifact matched at `f42b2147a7d89efe17b662bedcbd3174fcf94a8217eae8d2aac8a4512b6fe1eb`. |
+| Signed-out API boundary | Both `/api/auth/me` and `/api/admin/companies` returned HTTP 401. |
+
+Gabriel has a moderator account. The hosted internship rehearsal also needs an approved synthetic company representative and a synthetic student with two distinct eligible applications. Company submission, approval of the new listing, matching student and moderator details with Back navigation, profile-field selection, both contact decisions and moderator denial on a populated private application remain unverified on this deployment. Earlier local browser evidence used disposable fixtures. The populated oversight and published student screenshots from that rehearsal are local evidence.
