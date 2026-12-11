@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/useAuth'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { companyCategories } from '../company/companyCategories'
 import { Apply } from './Applications'
@@ -29,6 +30,8 @@ import { ReportListingDialog } from './ReportListingDialog'
 const PENDING_NOTE_ID = 'discover-pending-note'
 
 export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
+  const { roles } = useAuth()
+  const showActivity = studentArea && roles.includes('STUDENT')
   // Filters and page come from the URL, so Back/Forward, reload and shared links keep them.
   const [params, setParams] = useSearchParams()
   const search = params.toString()
@@ -45,7 +48,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         title="Find your next opportunity"
         description="Explore jobs, internships, co-ops, research and capstone sponsorships."
         action={
-          studentArea && (
+          showActivity && (
             <Link className="button-link secondary" to="/student/responses">
               View my responses
             </Link>
@@ -53,9 +56,10 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         }
       />
 
+      {roles.includes('MODERATOR') && <Link to="/moderation">Open moderation queue</Link>}
       <FeedFilters filters={query.filters} onApply={(filters) => show(filters, 0)} />
 
-      <div className={studentArea ? 'columns' : undefined}>
+      <div className={showActivity ? 'columns' : undefined}>
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
           <p id={PENDING_NOTE_ID} className="hint">
@@ -96,7 +100,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
           </AsyncContent>
         </section>
 
-        {studentArea && <StudentActivityPanel />}
+        {showActivity && <StudentActivityPanel />}
       </div>
     </>
   )
