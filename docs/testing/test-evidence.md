@@ -664,3 +664,41 @@ Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by ope
   - other errors offer Try again;
   - axe finds no violations with one card expanded and another in the 404 state.
 - **Result / limits:** **Pass** at component level. jsdom computes no layout, so these axe runs cannot check color contrast or the real browser focus order. That browser-level evidence belongs to #28. Hosted CI has not run, because the branch is local only. Team review is pending.
+
+<a id="te-27"></a>
+
+## TE-27 - Issue #28 axe-core in Playwright and keyboard flows (I15 baseline)
+
+- **Date / revisions:** 2026-12-11 (Puerto Rico). Working tree of local branch `feat/issue-22-discovery-ui` after `9d1b27e` (the #22 commit); the #28 commit follows on the same branch. Not pushed; no PR.
+- **Environment:**
+  - Windows 11, Node 24.16.0.
+  - `@playwright/test` 1.66.0 with Playwright's Chromium (Desktop Chrome device profile, `America/Puerto_Rico` time zone).
+  - `@axe-core/playwright` 4.14.1 and axe-core 4.14.1.
+  - Vite dev server on port 5180, started by Playwright.
+  - Every `/api` request answered by `frontend/e2e/mockBackend.ts` with synthetic data. No backend, database or real account was involved.
+- **Procedure:** from `frontend/`, ran `npm run test:e2e`, plus `typecheck` (which now includes `tsconfig.e2e.json`), `lint`, `npx vitest run`, `build`, and `npx prettier --check --end-of-line crlf .`.
+- **Axe scans:** 17 page states with rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`, color contrast included:
+  - home, sign in, create account, verify, not found;
+  - Discover: default, filters from the URL, empty, load error, details open with Apply, detail 404, report dialog;
+  - student responses and profile;
+  - institution overview, company dashboard, moderation review queue.
+
+  The test fails on any Critical or Serious finding and attaches all findings to the report. It also fails if a page requests an `/api` path the mock does not answer.
+- **Keyboard flows (2):**
+  1. Sign in from a protected page with Tab, typing and Enter. Search with typed keyword, arrow-key category and Enter on Apply, checking the URL, the announced count and that focus stays on Apply. Open details with Enter and close them with Space, checking that focus stays on the toggle. Open the report dialog, close it with Escape and check that focus returns to the opener, then submit a typed report. Check that Back restores the unfiltered feed. On every key step, check for a visible focus indicator.
+  2. Enter on Next page, which announces page 2. Open More filters with Enter, type an invalid organization ID, and check that focus returns to the field with `aria-invalid`.
+- **Actual:** **19/19 passed**, with no retries and none flaky. Axe found **0 violations of any impact** across all 17 states. `typecheck`, `lint`, `build` and the CRLF-tolerant Prettier check exited 0. Vitest still passes **202/202** in 22 files: the `e2e/` folder is outside Vitest's `src/**` include.
+- **Mutation check:** two temporary regressions were made in committed, unmodified files, and those files were then restored with `git checkout`.
+  - `.hint` color set to `#c8c8c8`: 16 of 17 scans failed with Serious `color-contrast`. The report-dialog scan passed, because the open modal makes the page behind it inert.
+  - The Keyword `<label>` replaced by a `<span>`: axe did **not** flag it, because the input's placeholder still gives it an accessible name. The keyboard flow failed at `getByLabel('Keyword')`.
+
+  So the gate catches contrast regressions, and label regressions need the keyboard tests as well.
+- **Dependency audit:** `npm audit` reports 11 findings (10 moderate, 1 critical: `cross-spawn`, through the eslint/typescript-eslint chain). The counts are the same before and after adding the Playwright packages, so the new packages add none.
+- **Result / limits:** **Pass** for the automated baseline. Not yet I15 acceptance:
+  - The manual [keyboard checklist](accessibility/keyboard-checklist.md) has not been run.
+  - Data is mocked, and pages the mock does not serve (company publishing, applicant detail, moderation decisions, restrictions) are not scanned.
+  - Alt+Left is not mapped to history in headless Chromium, so that step calls `page.goBack()`.
+  - CI does not run Playwright yet; wiring the job is coordinated with Gabriel.
+  - Only Chromium was tested.
+
+  The results are recorded in the [per-sprint log](accessibility/results-log.md).
