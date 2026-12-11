@@ -1,3 +1,4 @@
+import { getCompanySummaries } from '../api/admin'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,6 +22,7 @@ const HOMES: [string, Role, string][] = [
 beforeEach(() => {
   mockRoleApi()
   mockAdminApi()
+  vi.mocked(getCompanySummaries).mockResolvedValue([])
 })
 
 describe('role areas', () => {
@@ -47,10 +49,23 @@ describe('role areas', () => {
     'the administrator can open %s (all-access decision)',
     async (path, _r, heading) => {
       renderAs(path, ['MODERATOR'])
-      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: path === '/company' ? 'Company oversight' : heading,
+        }),
+      ).toBeInTheDocument()
     },
   )
 
+  it('keeps moderator oversight separate from representative access', async () => {
+    const api = mockRoleApi()
+    renderAs('/company', ['MODERATOR', 'COMPANY'])
+    expect(await screen.findByText('No external companies are registered.')).toBeVisible()
+    expect(api.getCompanyDashboard).not.toHaveBeenCalled()
+    await userEvent.selectOptions(screen.getByLabelText('Company context'), 'representative')
+    expect(await screen.findByRole('heading', { name: 'Organization dashboard' })).toBeVisible()
+  })
   it('lets an external-organization account without a role open its read-only dashboard', async () => {
     // Pending company owners hold no COMPANY role (PR #127); the backend decides what they see.
     const router = renderWithAuth(

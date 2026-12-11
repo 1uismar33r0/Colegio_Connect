@@ -6,7 +6,7 @@ import type { Role } from './auth/roles'
 import { AppLayout, type RouteHandle } from './components/AppLayout'
 import { RoleShell } from './components/RoleShell'
 import { RouteError } from './components/RouteError'
-import { OrgDashboard } from './pages/company/OrgDashboard'
+import { CompanyArea } from './pages/company/CompanyArea'
 import { Dashboard } from './pages/Dashboard'
 import { Forbidden } from './pages/Forbidden'
 import { Home } from './pages/Home'
@@ -90,10 +90,10 @@ export const roleRoutes: RouteObject[] = [
     'COMPANY',
     'company',
     'Organization sections',
-    { label: 'Dashboard', element: <OrgDashboard /> },
+    { label: 'Dashboard', element: <CompanyArea /> },
     [
-      { path: 'opportunities', label: 'Opportunities', element: <OrgDashboard /> },
-      { path: 'responses', label: 'Student responses', element: <OrgDashboard /> },
+      { path: 'opportunities', label: 'Opportunities', element: <CompanyArea /> },
+      { path: 'responses', label: 'Student responses', element: <CompanyArea /> },
       { path: 'profile', label: 'Organization profile', issue: 16 },
     ],
   ),
