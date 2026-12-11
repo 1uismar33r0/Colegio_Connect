@@ -55,7 +55,7 @@ function CompanyListings({ id }: { id: string }) {
   )
 }
 
-function Oversight() {
+export function CompanyOversight() {
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string>()
   const companies = useApiData(useCallback(() => getCompanySummaries(page), [page]))
@@ -116,12 +116,12 @@ export function CompanyArea() {
         <label>
           Company context{' '}
           <select value={context} onChange={(e) => setContext(e.target.value)}>
-            <option value="moderation">Moderator oversight</option>
-            <option value="representative">Company representative</option>
+            <option value="moderation">Company oversight</option>
+            <option value="representative">My organization</option>
           </select>
         </label>
       )}
-      {represents && context === 'representative' ? <OrgDashboard /> : <Oversight />}
+      {represents && context === 'representative' ? <OrgDashboard /> : <CompanyOversight />}
     </>
   )
 }

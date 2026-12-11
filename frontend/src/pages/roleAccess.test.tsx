@@ -66,6 +66,27 @@ describe('role areas', () => {
     await userEvent.selectOptions(screen.getByLabelText('Company context'), 'representative')
     expect(await screen.findByRole('heading', { name: 'Organization dashboard' })).toBeVisible()
   })
+  it.each(['/student', '/listings', '/student/profile', '/student/responses'])(
+    'shows discovery without student-only requests for a moderator at %s',
+    async (path) => {
+      const api = mockRoleApi()
+      renderAs(path, ['MODERATOR'])
+      expect(
+        await screen.findByRole('article', { name: 'Campus Accessibility Project' }),
+      ).toBeVisible()
+      expect(screen.getByRole('link', { name: 'Open moderation queue' })).toHaveAttribute(
+        'href',
+        '/moderation',
+      )
+      expect(screen.queryByRole('link', { name: 'My responses' })).toBeNull()
+      expect(api.getStudentActivity).not.toHaveBeenCalled()
+    },
+  )
+
+  it('opens the same company directory through Moderation Organizations', async () => {
+    renderAs('/moderation/organizations', ['MODERATOR'])
+    expect(await screen.findByText('No external companies are registered.')).toBeVisible()
+  })
   it('lets an external-organization account without a role open its read-only dashboard', async () => {
     // Pending company owners hold no COMPANY role (PR #127); the backend decides what they see.
     const router = renderWithAuth(

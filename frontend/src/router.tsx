@@ -6,7 +6,7 @@ import type { Role } from './auth/roles'
 import { AppLayout, type RouteHandle } from './components/AppLayout'
 import { RoleShell } from './components/RoleShell'
 import { RouteError } from './components/RouteError'
-import { CompanyArea } from './pages/company/CompanyArea'
+import { CompanyArea, CompanyOversight } from './pages/company/CompanyArea'
 import { Dashboard } from './pages/Dashboard'
 import { Forbidden } from './pages/Forbidden'
 import { Home } from './pages/Home'
@@ -18,7 +18,7 @@ import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
-import { StudentDiscover } from './pages/student/StudentDiscover'
+import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
 import { Register } from './pages/Register'
 import { Verify } from './pages/Verify'
 
@@ -38,6 +38,7 @@ function roleArea(
   home: { label: string; element: ReactNode },
   sections: Section[],
 ): RouteObject {
+  const Shell = role === 'STUDENT' ? StudentAreaShell : RoleShell
   const links = [
     { to: `/${path}`, label: home.label },
     ...sections.map((s) => ({ to: `/${path}/${s.path}`, label: s.label })),
@@ -49,7 +50,7 @@ function roleArea(
     children: [
       {
         path,
-        element: <RoleShell label={navLabel} sections={links} />,
+        element: <Shell label={navLabel} sections={links} />,
         children: [
           { index: true, element: home.element, handle: title(home.label) },
           ...sections.map((s) => ({
@@ -103,7 +104,7 @@ export const roleRoutes: RouteObject[] = [
     'Administration sections',
     { label: 'Review queue', element: <ReviewQueue /> },
     [
-      { path: 'organizations', label: 'Organizations', issue: 16 },
+      { path: 'organizations', label: 'Organizations', element: <CompanyOversight /> },
       { path: 'accounts', label: 'Accounts', element: <RoleManagement /> },
       { path: 'reports', label: 'Reports', element: <ReviewQueue key="reports" reportedOnly /> },
       { path: 'audit', label: 'Audit log', element: <AuditLog /> },
