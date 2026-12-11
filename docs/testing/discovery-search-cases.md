@@ -74,4 +74,4 @@ Separate tests in the same class check that:
 
 ## Limits
 
-This is a functional result on a fixed synthetic fixture through the HTTP layer (MockMvc) against PostgreSQL 18.6 (Testcontainers). It does not cover I3 performance (`TC-21-AC2`), the 5,000-listing workload, or the UI. The surefire XML report from each run is the assertion report. It lists the cases as `searchCaseReturnsOnlyMatchingRecordsInStableOrder(SearchCase)[n]`, where `[n]` is `TC-21-AC1-n`, because `searchCases()` streams in catalog order. Failure messages name the case ID directly. [TE-16](test-evidence.md#te-16) records the first run.
+This is a functional result on a fixed synthetic fixture through the HTTP layer (MockMvc) against PostgreSQL 18.6 (Testcontainers). It does not cover I3 performance (`TC-21-AC2`), the 5,000-listing workload, or the UI. The surefire XML report from each run is the assertion report. It lists the cases as `searchCaseReturnsOnlyMatchingRecordsInStableOrder(SearchCase)[n]`, where `[n]` is `TC-21-AC1-n`, because `searchCases()` streams in catalog order. Failure messages name the case ID directly. [TE-25](test-evidence.md#te-25) records the first run.

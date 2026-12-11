@@ -11,8 +11,13 @@ const ACTION_LABEL: Record<NonNullable<AuditEvent['action']>, string> = {
   ROLE_REVOKED: 'Role revoked',
   ORGANIZATION_APPROVED: 'Organization approved',
   ORGANIZATION_REJECTED: 'Organization rejected',
+  LISTING_APPROVED: 'Listing approved',
+  LISTING_REJECTED: 'Listing rejected',
+  LISTING_CLEARED: 'Listing cleared',
   LISTING_HIDDEN: 'Listing hidden',
+  LISTING_AUTO_HIDDEN: 'Listing automatically hidden',
   LISTING_REMOVED: 'Listing removed',
+  POSTER_FLAG_CLEARED: 'Poster review flag cleared',
   ACCOUNT_SUSPENDED: 'Account suspended',
   SPONSORSHIP_ACCEPTED: 'Sponsorship accepted',
 }
@@ -52,7 +57,7 @@ export function AuditLog() {
                         <th scope="col">When</th>
                         <th scope="col">Action</th>
                         <th scope="col">Target</th>
-                        <th scope="col">Actor ID</th>
+                        <th scope="col">Actor</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -81,9 +86,7 @@ export function AuditLog() {
                               </>
                             )}
                           </td>
-                          <td>
-                            <code>{e.actorId}</code>
-                          </td>
+                          <td>{e.actorKind === 'SYSTEM' ? 'System' : <code>{e.actorId}</code>}</td>
                         </tr>
                       ))}
                     </tbody>

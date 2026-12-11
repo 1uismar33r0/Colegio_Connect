@@ -88,6 +88,7 @@ class ReviewQueueIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.stats.pendingVerification").value(1))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].reason").value("REPORTED_LISTING"))
+                .andExpect(jsonPath("$.items[0].sourceLabel").value("Verified UPRM institution"))
                 .andExpect(jsonPath("$.items[0].submittedBy").value("Research office"))
                 .andReturn().getResponse().getContentAsString();
         org.assertj.core.api.Assertions.assertThat(response)
@@ -96,9 +97,14 @@ class ReviewQueueIntegrationTest extends NegativeAuthorizationTestHarness {
         mockMvc.perform(get("/api/admin/review-queue?page=1&size=1").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].id").value(pending.getId().toString()))
-                .andExpect(jsonPath("$.items[0].reason").value("NEW_ORGANIZATION"));
+                .andExpect(jsonPath("$.items[0].reason").value("NEW_ORGANIZATION"))
+                .andExpect(jsonPath("$.items[0].sourceLabel").hasJsonPath())
+                .andExpect(jsonPath("$.items[0].sourceLabel").value(org.hamcrest.Matchers.nullValue()));
         mockMvc.perform(get("/api/admin/review-queue?size=101").session(session))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/admin/review-queue?reportedOnly=true&size=1&page=1").session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.stats.pendingVerification").value(1));
     }
 
     @Test

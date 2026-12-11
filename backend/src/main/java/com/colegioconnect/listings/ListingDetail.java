@@ -9,8 +9,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Public detail of one discoverable listing (#21). It carries the feed fields plus the stable
  * category value, the closing time and the public owner reference; it never carries publisher
- * account, contact or student data (I7). {@code title}, {@code summary}, {@code category} and
- * {@code deadline} keep the names and types of the detail contract drafted on PR #142.
+ * account, contact or student data (I7). It supersedes the smaller detail record from PR #142
+ * and keeps all of that record's fields: {@code title}, {@code summary}, {@code category},
+ * {@code categoryDetail} and {@code deadline}.
  */
 @Schema(requiredProperties = {"id", "title", "source", "sourceLabel", "postedAt", "deadline",
         "type", "category", "summary", "tags"})
@@ -27,6 +28,9 @@ public record ListingDetail(
         @Schema(description = "Display category label, as in FeedItem.type.")
         String type,
         OpportunityType category,
+        @Schema(description = "Publisher's category-specific detail, such as the internship focus; "
+                + "null when the publisher gave none.", nullable = true)
+        String categoryDetail,
         String summary,
         List<String> tags,
         @Schema(description = "Publishing organization, usable as the feed organizationId filter; "

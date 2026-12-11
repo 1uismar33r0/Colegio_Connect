@@ -43,6 +43,15 @@ export function StatusPill({ children }: { children: ReactNode }) {
   return <span className="status-pill">{children}</span>
 }
 
+export function ListingSourceLabel({ label }: { label: string }) {
+  return (
+    <p className="trust-label">
+      <span aria-hidden="true">✓ </span>
+      {label}
+    </p>
+  )
+}
+
 /** A titled section of a page. The heading names the region for screen readers. */
 export function Panel({
   title,

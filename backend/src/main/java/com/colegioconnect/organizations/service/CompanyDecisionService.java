@@ -1,5 +1,8 @@
 package com.colegioconnect.organizations.service;
 
+import com.colegioconnect.notifications.CompanyDecisionNotice;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -21,7 +24,13 @@ public class CompanyDecisionService {
     private final OrganizationRepository organizations;
     private final AuditService auditService;
 
-    public CompanyDecisionService(OrganizationRepository organizations, AuditService auditService) {
+    private final JdbcTemplate jdbc;
+    private final ApplicationEventPublisher events;
+
+    public CompanyDecisionService(OrganizationRepository organizations, AuditService auditService,
+            JdbcTemplate jdbc, ApplicationEventPublisher events) {
+        this.jdbc = jdbc;
+        this.events = events;
         this.organizations = organizations;
         this.auditService = auditService;
     }
@@ -53,6 +62,22 @@ public class CompanyDecisionService {
 
         organization.setApprovalStatus(request.decision());
         organization.setDecisionReason(reason);
+        if (request.decision() == ApprovalStatus.APPROVED) {
+            jdbc.update("""
+                    INSERT INTO role_assignments(user_id, role, organization_id)
+                    SELECT u.id, 'COMPANY', o.organization_id FROM company_application_owners o
+                    JOIN users u ON u.id = o.user_id WHERE o.organization_id = ?
+                    AND u.email_verified AND u.account_type = 'EXTERNAL_ORGANIZATION'
+                    ON CONFLICT DO NOTHING
+                    """, organizationId);
+        }
+        for (String email : jdbc.queryForList("""
+                SELECT u.email FROM company_application_owners o JOIN users u ON u.id = o.user_id
+                WHERE o.organization_id = ? AND u.email_verified
+                """, String.class, organizationId)) {
+            events.publishEvent(new CompanyDecisionNotice(
+                    email, organization.getName(), request.decision().name(), reason));
+        }
         auditService.record(actorId,
                 request.decision() == ApprovalStatus.APPROVED
                         ? AuditAction.ORGANIZATION_APPROVED : AuditAction.ORGANIZATION_REJECTED,

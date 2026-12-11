@@ -47,6 +47,9 @@ describe('University office Overview', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(
       fixtures.officeOverview.recent.length + 1,
     )
+    for (const row of within(table).getAllByRole('row').slice(1)) {
+      expect(within(row).getByText('Verified UPRM institution')).toBeVisible()
+    }
     // With one eligible office the backend chooses it; the page sends no organization.
     expect(api.getOfficeOverview).toHaveBeenCalledWith(undefined)
   })

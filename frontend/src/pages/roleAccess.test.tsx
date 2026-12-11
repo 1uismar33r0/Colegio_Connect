@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '../auth/roles'
 import { routes } from '../router'
@@ -81,10 +82,11 @@ describe('role areas', () => {
     expect(router.state.location.pathname).toBe('/login')
   })
 
-  it('renders a placeholder that names the issue for each unbuilt section', async () => {
+  it('opens the reports queue from the moderator sidebar', async () => {
     renderAs('/moderation/reports', ['MODERATOR'])
     expect(await screen.findByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument()
-    expect(screen.getByText(/built in issue #37/)).toBeInTheDocument()
+    expect(await screen.findByText('Campus Accessibility Project')).toBeInTheDocument()
+    expect(screen.queryByText('Green Block Network')).not.toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Administration sections' })
     expect(within(nav).getByRole('link', { name: 'Reports' })).toHaveAttribute(
       'aria-current',
@@ -100,6 +102,17 @@ describe('role areas', () => {
 })
 
 describe('Dashboard', () => {
+  it('lets a signed-in user without a student role reach reportable listings', async () => {
+    const api = mockRoleApi()
+    renderAs('/dashboard', [])
+    const link = screen.getByRole('link', { name: 'Browse listings' })
+    expect(link).toHaveAttribute('href', '/listings')
+    await userEvent.click(link)
+    const card = await screen.findByRole('article', { name: 'Campus Accessibility Project' })
+    expect(within(card).getByRole('button', { name: 'Report listing' })).toBeEnabled()
+    expect(api.getStudentActivity).not.toHaveBeenCalled()
+  })
+
   it('tells a new account that an administrator still has to assign a role', async () => {
     renderAs('/dashboard', [])
     expect(screen.getByRole('status')).toHaveTextContent(

@@ -18,7 +18,11 @@ export function rolesOf(user: object | null | undefined): Role[] {
 }
 
 /** Roles an administrator can assign or revoke via /api/admin/role-assignments (#10). */
-export const ASSIGNABLE_ROLES = ['INSTITUTIONAL', 'MODERATOR'] as const satisfies readonly Role[]
+export const ASSIGNABLE_ROLES = [
+  'INSTITUTIONAL',
+  'MODERATOR',
+  'COMPANY',
+] as const satisfies readonly Role[]
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number]
 
 export const isAdmin = (userRoles: readonly Role[]) => userRoles.includes(ADMIN_ROLE)

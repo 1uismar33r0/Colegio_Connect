@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FEED_PAGE_SIZE } from '../../api/listingOptions'
 import { routes } from '../../router'
 import {
@@ -15,6 +15,16 @@ import { fakeAuth, renderWithAuth } from '../../test/renderWithAuth'
 
 vi.mock('../../api/roleData')
 
+// jsdom has no native dialog methods. Browser focus and modality use the platform implementation.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function () {
+    this.open = false
+  }
+})
+
 const renderDiscover = () => renderWithAuth(routes, '/student', fakeAuth({ roles: ['STUDENT'] }))
 
 const applyFilters = () => userEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
@@ -24,6 +34,37 @@ beforeEach(() => {
 })
 
 describe('Student Discover', () => {
+  it('sends a reason for the selected listing and confirms receipt', async () => {
+    const api = mockRoleApi()
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[1].title })
+    await userEvent.click(within(card).getByRole('button', { name: 'Report listing' }))
+    const dialog = screen.getByRole('dialog', { name: /Report Summer Software Internship/ })
+    await userEvent.type(within(dialog).getByLabelText('Reason'), 'Misleading description')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Submit report' }))
+    expect(api.reportListing).toHaveBeenCalledWith(fixtures.feed[1].id, 'Misleading description')
+    expect(await within(card).findByText('Report received.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('keeps a failed report editable and cancels without sending another report', async () => {
+    const api = mockRoleApi({ reportListing: () => apiFailure(500) })
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[0].title })
+    const trigger = within(card).getByRole('button', { name: 'Report listing' })
+    await userEvent.click(trigger)
+    const dialog = screen.getByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Submit report' })
+    expect(submit).toBeDisabled()
+    await userEvent.type(within(dialog).getByLabelText('Reason'), 'Synthetic reason')
+    await userEvent.click(submit)
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Please try again')
+    expect(within(dialog).getByLabelText('Reason')).toHaveValue('Synthetic reason')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.reportListing).toHaveBeenCalledTimes(1)
+  })
+
   it('shows opportunity cards and activity from the API', async () => {
     renderDiscover()
 
@@ -41,13 +82,15 @@ describe('Student Discover', () => {
     expect(within(activity).getByText('5 saved')).toBeInTheDocument()
   })
 
-  it('shows the verified publisher type apart from the publisher name', async () => {
+  it.each([
+    ['Community Health Data Project', 'University Office', 'Verified UPRM institution'],
+    ['Summer Software Internship', 'Northstar Labs', 'Approved external company'],
+    ['Campus Accessibility Project', 'Campus Design Team', 'Verified student project'],
+  ])('shows the publisher name and source label on %s', async (title, publisher, sourceLabel) => {
     renderDiscover()
-    const card = await screen.findByRole('article', { name: 'Summer Software Internship' })
-    const label = within(card).getByText('Approved external company')
-    expect(label).toHaveClass('trust-label')
-    expect(label).not.toHaveTextContent('Northstar Labs')
-    expect(within(card).getByText(/^Northstar Labs/)).toBeInTheDocument()
+    const card = await screen.findByRole('article', { name: title })
+    expect(within(card).getByText(sourceLabel)).toBeVisible()
+    expect(card).toHaveTextContent(publisher)
   })
 
   it('offers only the six approved categories and the three publisher types', async () => {
@@ -234,7 +277,8 @@ describe('Student Discover', () => {
     const card = await screen.findByRole('article', { name: 'Summer Software Internship' })
     const save = within(card).getByRole('button', { name: 'Save' })
     expect(save).toBeDisabled()
-    expect(save).toHaveAccessibleDescription(/discovery screens \(#22, #23\)/)
+    expect(save).toHaveAccessibleDescription(/saved listings \(#23\)/)
+    expect(within(card).getByRole('button', { name: 'View details' })).toBeEnabled()
   })
 
   it('reaches another section with the keyboard only', async () => {

@@ -46,7 +46,8 @@ class AuditServiceIntegrationTest {
     void committedAdministrativeActionPersistsAuditEvent() {
         User actor = createActor();
         UUID targetId = UUID.randomUUID();
-        Instant startedAt = Instant.now();
+        // PostgreSQL stores audit timestamps at microsecond precision.
+        Instant startedAt = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 
         transactionTemplate.executeWithoutResult(status -> auditService.record(
                 actor.getId(), AuditAction.ROLE_ASSIGNED, AuditTargetType.USER, targetId));

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,13 +27,14 @@ public class DiscoveryFeedService {
     /** Public columns shared by feed rows and listing detail; no publisher account fields (I7). */
     private static final String PUBLIC_COLUMNS = """
                 SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
-                       l.posted_at, l.closes_at, l.opportunity_type, l.summary, l.tags,
-                       l.organization_id
+                       l.posted_at, l.closes_at, l.opportunity_type, l.category_detail,
+                       l.summary, l.tags, l.organization_id
                 """;
     /**
      * Discovery eligibility: published, still open, an active verified publisher, and a trust
-     * label backed by the publisher's current role and organization approval. The feed and the
-     * detail endpoint both use it, so a listing is viewable exactly when it is listable.
+     * label backed by the publisher's current role and organization approval. The feed, the
+     * detail endpoint and {@link #isDiscoverable} all use it, so a listing is viewable, reportable
+     * and open to responses exactly when it is listable.
      */
     private static final String DISCOVERABLE = """
                   FROM listings l
@@ -130,7 +132,7 @@ public class DiscoveryFeedService {
      * response never confirms that a non-public listing exists.
      */
     @Transactional(readOnly = true)
-    public ListingDetail detail(UUID id) {
+    public ListingDetail details(UUID id) {
         return jdbc.query(PUBLIC_COLUMNS + DISCOVERABLE + " AND l.id = :id",
                         nowParameter().addValue("id", id),
                         (rs, rowNumber) -> {
@@ -141,8 +143,8 @@ public class DiscoveryFeedService {
                                     rs.getString("source"),
                                     TrustLabel.valueOf(rs.getString("trust_label")).label(),
                                     instant(rs, "posted_at"), instant(rs, "closes_at"),
-                                    category.label(), category, rs.getString("summary"),
-                                    tags(rs.getArray("tags")),
+                                    category.label(), category, rs.getString("category_detail"),
+                                    rs.getString("summary"), tags(rs.getArray("tags")),
                                     rs.getObject("organization_id", UUID.class));
                         })
                 .stream().findFirst()
@@ -150,8 +152,16 @@ public class DiscoveryFeedService {
                         "Listing not found."));
     }
 
+    boolean isDiscoverable(UUID listingId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 " + DISCOVERABLE + " AND l.id = :id)",
+                nowParameter().addValue("id", listingId), Boolean.class));
+    }
+
+    /** PostgreSQL stores microseconds; truncating keeps "now" comparisons exact. */
     private MapSqlParameterSource nowParameter() {
-        return new MapSqlParameterSource("now", Timestamp.from(clock.instant()));
+        return new MapSqlParameterSource("now",
+                Timestamp.from(clock.instant().truncatedTo(ChronoUnit.MICROS)));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

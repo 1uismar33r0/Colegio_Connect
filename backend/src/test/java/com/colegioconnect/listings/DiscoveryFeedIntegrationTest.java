@@ -29,8 +29,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
@@ -152,13 +152,13 @@ class DiscoveryFeedIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertThat(feed).hasSize(7);
         for (JsonNode row : feed) {
-            String body = mockMvc.perform(get("/api/listings/" + row.path("id").asText() + "/details")
+            String body = mockMvc.perform(get("/api/listings/" + row.path("id").asString() + "/details")
                             .session(fixture.session()))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
             JsonNode detail = JSON.readTree(body);
             for (String field : List.of("id", "title", "source", "sourceLabel", "postedAt", "deadline",
                     "type", "summary", "tags")) {
-                assertThat(detail.path(field)).as(row.path("title").asText() + " " + field)
+                assertThat(detail.path(field)).as(row.path("title").asString() + " " + field)
                         .isEqualTo(row.path(field));
             }
             assertPublicOnly(body);
@@ -167,6 +167,11 @@ class DiscoveryFeedIntegrationTest extends NegativeAuthorizationTestHarness {
 
     @Test void detailExposesCategoryAndPublicOwner() throws Exception {
         Fixture fixture = matrixFixture();
+        jdbc.update("UPDATE listings SET category_detail = 'Synthetic lab focus' WHERE id = ?", listing(4));
+        mockMvc.perform(get("/api/listings/" + listing(4) + "/details").session(fixture.session()))
+                .andExpect(jsonPath("$.categoryDetail").value("Synthetic lab focus"));
+        mockMvc.perform(get("/api/listings/" + listing(7) + "/details").session(fixture.session()))
+                .andExpect(jsonPath("$.categoryDetail").isEmpty());
         mockMvc.perform(get("/api/listings/" + listing(4) + "/details").session(fixture.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Quantum research"))
@@ -320,7 +325,7 @@ class DiscoveryFeedIntegrationTest extends NegativeAuthorizationTestHarness {
         String body = mockMvc.perform(get("/api/listings/feed?" + query).session(session))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return StreamSupport.stream(JSON.readTree(body).spliterator(), false)
-                .map(item -> item.path("id").asText()).toList();
+                .map(item -> item.path("id").asString()).toList();
     }
 
     /** I7: discovery responses carry no account, publisher or contact data. */

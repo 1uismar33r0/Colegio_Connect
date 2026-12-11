@@ -74,7 +74,7 @@ public class DiscoveryFeedController {
                     + "whose publisher is no longer eligible return 404, the same as an unknown ID. "
                     + "A malformed ID returns 400. "
                     + "The response contains no publisher account, contact or student data.")
-    public ListingDetail detail(@PathVariable UUID id) {
-        return feed.detail(id);
+    public ListingDetail details(@PathVariable UUID id) {
+        return feed.details(id);
     }
 }

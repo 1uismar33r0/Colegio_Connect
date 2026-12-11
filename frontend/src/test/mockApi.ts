@@ -44,6 +44,17 @@ export const fixtures = {
         'Join a supervised product team for a summer placement focused on accessible web applications.',
       tags: ['Software', 'Summer'],
     },
+    {
+      id: '0190eeee-0000-7000-8000-000000000003',
+      title: 'Campus Accessibility Project',
+      source: 'Campus Design Team',
+      sourceLabel: 'Verified student project',
+      postedAt: '2026-11-04T16:00:00Z',
+      deadline: '2027-04-30T16:00:00Z',
+      type: 'Capstone sponsorship',
+      summary: 'Help a capstone team improve accessible campus maps.',
+      tags: [],
+    },
   ] satisfies FeedItem[],
 
   activity: { activeResponses: 3, saved: 5 } satisfies StudentActivity,
@@ -55,6 +66,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000011',
         title: 'Community Health Data Project',
         type: 'Capstone sponsorship',
+        sourceLabel: 'Verified UPRM institution',
         newResponses: 6,
         status: 'PUBLISHED',
       },
@@ -62,6 +74,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000012',
         title: 'Student Research Assistant',
         type: 'Research position',
+        sourceLabel: 'Verified UPRM institution',
         newResponses: 3,
         status: 'PUBLISHED',
       },
@@ -69,6 +82,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000013',
         title: 'Fall Research Participation Study',
         type: 'Research participation',
+        sourceLabel: 'Verified UPRM institution',
         newResponses: null,
         status: 'DRAFT',
       },
@@ -82,6 +96,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000021',
         title: 'Summer Software Internship',
         type: 'Internship',
+        sourceLabel: 'Approved external company',
         closesAt: '2027-06-14T16:00:00Z',
         responses: 9,
       },
@@ -89,6 +104,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000022',
         title: 'Nonprofit Website Redesign',
         type: 'Capstone sponsorship',
+        sourceLabel: 'Approved external company',
         closesAt: '2027-05-30T16:00:00Z',
         responses: 5,
       },
@@ -96,6 +112,7 @@ export const fixtures = {
         id: '0190eeee-0000-7000-8000-000000000023',
         title: 'Junior Data Analyst',
         type: 'Job',
+        sourceLabel: 'Approved external company',
         closesAt: '2027-05-22T16:00:00Z',
         responses: 1,
       },
@@ -115,6 +132,27 @@ export const ADMIN_IDS = {
 } as const
 
 export const adminFixtures = {
+  reviewQueue: {
+    stats: { awaitingReview: 2, pendingVerification: 1, reportedListings: 1 },
+    items: [
+      {
+        id: ADMIN_IDS.pendingCompany,
+        submission: 'Green Block Network',
+        submittedBy: 'Green Block Network',
+        sourceLabel: null,
+        reason: 'NEW_ORGANIZATION',
+        receivedAt: null,
+      },
+      {
+        id: fixtures.feed[2].id,
+        submission: fixtures.feed[2].title,
+        submittedBy: fixtures.feed[2].source,
+        sourceLabel: fixtures.feed[2].sourceLabel,
+        reason: 'REPORTED_LISTING',
+        receivedAt: '2026-12-08T15:00:00Z',
+      },
+    ],
+  } satisfies Awaited<ReturnType<typeof adminApi.getReviewQueue>>,
   pendingCompanies: {
     items: [
       { id: ADMIN_IDS.pendingCompany, name: 'Green Block Network', approvalStatus: 'PENDING' },
@@ -172,7 +210,13 @@ export const adminFixtures = {
 
 type AdminApi = Pick<
   typeof adminApi,
-  'getPendingCompanies' | 'getAuditEvents' | 'getRoleAssignments' | 'assignRole' | 'revokeRole'
+  | 'getReviewQueue'
+  | 'getRestrictions'
+  | 'getPendingCompanies'
+  | 'getAuditEvents'
+  | 'getRoleAssignments'
+  | 'assignRole'
+  | 'revokeRole'
 >
 type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 
@@ -180,6 +224,13 @@ type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 export function mockAdminApi(overrides: AdminOverrides = {}) {
   const defaults: Required<AdminOverrides> = {
     getPendingCompanies: async () => adminFixtures.pendingCompanies,
+    getRestrictions: async () => ({ status: 'ACTIVE', reviewRequired: false }),
+    getReviewQueue: async (_page, reportedOnly) => ({
+      ...adminFixtures.reviewQueue,
+      items: adminFixtures.reviewQueue.items.filter(
+        (item) => !reportedOnly || item.reason === 'REPORTED_LISTING',
+      ),
+    }),
     getAuditEvents: async () => adminFixtures.auditEvents,
     getRoleAssignments: async () => adminFixtures.memberRoles,
     assignRole: async (body) => ({ id: '0190dddd-0000-7000-8000-0000000000ff', ...body }),
@@ -212,6 +263,7 @@ export const pending = (): Promise<never> => new Promise(() => {})
 export function mockRoleApi(overrides: Overrides = {}) {
   const defaults: Required<Overrides> = {
     getStudentFeed: async () => fixtures.feed,
+    reportListing: async () => undefined,
     getStudentActivity: async () => fixtures.activity,
     getOfficeOverview: async () => fixtures.officeOverview,
     getCompanyDashboard: async () => fixtures.companyDashboard,
