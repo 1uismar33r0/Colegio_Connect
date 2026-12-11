@@ -45,14 +45,15 @@ The following is a proposed organization within 15–20 pages; headings/page all
 
 Luis should obtain the actual proposal evaluation/review from Moodle, email or the advisor and retain the source/date. Record each real comment in the following fields: comment ID; exact comment or faithful linked excerpt; source/date; responsible developer; response; changed issue/file/figure; verification; unresolved item; reviewer confirmation. Until obtained, report explicitly that review-response preparation is blocked on receiving the feedback, not that there were no comments.
 
-## Legitimate preliminary measurements to collect
+## Preliminary measurement status
 
-These are planned experiments, not completed tests. Use synthetic data and record date, exact SHA/image, host CPU/RAM/OS, tool/version, procedure, repetitions/sample count, raw result location, and limitations.
+This table contains both planned experiments and completed preliminary measurements. Each row states its current status and limitations. For every future measurement, use synthetic data and record the date, exact SHA/image, host CPU/RAM/OS, tool/version, procedure, repetitions/sample count, evidence location, and limitations.
 
 | Measurement | What it can support | What it cannot establish | Owner / dependency |
 | --- | --- | --- | --- |
 | Java container build time/image size; cold startup to health; idle and peak startup memory/CPU | Infrastructure progress and initial hosting sizing | Discovery latency, production capacity or I3 | Gabriel; working Docker and stable baseline |
 | Fresh PostgreSQL 18 migration duration and JPA startup with controlled DB | Database integration progress when #88 actually runs | Authentication, privacy or representative application load | Cristian + Gabriel; integrated #88/#89 |
+| Three isolated PostgreSQL restart trials with fresh authenticated login and stable data signature | Preliminary local recovery behavior for Issue #44 and I16; [TE-10](../../testing/test-evidence.md#te-10) | Hosted backup restoration, host/storage failure, representative production data, or final I16 acceptance | Gabriel completed local rehearsal; Cristian reviews backend/data method and Luis can use the resulting recovery contract |
 | Small repeatable health/OpenAPI request sample with disclosed latency/error counts | Endpoint smoke baseline and method demonstration | I3's 5,000 listings/1,000 users/50 orgs/25-VU discovery workload | Gabriel; clearly label low-load infrastructure smoke test |
 | CI duration, executed test count and reproducible pass/failure results | Build/test automation evidence | 20-scenario I13 acceptance or negative-authorization I6 coverage | Gabriel; capture run links, SHAs and logs |
 | Wireframe walkthrough / API contract review | Design progress and integration readiness | Usability I17 or WCAG 2.2 AA I15 acceptance | Luis + Cristian; label design review, not user study |
@@ -72,3 +73,7 @@ The [engineering record](../../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) doc
 ### Frontend Compose verification
 
 The [engineering record](../../gabriel/infrastructure/frontend-compose.md) documents the branch change, verification and remaining acceptance criteria.
+
+### PostgreSQL recovery rehearsal
+
+The [engineering record](../../gabriel/reliability/issue-44-recovery-rehearsal.md) documents the branch change, verification and remaining acceptance criteria.

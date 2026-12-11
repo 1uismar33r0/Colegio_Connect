@@ -41,3 +41,7 @@ The [engineering record](../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) docume
 ### Frontend Compose verification
 
 The [engineering record](../gabriel/infrastructure/frontend-compose.md) documents the branch change, verification and remaining acceptance criteria.
+
+### PostgreSQL recovery rehearsal
+
+The [engineering record](../gabriel/reliability/issue-44-recovery-rehearsal.md) documents the branch change, verification and remaining acceptance criteria.
