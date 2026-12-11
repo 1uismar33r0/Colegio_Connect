@@ -28,7 +28,7 @@ public class DiscoveryFeedService {
     private static final String PUBLIC_COLUMNS = """
                 SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
                        l.posted_at, l.closes_at, l.opportunity_type, l.category_detail,
-                       l.summary, l.tags, l.organization_id
+                       l.summary, l.tags, l.organization_id, l.external_form_url
                 """;
     /**
      * Discovery eligibility: published, still open, an active verified publisher, and a trust
@@ -144,7 +144,7 @@ public class DiscoveryFeedService {
                                     TrustLabel.valueOf(rs.getString("trust_label")).label(),
                                     instant(rs, "posted_at"), instant(rs, "closes_at"),
                                     category.label(), category, rs.getString("category_detail"),
-                                    rs.getString("summary"), tags(rs.getArray("tags")),
+                                    rs.getString("external_form_url"), rs.getString("summary"), tags(rs.getArray("tags")),
                                     rs.getObject("organization_id", UUID.class));
                         })
                 .stream().findFirst()

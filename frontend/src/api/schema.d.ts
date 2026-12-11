@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/institution/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["editOfficeDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/listings/{id}": {
         parameters: {
             query?: never;
@@ -98,6 +114,38 @@ export interface paths {
          * @description The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.
          */
         post: operations["reportListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/institution/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["officeListings"];
+        put?: never;
+        post: operations["createOfficeDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/institution/listings/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["transitionOfficeListing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -582,6 +630,18 @@ export interface components {
             /** @enum {string} */
             studyLevel?: "UNDERGRADUATE" | "GRADUATE";
         };
+        OfficeDraft: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            category: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail: string;
+            /** Format: date-time */
+            deadline: string;
+            /** Format: int64 */
+            version?: number;
+            externalFormUrl?: string;
+        };
         Draft: {
             title: string;
             summary: string;
@@ -720,6 +780,8 @@ export interface components {
             category: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
             /** @description Publisher's category-specific detail, such as the internship focus; null when the publisher gave none. */
             categoryDetail?: string | null;
+            /** @description Optional HTTPS form supplied by a research participation publisher. */
+            externalFormUrl?: string | null;
             summary: string;
             tags: string[];
             /**
@@ -767,6 +829,22 @@ export interface components {
             newResponses: number;
             /** Format: int64 */
             drafts: number;
+        };
+        OfficeEntry: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            summary?: string;
+            /** @enum {string} */
+            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail?: string;
+            /** Format: date-time */
+            deadline?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: int64 */
+            version?: number;
+            externalFormUrl?: string;
         };
         Entry: {
             /** Format: uuid */
@@ -1000,6 +1078,30 @@ export interface operations {
             };
         };
     };
+    editOfficeDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeDraft"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     edit: {
         parameters: {
             query?: never;
@@ -1115,6 +1217,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    officeListings: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfficeEntry"][];
+                };
+            };
+        };
+    };
+    createOfficeDraft: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    transitionOfficeListing: {
+        parameters: {
+            query?: {
+                deadline?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                action: "SUBMIT" | "REOPEN" | "CLOSE" | "RENEW";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+                };
             };
         };
     };

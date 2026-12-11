@@ -11,6 +11,7 @@ import { Dashboard } from './pages/Dashboard'
 import { Forbidden } from './pages/Forbidden'
 import { Home } from './pages/Home'
 import { OfficeOverview } from './pages/institution/OfficeOverview'
+import { OfficePublishing } from './pages/institution/OfficePublishing'
 import { Login } from './pages/Login'
 import { AuditLog } from './pages/moderation/AuditLog'
 import { ReviewQueue } from './pages/moderation/ReviewQueue'
@@ -82,7 +83,7 @@ export const roleRoutes: RouteObject[] = [
     'Office sections',
     { label: 'Overview', element: <OfficeOverview /> },
     [
-      { path: 'opportunities', label: 'My opportunities', issue: 20 },
+      { path: 'opportunities', label: 'My opportunities', element: <OfficePublishing /> },
       { path: 'responses', label: 'Responses', issue: 33 },
       { path: 'profile', label: 'Office profile' },
     ],

@@ -116,6 +116,28 @@ describe('Student Discover deadlines and inline details (#22)', () => {
     expect(card).toHaveTextContent('Closes Jun 14, 2027')
   })
 
+  it.each([true, false])(
+    'shows the saved research form only when supplied (%s)',
+    async (linked) => {
+      const url = 'https://example.org/research/form'
+      mockRoleApi({
+        getStudentFeed: async () => [{ ...fixtures.feed[0], type: 'Research participation' }],
+        getListingDetail: async (id) => ({
+          ...(await listingDetailFor(id)),
+          category: 'RESEARCH_PARTICIPATION',
+          externalFormUrl: linked ? url : null,
+        }),
+      })
+      renderAt('/student?category=RESEARCH_PARTICIPATION')
+      const card = await screen.findByRole('article', { name: fixtures.feed[0].title })
+      await userEvent.click(within(card).getByRole('button', { name: 'View details' }))
+      const details = await within(card).findByRole('region', { name: 'Listing details' })
+      const link = within(details).queryByRole('link', { name: 'Open research participation form' })
+      if (linked) expect(link).toHaveAttribute('href', url)
+      else expect(link).not.toBeInTheDocument()
+    },
+  )
+
   it('opens details in place with a button that names the region it controls', async () => {
     renderAt('/student')
     const card = await screen.findByRole('article', { name: 'Community Health Data Project' })

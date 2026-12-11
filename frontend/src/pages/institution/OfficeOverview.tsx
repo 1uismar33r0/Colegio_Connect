@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { getOfficeOverview, type ListingStatus } from '../../api/roleData'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import {
@@ -26,13 +27,13 @@ export function OfficeOverview() {
         title="Office overview"
         description="Manage opportunities and connect with students."
         action={
-          <button type="button" disabled aria-describedby={PENDING_NOTE_ID}>
+          <Link className="button-link" to="/institution/opportunities">
             + Create opportunity
-          </button>
+          </Link>
         }
       />
       <p id={PENDING_NOTE_ID} className="hint">
-        Creating and editing opportunities opens with the publisher screens (#20).
+        To edit or manage a listing, open My opportunities.
       </p>
 
       <OrganizationScope
