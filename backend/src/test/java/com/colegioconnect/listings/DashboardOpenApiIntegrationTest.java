@@ -38,7 +38,14 @@ class DashboardOpenApiIntegrationTest {
         }
         JsonNode schemas = api.path("components").path("schemas");
         assertProperties(schemas, "FeedItem", "id", "title", "source", "sourceLabel", "postedAt",
-                "type", "summary", "tags");
+                "deadline", "type", "summary", "tags");
+        assertThat(paths.path("/api/listings/{id}/details").has("get")).isTrue();
+        assertProperties(schemas, "ListingDetail", "id", "title", "source", "sourceLabel", "postedAt",
+                "deadline", "type", "category", "summary", "tags", "organizationId");
+        assertThat(schemas.path("ListingDetail").path("required").toString())
+                .contains("id", "title", "deadline", "category").doesNotContain("organizationId");
+        assertThat(schemas.path("ListingDetail").toString())
+                .doesNotContain("publisherUserId", "email", "password");
         assertProperties(schemas, "StudentActivityResponse", "activeResponses", "saved");
         assertProperties(schemas, "OfficeOverviewResponse", "stats", "recent");
         assertProperties(schemas, "CompanyDashboardResponse", "stats", "active", "attention");
@@ -46,7 +53,7 @@ class DashboardOpenApiIntegrationTest {
         assertProperties(schemas, "ReviewQueueStats", "awaitingReview", "reportedListings",
                 "pendingVerification");
         assertThat(schemas.path("FeedItem").path("required").toString())
-                .contains("id", "title", "source", "sourceLabel", "postedAt", "type", "summary", "tags");
+                .contains("id", "title", "source", "sourceLabel", "postedAt", "deadline", "type", "summary", "tags");
         assertThat(schemas.path("ReviewQueueStats").path("required").toString())
                 .contains("awaitingReview", "reportedListings", "pendingVerification");
         assertThat(schemas.path("OfficeRecentItem").path("properties")

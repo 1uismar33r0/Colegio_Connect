@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080",
+      "url": "http://127.0.0.1:18091",
       "description": "Generated server url"
     }
   ],
@@ -220,6 +220,39 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings/{id}/details": {
+      "get": {
+        "tags": [
+          "discovery-feed-controller"
+        ],
+        "summary": "Read one discoverable listing",
+        "description": "Returns the public detail of a listing that the feed would currently show. Drafts, listings in review, hidden, rejected, closed or expired listings, and listings whose publisher is no longer eligible return 404, the same as an unknown ID. A malformed ID returns 400. The response contains no publisher account, contact or student data.",
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingDetail"
                 }
               }
             }
@@ -770,6 +803,79 @@
           "saved"
         ]
       },
+      "ListingDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "Public name of the publishing organization or capstone team."
+          },
+          "sourceLabel": {
+            "type": "string",
+            "description": "Display trust label, as in FeedItem.sourceLabel."
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closing time; the listing leaves discovery at this instant."
+          },
+          "type": {
+            "type": "string",
+            "description": "Display category label, as in FeedItem.type."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "RESEARCH_POSITION",
+              "RESEARCH_PARTICIPATION",
+              "CAPSTONE"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "organizationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Publishing organization, usable as the feed organizationId filter; null for capstone team listings."
+          }
+        },
+        "required": [
+          "category",
+          "deadline",
+          "id",
+          "postedAt",
+          "source",
+          "sourceLabel",
+          "summary",
+          "tags",
+          "title",
+          "type"
+        ]
+      },
       "FeedItem": {
         "type": "object",
         "properties": {
@@ -790,6 +896,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closing time; the listing leaves discovery at this instant."
+          },
           "type": {
             "type": "string"
           },
@@ -804,6 +915,7 @@
           }
         },
         "required": [
+          "deadline",
           "id",
           "postedAt",
           "source",
