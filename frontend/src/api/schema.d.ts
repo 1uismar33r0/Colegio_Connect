@@ -504,6 +504,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["companies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/companies/{id}/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit-events": {
         parameters: {
             query?: never;
@@ -836,6 +868,19 @@ export interface components {
             /** Format: date-time */
             receivedAt: string;
             contributedToHold: boolean;
+        };
+        CompanySummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: string;
+        };
+        CompanyListingSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            status: string;
+            reviewable: boolean;
         };
         AuditEventResponse: {
             /** Format: uuid */
@@ -1688,6 +1733,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PendingCompanyPageResponse"];
+                };
+            };
+        };
+    };
+    companies: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanySummary"][];
+                };
+            };
+        };
+    };
+    listings: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyListingSummary"][];
                 };
             };
         };
