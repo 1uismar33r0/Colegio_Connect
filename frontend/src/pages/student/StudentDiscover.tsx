@@ -2,7 +2,9 @@ import { useCallback, useId, useState, type FormEvent } from 'react'
 import { api, unwrap } from '../../api/client'
 import { companyCategories } from '../company/companyCategories'
 import { Apply } from './Applications'
-import { Link } from 'react-router'
+import { Link, matchPath, Navigate, useLocation } from 'react-router'
+import { useAuth } from '../../auth/useAuth'
+import { RoleShell, type RoleSection } from '../../components/RoleShell'
 import { uuidError } from '../../api/ids'
 import { FEED_PAGE_SIZE, OPPORTUNITY_CATEGORIES, SOURCE_LABELS } from '../../api/listingOptions'
 import {
@@ -26,7 +28,18 @@ import { ReportListingDialog } from './ReportListingDialog'
 
 const PENDING_NOTE_ID = 'discover-pending-note'
 
+export function StudentAreaShell({ label, sections }: { label: string; sections: RoleSection[] }) {
+  const { roles } = useAuth()
+  const { pathname } = useLocation()
+  if (roles.includes('STUDENT')) return <RoleShell label={label} sections={sections} />
+  const personalPage = sections.slice(1).some((section) => matchPath(section.to, pathname))
+  if (personalPage) return <Navigate to="/student" replace />
+  return <RoleShell label={label} sections={sections.slice(0, 1)} />
+}
+
 export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
+  const { roles } = useAuth()
+  const showActivity = studentArea && roles.includes('STUDENT')
   const [query, setQuery] = useState<{ filters: StudentFeedFilters; page: number }>({
     filters: {},
     page: 0,
@@ -41,7 +54,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         title="Find your next opportunity"
         description="Explore jobs, internships, co-ops, research and capstone sponsorships."
         action={
-          studentArea && (
+          showActivity && (
             <Link className="button-link secondary" to="/student/responses">
               View my responses
             </Link>
@@ -49,9 +62,10 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         }
       />
 
+      {roles.includes('MODERATOR') && <Link to="/moderation">Open moderation queue</Link>}
       <FeedFilters onApply={(filters) => setQuery({ filters, page: 0 })} />
 
-      <div className={studentArea ? 'columns' : undefined}>
+      <div className={showActivity ? 'columns' : undefined}>
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
           <p id={PENDING_NOTE_ID} className="hint">
@@ -88,7 +102,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
           </AsyncContent>
         </section>
 
-        {studentArea && <StudentActivityPanel />}
+        {showActivity && <StudentActivityPanel />}
       </div>
     </>
   )

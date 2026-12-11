@@ -77,3 +77,7 @@ The pending applicant ownership link never grants `COMPANY` authority. Current s
 ## Render staging public boundary (Issue #4)
 
 The React shell and known browser deep links are anonymous GET resources; they grant no backend role. Business `/api` routes retain the current session/role/organization checks and CSRF protection. The status-only health/readiness routes are public. Mailpit's SMTP and inbox bind inside the container to loopback and are not routed by Spring. With remote mailbox retrieval unavailable, the staging profile disables registration and resend by default; local development remains enabled. No public verification-code inspection or email-verification bypass is approved. Cristian must review the security configuration and this gate before integration.
+
+### Company tab and moderator oversight
+
+The Company tab uses the current account roles to choose a view. An active moderator can inspect external organization names, approval states and submitted listing titles and states. The two paged GET routes under `/api/admin/companies` recheck moderator authority on the server. Drafts and applicant data are excluded from the oversight queries. Company and listing decisions use the existing moderation endpoints. A dual-role user can select the representative context, where the existing organization and original-publisher checks still govern posting, applications and contact access.
