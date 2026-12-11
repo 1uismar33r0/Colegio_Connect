@@ -1042,7 +1042,7 @@ Sources: [canonical #46](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I17. Proposal mapping: **O5; I17; all role workflows; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress** (2026-12-11). Location: documentation branch `docs/issue-46-usability-plan`, not merged. The [usability plan](../usability/plan.md), [role task scripts](../usability/task-scripts.md), [consent form](../usability/consent-form.md) and [session record](../usability/session-record.md) are drafted from proposal Table 2, Table 4 (I17), Section 4(e) and Tables 14, 16–18. Remaining: AC1 advisor review, which includes the open CPSHI question in plan §6; team review; volunteer recruitment, which waits for that review. Session results belong to #58.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
