@@ -17,6 +17,8 @@ import com.colegioconnect.organizations.entity.Organization;
 import jakarta.persistence.LockModeType;
 
 public interface OrganizationRepository extends JpaRepository<Organization, UUID> {
+    boolean existsByIdAndOrgTypeAndApprovalStatus(UUID id, OrgType orgType, ApprovalStatus approvalStatus);
+
     Page<Organization> findByOrgTypeAndApprovalStatus(
             OrgType orgType, ApprovalStatus approvalStatus, Pageable pageable);
 

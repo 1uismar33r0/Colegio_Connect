@@ -6,6 +6,211 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-24"></a>
+
+### TE-24 - Ordinary internship applications and introductions (#31/#69 and #33/#70)
+
+**Local revision.** December 9, 2026. Code and browser runner: `b366d6a23f0f9fea4753c9fbd6c350d04ec91e85` on `gabriel/company-applications`, based on publishing head `985f6a9`. Fetched origin and inspected canonical #31, #33, #50 and #52, proposal US8/US9, fetched teammate refs and PRs. The local base already contained the V7 uniquely keyed response table, company dashboard, current authorization, shared discovery predicate, moderation, and after-commit notification adapter. No separate respondent writer or editable student profile implementation was found. [Prototype policy and review boundary](../listings/applications.md).
+
+**Verification.** Java 25, disposable PostgreSQL 18.6, local Mailpit and Chrome. Only synthetic accounts. The new database, mail and application used separate loopback ports from the publishing demo.
+
+- From `backend`, `.\mvnw.cmd -B -ntp "-Dtest=ApplicationPrivacyIntegrationTest" test` passed 4 PostgreSQL tests. They cover simultaneous submission retries, immutable snapshots, changed-preview denial, deadline boundary, verified student requirement, different students, a same-company colleague, role revocation, withdrawal, final decline, and privacy-safe notification bodies.
+- `.\mvnw.cmd -B -ntp clean verify` passed **231 tests**, zero failures/errors/skips. An earlier run exposed an unrelated timestamp assertion: PostgreSQL returned microseconds and the host bound had another 400 nanoseconds. The regression assertion now compares at database precision.
+- From `frontend`, ran `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against port 18131, retained the repository's documented default server URL, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 31 paths. Lint, typecheck and production build passed. `npm.cmd test` passed **186 tests in 20 files**.
+- From the root, `node scripts/testing/company-applications-chrome.mjs` uses `CHROME_PATH`, `PLAYWRIGHT_CORE`, and `APPLICATION_ACCOUNTS` (local account directory below). The runner opens independent publisher, student, second student, moderator and foreign-company contexts. It creates a fresh internship via the publisher form and handles the existing moderation/trust route. Final case: **Estuary mapping internship c1eacb4e**, listing `01a25cc6-879f-7773-8052-5dcf4e64d81a`.
+- Two applicants set SCIENCE and GRADUATE on their private profiles, previewed and shared only SCIENCE. Each receipt survived refresh; retry returned the original ID. PostgreSQL snapshots contained only `{"studyArea":"SCIENCE"}`. Both parties saw the contact offer before deciding, without the counterpart address. One accepted; the other declined. The company detail API and both dashboards were checked for the agreed addresses or their absence. Opening the accepted applicant's review URL as a second approved company showed an access error and no receipt; collection, individual GET and request-contact POST all returned 404. The negative checks also ran on the declined case. Local SMTP application notices had one recipient and a generic sign-in message.
+- Human authorization and contact-release review remains unassigned per the requester. No human pairing, security approval or hosted CI result is recorded. Evidence covers the ordinary company internship prototype, not #50/#52 or issue-wide privacy acceptance.
+
+**Repeat on the local demo.** Open `http://127.0.0.1:15131/login` in independent browser profiles. Use the two-line synthetic logins in `%LOCALAPPDATA%/ColegioConnect/applications-demo` (company, student, second-student, moderator and other-company text files). Credentials are outside Git.
+
+1. Company: **Company > + Post an opportunity**, choose Internship, enter a unique title, description, learning objectives and future deadline. **Save draft > Submit listing**. If IN_REVIEW, moderator: **Moderation > Review [title] > Approve listing > Confirm decision**.
+2. Student: **Student > Profile**, choose study area and study level, **Save profile**. **Browse listings > View details > Apply** on the new title. Select one field, inspect the preview, then **Submit application > View receipt**.
+3. Company: refresh **Company**, find the exact title under **My opportunities**, choose **Applicants > Review application [receipt]**, check the shared snapshot and offered address, then **Request contact**.
+4. Student: refresh **My responses**, read the disclosure and choose **Accept contact**. Refresh the company review. Repeat with the second student and choose **Decline contact**. To test isolation manually, paste the company review URL into the other-company profile. Port 15120 remains the independent prior publishing demo.
+
+<a id="te-23"></a>
+
+### TE-23 ? Company publishing and student discovery (#18/#59, #20/#62)
+
+**Revision and scope.** Local code `dbb802d66f90d0f9b99c5e2655bcd5eb59dc5ecc` on `gabriel/company-publishing`, based on verified #16 head `b81a8b7`. Fetched origin and checked the canonical issues and PRs on December 9, 2026. Luis's role pages (`7b04c07`) and wireframes (`182d6d6`) provide the dashboard design. The base incorporates Cristian's identity and authorization work, #127's read model, and the lifecycle, trust and moderator queue from #140/#141. No separate company authoring implementation was located in the fetched refs. No PR was published for this rehearsal.
+
+**Form and permissions.** The approved proposal's company-role table permits jobs, internships, COOPs and capstone calls. Figure 2 supplies the common listing fields. The form requires a title, description, future Puerto Rico deadline, and category-specific text. The proposed field labels are job responsibilities, internship learning objectives, COOP work term and capstone project scope. The proposal does not prescribe these exact field names; Cristian and Luis should confirm them before acceptance. PostgreSQL retains the category and its detail together. Previously stored records can have no detail. Legacy drafts must be completed before submission. Both research categories remain unavailable to companies. Faculty/office authoring and the research-participation external-form path remain open under #18/#20.
+
+Writes resolve the signed-in user and approved organization on the server. Draft creation fixes the original poster, company label and DRAFT status. Editing requires the original poster, active verified account, current scoped membership, approval, draft state and matching edit version. Submissions and state changes call the existing lifecycle service. Company approval alone confers no listing approval. Three distinct moderation-approved publications unlock the existing direct-publication path, subject to the current flag and trust policy.
+
+**Local demo.** Open `http://127.0.0.1:15120/login` in separate browser profiles. On the rehearsal host, the access-controlled directory `%LOCALAPPDATA%/ColegioConnect/publishing-demo` holds two-line synthetic logins in `company.txt`, `student.txt`, `moderator.txt` and `other-company.txt`. For a fresh trust history, register a new company at `/register`, verify through local Mailpit on port 18225, and approve its organization in the moderator queue.
+
+1. Company: open **Company ? + Post an opportunity**. Choose **Internship**, enter a distinctive title, description, learning objectives and a future application deadline. Click **Save draft**. Reload, select **Edit draft**, change the objectives and save. Click **Submit listing** and check **IN_REVIEW** in **My opportunities**.
+2. Student: open **Browse listings**. The pending internship must be absent. Moderator: open **Moderation ? Review [title] ? Approve listing ? Confirm decision**.
+3. Student: refresh Discovery and click **View details** on that exact card. Check the edited learning objectives and deadline. Refresh the company dashboard for **PUBLISHED**. The automated browser check also uses a second approved company's session and current CSRF token to attempt a direct edit.
+
+**Results, December 9, 2026.** A clean archive of the code revision above passed `backend/.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` with Java 25 and PostgreSQL 18.6 Testcontainers: **227 tests, zero failures/errors/skips**. Company-specific checks cover all four permitted categories, malformed/unsupported input, stale edit versions, approval loss and review visibility. From `frontend`, ran `npm.cmd ci --offline --no-fund --no-audit`, `npm.cmd run api:fetch` against port 18120, normalized the snapshot server to the project's localhost:8080 default, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 has 23 paths. Lint, TypeScript and the production build passed (`npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`). `npm.cmd test`: **186 tests in 20 files passed**.
+
+`node scripts/testing/company-publishing-chrome.mjs` used installed Chrome with `CHROME_PATH`, `PLAYWRIGHT_CORE` and `PUBLISHING_ACCOUNTS` pointing to the local synthetic login directory. It registered and verified a fresh applicant, approved the company through the moderator UI, and exercised separate publisher, student, moderator and foreign-company sessions against a new local PostgreSQL database. The final internship was **Coastal sensors internship 0ce62e7b**, `01a25cb3-a2e0-76e3-863a-9b07a11d771d`. Draft content survived reload and edit. A valid foreign-company PUT returned 404. The pending listing was absent from the feed and its detail URL returned 404. After moderator approval, its exact ID appeared in Discovery and its updated objectives rendered on **View details**. Closing removed it and renewal restored it. Both the previous #16 demo and the publishing instance remained available. Peer review of authorization and category requirements, hosted CI, and non-company publishing remain outstanding.
+
+<a id="te-22"></a>
+
+### TE-22 ? Company registration and approval (#16/#55)
+
+**Local code under test.** On December 9, 2026, `6b1a1024e4fcd2b945352a435b553fcada4da39d` on `gabriel/issue-16-company-registration`. Fetched origin before selecting PR #141 head `dab2ced`. Its ancestry includes #140's listing submit policy, Luis's role pages, Cristian's registration and authorization work, and merged [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) at `2267d52`. The change adds an application action to the shared queue and uses the existing moderator-only decision endpoint.
+
+**Workflow.** UPRM registration retains its institutional domain check. Company applicants give their organization name, description and business address. The existing emailed code verifies control of that mailbox. A verified application appears in the moderator queue and links its owner to a read-only dashboard. The existing locked decision transaction records the organization status and audit event. Approval grants the scoped COMPANY role to the verified external owner. Rejection requires a reason. Both decisions appear on the owner dashboard and trigger email after commit. Local mailbox verification exercises SMTP delivery to Mailpit. Production delivery and automatic retries were outside this run.
+
+**Procedure and results.** Windows, Java 25, Docker PostgreSQL 18.6, Mailpit v1.31.5 and Chrome 158. The new registration test first failed on the existing institutional-only handler. It passed on the final code.
+
+- From `backend`, `.\mvnw.cmd -B -ntp clean verify` passed 224 tests, zero failures, errors or skips. Coverage includes pending and rejected company submission denial through the listing service, same-session authorization checks, the moderation trust threshold, transaction rollback and database upgrades.
+- From `frontend`, `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against the local JAR, and `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 19 paths. The snapshot retains the project's default localhost server URL. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test` passed, with 186 tests in 20 files.
+- From the worktree root, `node scripts/testing/company-registration-chrome.mjs`. The runner uses `CHROME_PATH`, `PLAYWRIGHT_CORE` and `MODERATOR_FILE` (local two-line synthetic login). Register two fresh companies via the website, repeat each submission, check the queue before verification, verify with the local mailbox, sign in, inspect pending status, and decide each application in an independent moderator context. Verify approval and rejection, dashboard reason, decision email, audit screen and disabled publisher button. The duplicate check is per normalized account email. Organization display names are not unique identifiers.
+- On this demo host the site is `http://127.0.0.1:15116` and Mailpit is `http://127.0.0.1:18125`. Use synthetic addresses only. A fresh browser profile can register from `/register`; another can sign in at `/login` and open `/moderation`. Return to `/company` in the first profile and refresh.
+
+**Acceptance and review.** AC2 covers the organization decision audit. AC1's negative checks pass at the server. AC1's approved-company website journey ends on **Organization dashboard ? + Post an opportunity** (disabled). #18 owns category validation and listing creation and #20 owns the publisher screens. Company approval grants eligibility to submit; #17/#19 separately decide listing review and publication. Cristian's independent authorization review should cover the verified-owner link, grant scope, rejected-owner read access, and continued publishing denial. Luis should review the moderator and applicant journeys. Human review and hosted CI remain open before integration.
+
+<a id="te-21"></a>
+
+### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
+
+December 8, 2026. Local implementation `274fcc743616d7475caa221bd14b195ab51c03ff` on `gabriel/issue-39-moderation` starts at verified #37 head `7b5e310`. Live #39 was open with no comments or assignee. PR #140 was open at `c5250f4` with no submitted reviews. Fetched main was `0397d98`. The [moderation contract](../listings/moderation.md) records the defined restrictions and outstanding LIMITED decision.
+
+| Directory | Procedure on Windows | Result on tested code |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ModerationCaseIntegrationTest,ReviewQueueIntegrationTest,ListingReportIntegrationTest,ListingLifecycle*Test,Audit*IntegrationTest,FlywayUpgradeIntegrationTest,DiscoveryFeedIntegrationTest' package` | 130/130 passed. Covers stale decisions, authorization, CSRF, duplicate suspension, forced audit rollback, V13 upgrade, report concurrency, expired clearance and company/poster trust. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 223/223 passed with Java 25.0.5.1+2 and PostgreSQL 18.6 Testcontainers. Zero errors, failures or skips. |
+| frontend | `npm.cmd test -- src/pages/moderation/ReviewQueue.test.tsx src/pages/moderation/RoleManagement.test.tsx src/pages/moderation/AuditLog.test.tsx src/pages/student/StudentDiscover.test.tsx` | 52/52 passed across four files. The case UI asks for fresh confirmation after a 409 and displays the returned CLOSED state. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | Passed on Node 24.16.0/npm 11.13.0. Full suite 186/186 across 20 files. Strict `prettier --check .` also passed on the frontend bytes committed to Git. |
+| frontend | `npm.cmd run api:fetch` from the verified JAR, then `npm.cmd run api:gen` | OpenAPI 3.1.0 contains 19 paths. Preserved the localhost:8080 example after fetching on an ephemeral port. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed. |
+| repository root | `.\scripts\testing\moderation-chrome.ps1` | Headless Google Chrome 158.0.8127.108, real backend and PostgreSQL 18.6, zero organizations before and after the run. Ten expected audit records matched ten actual events. |
+
+**Reproduction.** Build the JAR with the Maven command above and install the frontend dependencies (`npm.cmd ci` from `frontend`). Set JAVA_HOME to Java 25, CHROME_PATH to the Chrome executable, and PLAYWRIGHT_CORE to an installed Playwright Core module (1.64.1 in this run). The [launcher](../../scripts/testing/moderation-chrome.ps1) creates a disposable database and loopback servers. The [browser test](../../scripts/testing/moderation-chrome.mjs) seeds five synthetic accounts, one student team and three listings. It moves one hidden listing’s deadline into the past to exercise expiry. Reports, listing decisions and account changes go through the UI.
+
+**Observed outcomes.** Approve returned PUBLISHED for one listing and reject returned REJECTED for another. Two reports left a published listing visible and the third hid it. Clearing the first hold returned PUBLISHED, restored discovery and resolved exactly three reports. The original poster’s separate report stayed open. Clearing the expired hold returned CLOSED and kept it out of discovery. The moderator then manually hid and removed the first listing. Removal resolved its remaining report and flagged the poster. The moderator cleared that flag and separately suspended the account. An established session received HTTP 403 and a new login returned ACCOUNT_SUSPENDED.
+
+Both automatic holds had one SYSTEM event each, with the correct triggering report, count, threshold, policy version and time. All eight human decisions had the expected moderator UUID, target, action and time. Audit counts describe the exercised workflow. Team review, hosted CI and project-wide I8 acceptance are pending.
+
+On the starting revision, the new backend tests found the missing pending queue item and missing moderator endpoints. The frontend test found the listing Review button disabled. The first Chrome run exposed an ambiguous test locator when two listing dialogs were mounted. Scoping it to the open dialog fixed the driver; the final run used a fresh database.
+
+<a id="te-20"></a>
+
+### TE-20 — Third report, automatic hide and moderator clearance (#37/#72)
+
+December 8, 2026. Tested implementation `442cf6abfac228ff133e0590dde1e3519e85e6d5` on local `gabriel/issue-37-report-intake` follows the intake baseline `f110c3f`. The [v1 rule for teammate review](../listings/reporting.md#auto-hide-proposal) defines qualifying reports, clearance and audit attribution. The [earlier browser run](#te-19) covers the intake dialog and queue on its recorded revision.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ListingLifecycle*Test,AuditControllerIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,DashboardOpenApiIntegrationTest,FlywayUpgradeIntegrationTest' package` | 124/124 passed. Includes the #17 trust and #19 expired-clearance regressions, lock contention and the V12 upgrade. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 219/219 passed, zero failures, errors or skips. Windows, Java 25.0.5.1+2, PostgreSQL 18.6 via Testcontainers. |
+| frontend | `npm.cmd run api:fetch`, `npm.cmd run api:gen` | Exported OpenAPI 3.1.0 (17 paths) from the verified JAR against a disposable database. Normalized the temporary port to the existing localhost:8080 example. Regeneration matched the committed types. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/student/StudentDiscover.test.tsx` | 37/37 passed across three files, including the System attribution in the existing audit view. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed on Node 24.16.0 and npm 11.13.0. Full suite 185/185 across 20 files. |
+
+Before implementation, three new backend cases failed on the intake baseline. The listing stayed published after the third report, both competing reporters succeeded, and the forced audit failure never triggered. The new audit-view test also failed to find the automatic action label.
+
+With two qualifying reports the feed still returned the listing. The third hid it immediately. A retry retained the original report. Competing third and fourth submissions returned 204 and 404 with one automatic audit event. Manual hide waiting behind an automatic hide returned 409. The audit API exposed the listing, SYSTEM actor, triggering report, count, threshold, policy version and timestamp.
+
+A database constraint forced the automatic audit insert to fail. The third report and status change rolled back, the listing stayed discoverable, and a retry succeeded. A forced clearance audit failure also rolled back report resolution. Successful clearance restored visibility on a current listing and resolved only the participating reports. Three fresh reporters could trigger a later hold. The trusted company still published directly during the hold. A separate confirmed removal reset its credit and flagged the poster.
+
+Verification is local. The #39 moderator decision UI, teammate review and hosted CI remain pending.
+
+<a id="te-19"></a>
+
+### TE-19 — Report intake, retries and moderator delivery (#37/#72)
+
+December 8, 2026. Local implementation `1c9d022d10f6d1aadbc18e62b041b8240b739f03` on `gabriel/issue-37-report-intake`. From the live [PR #140](https://github.com/1uismar33r0/Colegio_Connect/pull/140) head `c5250f472aed9a4c9d71ac638514407f9128efb9`, its four checks were successful and it remained open. Fetched main was `0397d98`. The [#37 contract](../listings/reporting.md) records the policy search and approval question.
+
+| Directory | Procedure on Windows | Result |
+| --- | --- | --- |
+| backend | On the prior implementation, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest' test` | All three report tests failed on the missing endpoint. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,ListingLifecycle*Test,DashboardOpenApiIntegrationTest' test` | 109/109 passed on Temurin 25.0.5.1+2 with PostgreSQL 18.6 Testcontainers. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 215/215 passed, zero failures, errors or skips. |
+| frontend | `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/roleAccess.test.tsx src/api/roleData.test.ts` | 58/58 passed. Initial dialog and general-user navigation tests failed before implementation. jsdom tests emulate native dialog opening and closing. Chrome results are below. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed with Node 24.16.0 and npm 11.13.0. Full suite 184/184 across 20 files. |
+| frontend | `npm.cmd run api:fetch` against the packaged backend and a disposable PostgreSQL database, then `npm.cmd run api:gen` | OpenAPI 3.1.0, 17 paths. Normalized the ephemeral server address to the existing localhost:8080 snapshot example. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed against the implementation commit. |
+
+Concurrent HTTP requests from the same verified user and another user produced two distinct report rows and one moderator queue item. Valid retries preserved the original reason, including after a listing was hidden and its report marked CLEARED. Coverage includes CSRF, anonymous, suspended and unverified accounts, invalid reasons, unknown listings, expiry, drafts and publisher-role loss. Tests assert that open reports leave listings discoverable and preserve reporter privacy in the queue.
+
+**Browser verification.** Playwright Core 1.64.1 drove headless Chrome 158.0.8127.108 against Vite, the packaged backend and an isolated PostgreSQL 18.6 database with a student-team listing and zero offices. A verified account with no role followed **Browse listings**, opened the native modal, and pressed Escape. Focus returned to the report button. Submitting, refreshing and submitting a different reason produced two HTTP 204 responses. SQL verified exactly one OPEN row with the first reason. A separate moderator session saw the listing and its verified team label on both queue routes. The browser driver was installed under Temp. The backend, frontend and database were stopped after the run.
+
+Automatic hiding, its cause-bearing audit event, post-hide discovery exclusion, and the full I9 moderation journey await the [team decision](../listings/reporting.md#auto-hide-proposal) and #39. This branch has local verification only.
+
+<a id="te-18"></a>
+
+### TE-18 — Approved company trust and combined lifecycle verification
+
+December 8, 2026. Implementation `c8d2ce365b6f5e079df32ee11c7a765065b99d7c` follows `f7cf126` on `gabriel/issue-19-listing-lifecycle`, based on fetched main `0397d98`. The user conveyed team approval of the [three-listing company policy and #19 ownership scope](../listings/lifecycle.md). The live canonical issues #17 and #19 were open and unassigned. No competing open PR for the branch was found.
+
+Local environment was Windows, Temurin 25.0.5.1+2, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. The red test on the prior implementation returned IN_REVIEW for the first submission after three qualifying publications. Final results follow.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,FlywayUpgradeIntegrationTest,DashboardOpenApiIntegrationTest,AuditControllerIntegrationTest' test` | 114/114 passed. Includes the #19 expiry, departed-poster clearance, owner denials, audit rollback, discovery and scheduler regressions. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 212/212 passed, zero failures, errors or skips. Application JAR packaged. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx` | 6/6 passed, including the readable clearance action and target. |
+| frontend | `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. 180/180 tests across 20 files. |
+| frontend | `npm.cmd run api:gen`, `git diff --exit-code -- src/api/schema.d.ts`, `npm.cmd run format:check -- --end-of-line auto` | Generated types matched the commit. Windows checkout formatting passed with native line endings. The backend test also checked the new audit action in the live OpenAPI response. |
+
+Persisted tests cover the third moderated publication, submission by another member, duplicate attempts, resubmission, renewal, a report without removal, isolation between companies, reset, three fresh approvals, the cross-membership poster flag, unauthorized and repeated clearance, and clearance rollback. PostgreSQL lock-wait tests order a colleague’s submit against the third approval and a removal, then order approval after a removal. The migration test verifies distinct credits after a dated removal and conservative recovery for an undated legacy removal.
+
+Coverage ends at the real submit and moderation services, the published API schemas and the existing rendered read views. #18/#20 own interactive creation and submission, #37 report intake, and #39 moderator controls including poster-flag clearance. Reassignment is a follow-up. Team code review and hosted checks are tracked on the combined PR.
+
+<a id="te-17"></a>
+
+### TE-17 — Source labels and trusted submission (#17, historical alias #57)
+
+December 8, 2026. Fetched `origin/main` at `0397d98f6316d74033941866d985c0acd391c9e0`. Reviewed #19 parent `02fa89ee9dd9abf58af4955c965a774e5fa48f51`. Tested #17 code `a4c8278a40121b0dc3ae1045ef40c548e30ee76f` on `gabriel/issue-19-listing-lifecycle`. Live #17 and #19 were open, unassigned, and had no comments. Historical #57 and #61 returned HTTP 410. The branch/PR inspection found no overlapping trust implementation. [Cristian’s #127 review](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783519474) covers the earlier read model. See the [source policy](../listings/lifecycle.md#source-policy) for approved rules, branch decisions and the unresolved company threshold.
+
+**Backend.** Windows PowerShell, Temurin 25.0.5.1+2, native Maven wrapper, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. JAVA_HOME selected Java 25, PATH used its bin directory, and the shell cleared DEBUG. Commands ran from `backend`.
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleTrustIntegrationTest,DashboardOpenApiIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest' test` | Before implementation, 5 of 12 failed on institutional submission, its deadline, missing source labels or OpenAPI shape. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleConcurrencyIntegrationTest#waitingSubmitRechecksAccountAfterSuspensionCommits' test` | The regression failed on the intermediate code when the enclosing transaction had already loaded the poster. The final runs include the corrected database check. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest,DashboardOpenApiIntegrationTest,ReviewQueueIntegrationTest,FlywayUpgradeIntegrationTest' test` | **111/111 passed**. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | **208/208 passed**, zero failures, errors or skips. Includes authorization, migration upgrade, audit rollback, expired clearance and scheduler regressions. |
+
+Synthetic persisted fixtures call the same submit and moderation services that future publisher and moderator callers will use. Tests observe status, discoverability, the real moderator removal and the flag's effect on another submission. PostgreSQL blocking checks force submit to wait for a confirmation or suspension. The V9→V10 test exercises historical removed, hidden and open-reported listings. The company test covers first submission and submission after an approved listing. No positive company graduation boundary exists to exercise.
+
+**Frontend and OpenAPI.** Windows, Node 24.16.0 and npm 11.13.0, from `frontend`. Dependencies installed with `npm.cmd ci --offline --no-audit --no-fund`. An isolated backend with V10 and PostgreSQL 18.6 supplied `/v3/api-docs` over loopback to `npm.cmd run api:fetch` via VITE_API_TARGET.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/company/OrgDashboard.test.tsx src/pages/institution/OfficeOverview.test.tsx` | Before the dashboard changes, 2 failed and 40 passed. Afterward, **42/42 passed** across the three rendered listing views. |
+| `npm.cmd run api:gen`, then `git diff --exit-code -- src/api/schema.d.ts` against the implementation commit | Passed. OpenAPI 3.1.0 has 16 paths. Only the three item schemas gained a source label. Repeated generation produced the same SHA-256, `330f7d2cabc1a412d020c818e6d2c78c6d0e455254788d69c5120136c2516999`. |
+| `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. **179/179 tests** across 20 files. |
+| `npm.cmd run format:check` | Native mixed-ending Windows checkout reported 73 CRLF files. `npm.cmd run format:check -- --end-of-line auto` passed. Strict Prettier `--check .` passed on the LF export from `git -c core.autocrlf=false archive --format=zip --output=<temporary-zip> a4c8278 frontend`. |
+
+Component tests consumed typed API fixtures; separate PostgreSQL and OpenAPI checks verified the real response fields. Browser end-to-end draft publication awaits #18/#20, report intake awaits #37, and moderator UI actions await #39. Hosted CI and teammate review remain pending.
+
+<a id="te-16"></a>
+
+### TE-16 — Listing lifecycle, #19 (historical alias #61)
+
+December 8, 2026, Windows PowerShell. Fetched main `0397d98f6316d74033941866d985c0acd391c9e0`. Tested code and generated contract at local commit `62c6e7fba2bdc749aa32c49c74ff4112886d7527` on `gabriel/issue-19-listing-lifecycle`. See the [Figure 4 matrix and service contract](../listings/lifecycle.md).
+
+| Check | Procedure and observed result |
+| --- | --- |
+| Regression baseline | An initial compile caught a BOM in a newly written test. After correcting the encoding, `./mvnw.cmd -o -q '-Dtest=ListingLifecycleIntegrationTest' test` failed at test compilation because the baseline lacked ListingLifecycleService and ListingStatus. |
+| Focused backend | From `backend`, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test' test` passed **89/89**. The 70 unit cases cover every action from every state. The 19 integration cases use synthetic persisted rows. |
+| Normal backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` passed **201/201**. Surefire reported 25 suites, zero failures, errors or skips. Temurin 25.0.5.1+2, Spring Boot 4.1.2, Docker Desktop engine 29.5.2 and disposable PostgreSQL 18.6. The process selected Java 25 via JAVA_HOME and cleared the inherited DEBUG setting. The upgrade test retained the V5 audit action and applied through V9. |
+| Contract and frontend | From `frontend`, `npm.cmd ci --no-audit --no-fund`, `npm.cmd run api:fetch` from a loopback backend, and `npm.cmd run api:gen`. OpenAPI 3.1.0 has 16 paths. The audit action enum gains three values. Type generation repeated byte-identically. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (**177/177** in 20 files), and `npm.cmd run build` passed on Node 24.16.0 and npm 11.13.0. |
+| Formatting | Native `npm.cmd run format:check` reported 81 files with CRLF endings. `npm.cmd run format:check -- --end-of-line auto` passed. The same installed Prettier with `--check .` passed on a temporary LF copy of the tracked frontend. |
+
+The fixed-clock cases exercise public service commands, persisted status and dates, and the discovery query before and after transitions. The scheduler case runs a one-second test cron and observes the database until closure. Three contention tests observe the PostgreSQL lock wait before another transaction renews, hides, or revokes a moderator role. The audit failure case forces a real database constraint violation and verifies that visibility and state roll back. The positive direct-publication case injects a test-only policy. In production, the absent #17 provider sends submissions to review.
+
+Automated review identified the V8-specific upgrade assertion and a lookup that could reveal another publisher's listing. The tested revision updates the migration check, scopes the owner lookup, and rechecks moderator authority after waiting for the listing. The UI verification covers the audit reader. End-to-end publishing (#18/#20), trust decisions (#17), reporting and moderation (#37/#39), paired team review of authorization, and hosted CI remain pending.
+
+#### Review of ownership and expired clearance · December 8, 2026
+
+The reviewed range was `0397d98..4c92eeb`. The backend and frontend Git tree IDs at `4c92eeb` exactly matched tested commit `62c6e7f`. The eight-file documentation commit added the lifecycle contract and implementation plan and updated the development log, status, traceability, midterm index, authorization matrix and this evidence register. The saved Maven summaries confirm the earlier 89 focused and 201 full tests passed on that code.
+
+On the additional case where a hidden listing had expired **and** the poster had lost membership, the authorized moderator's clearance returned 403 on the reviewed code. The focused regression failed before the fix. After the fix it verified CLOSED, preserved dates, an empty feed and exactly one LISTING_CLEARED with actor, target and timestamp. Audit insertion failure leaves the listing HIDDEN. A future-dated clearance still requires an eligible publisher. The team transfer regression exercises the former and successor team owners against the same listing. The [ownership decision for Gabriel](../listings/lifecycle.md#ownership-trust-and-time) remains open.
+
+Rerun on the corrected sources, using the same Windows Java 25 / PostgreSQL 18.6 Testcontainers environment as above. Relative to `4c92eeb`, the changed backend blobs are `b1c3cd2d486799c8afd662d952e113e5f970c7a0` (service) and `ee83db2a13ac338228cd8e1c928213e60b88cd4b` (integration test).
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest' test` | 93/93 passed, including 3 discovery tests |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 202/202 passed, zero failures, errors or skips |
+| `npm.cmd test` from `frontend` | 177/177 passed in 20 files |
+
 <a id="te-00"></a>
 
 ### TE-00 — Main source inventory

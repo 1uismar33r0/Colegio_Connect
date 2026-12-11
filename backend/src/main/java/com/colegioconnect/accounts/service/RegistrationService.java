@@ -1,5 +1,8 @@
 package com.colegioconnect.accounts.service;
 
+import java.sql.SQLException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -39,6 +42,7 @@ public class RegistrationService {
     private final EmailCodeRepository emailCodeRepository;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
+    private final JdbcTemplate jdbc;
     private final SecureRandom random = new SecureRandom();
     private final boolean registrationEnabled;
     private final String allowedEmail;
@@ -46,9 +50,10 @@ public class RegistrationService {
     public RegistrationService(UserRepository userRepository,
                                EmailCodeRepository emailCodeRepository,
                                PasswordEncoder passwordEncoder,
-                               ApplicationEventPublisher events,
+                               ApplicationEventPublisher events, JdbcTemplate jdbc,
                                @Value("${app.registration.enabled:true}") boolean registrationEnabled,
                                @Value("${app.registration.allowed-email:}") String allowedEmail) {
+        this.jdbc = jdbc;
         this.userRepository = userRepository;
         this.emailCodeRepository = emailCodeRepository;
         this.passwordEncoder = passwordEncoder;
@@ -64,7 +69,7 @@ public class RegistrationService {
 
         requireAllowedEmail(email);
 
-        if (!email.endsWith(UPRM_DOMAIN)) {
+        if (request.company() == null && !email.endsWith(UPRM_DOMAIN)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only UPRM institutional emails (" + UPRM_DOMAIN + ") can register.");
         }
@@ -76,7 +81,20 @@ public class RegistrationService {
         }
 
         String passwordHash = passwordEncoder.encode(request.password());
-        User user = userRepository.save(new User(email, passwordHash, AccountType.UPRM_MEMBER));
+        AccountType type = request.company() == null ? AccountType.UPRM_MEMBER : AccountType.EXTERNAL_ORGANIZATION;
+        User user;
+        try {
+            user = userRepository.saveAndFlush(new User(email, passwordHash, type));
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getMostSpecificCause() instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered.");
+            }
+            throw ex;
+        }
+        if (request.company() != null) {
+            jdbc.update("INSERT INTO company_registration_details(user_id, name, description) VALUES (?, ?, ?)",
+                    user.getId(), request.company().name().strip(), request.company().description().strip());
+        }
 
         sendNewCode(user);
     }
@@ -84,7 +102,7 @@ public class RegistrationService {
     // noRollbackFor: a wrong code must still count as an attempt
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public void verify(VerifyRequest request) {
-        User user = userRepository.findByEmail(normalize(request.email()))
+        User user = userRepository.lockByEmail(normalize(request.email()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_CODE));
 
         if (user.isEmailVerified()) {
@@ -109,6 +127,18 @@ public class RegistrationService {
 
         emailCode.markUsed();
         user.setEmailVerified(true);
+        jdbc.update("""
+                WITH application AS (
+                    INSERT INTO organizations(name, org_type, approval_status)
+                    SELECT name, 'EXTERNAL_COMPANY', 'PENDING' FROM company_registration_details
+                    WHERE user_id = ? AND organization_id IS NULL
+                    RETURNING id
+                ), verified AS (
+                    UPDATE company_registration_details SET organization_id = application.id
+                    FROM application WHERE user_id = ? RETURNING organization_id, user_id
+                )
+                INSERT INTO company_application_owners(organization_id, user_id) SELECT organization_id, user_id FROM verified
+                """, user.getId(), user.getId());
     }
 
     @Transactional

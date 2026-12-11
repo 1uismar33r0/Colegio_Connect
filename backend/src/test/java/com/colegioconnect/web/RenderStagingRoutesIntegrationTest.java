@@ -32,7 +32,7 @@ class RenderStagingRoutesIntegrationTest {
 
     @Test
     void anonymousSpaDeepLinksForwardWhileApiAndHealthKeepTheirMeaning() throws Exception {
-        for (String path : new String[]{"/", "/login", "/register", "/dashboard",
+        for (String path : new String[]{"/", "/login", "/register", "/dashboard", "/listings",
                 "/student/discover", "/institution/overview", "/company/dashboard",
                 "/moderation/review-queue"}) {
             mockMvc.perform(get(path)).andExpect(status().isOk())

@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { register } from '../api/auth'
 import type { AuthFlowState } from '../auth/flowState'
@@ -8,6 +8,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { FormField } from '../components/FormField'
 
 export function Register() {
+  const [company, setCompany] = useState(false)
   const navigate = useNavigate()
   const { busy, failure, formRef, run } = useFormSubmit()
   const errors = failure?.fieldErrors ?? {}
@@ -22,14 +23,19 @@ export function Register() {
     const confirm = String(form.get('confirmPassword') ?? '')
 
     void run(async () => {
+      const name = String(form.get('organizationName') ?? '').trim()
+      const description = String(form.get('description') ?? '').trim()
       const invalid = collectErrors({
-        email: emailError(email, { requireUprm: true }),
+        email: emailError(email, { requireUprm: !company }),
+        organizationName: company && !name ? 'Enter your organization name.' : undefined,
+        description: company && !description ? 'Describe your organization.' : undefined,
         password: newPasswordError(password),
         confirmPassword: confirm === password ? undefined : 'The passwords do not match.',
       })
       if (Object.keys(invalid).length) throw new ValidationFailure(invalid)
 
-      await register(email, password)
+      if (company) await register(email, password, { name, description })
+      else await register(email, password)
       const state: AuthFlowState = {
         email,
         notice: `We requested a 6-digit code for ${email}. It should arrive within a few minutes and expires after 10 minutes. If you can't find it, check your spam folder or request a new code.`,
@@ -41,7 +47,34 @@ export function Register() {
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="auth-form">
       <h1>Create your account</h1>
-      <p>Colegio Connect is open to UPRM students and staff with an institutional email.</p>
+      <label>
+        Account type
+        <select
+          value={company ? 'company' : 'uprm'}
+          onChange={(e) => setCompany(e.target.value === 'company')}
+        >
+          <option value="uprm">UPRM student or staff</option>
+          <option value="company">Company representative</option>
+        </select>
+      </label>
+      {company && (
+        <>
+          <FormField
+            label="Organization name"
+            name="organizationName"
+            required
+            maxLength={255}
+            error={errors.organizationName}
+          />
+          <FormField
+            label="Organization description"
+            name="description"
+            required
+            maxLength={1000}
+            error={errors.description}
+          />
+        </>
+      )}
 
       {failure && (
         <ErrorMessage
@@ -61,11 +94,11 @@ export function Register() {
       )}
 
       <FormField
-        label="Email"
+        label={company ? 'Business email' : 'Email'}
         name="email"
         type="email"
         autoComplete="email"
-        hint="Use your @upr.edu address."
+        hint={company ? 'Use your business email for verification.' : 'Use your @upr.edu address.'}
         required
         error={errors.email}
       />

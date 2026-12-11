@@ -15,6 +15,12 @@ export type RoleAssignmentRequest = Schemas['RoleAssignmentRequest']
 // The assignable roles live in auth/roles.ts (ASSIGNABLE_ROLES), so tests that vi.mock() this
 // module still see the real list.
 const PAGE_SIZE = 20
+export const getReviewQueue = (page = 0, reportedOnly = false) =>
+  unwrap(
+    api.GET('/api/admin/review-queue', {
+      params: { query: { page, size: PAGE_SIZE, reportedOnly } },
+    }),
+  )
 
 export const getPendingCompanies = (page = 0) =>
   unwrap(
@@ -22,6 +28,18 @@ export const getPendingCompanies = (page = 0) =>
       params: { query: { page, size: PAGE_SIZE } },
     }),
   )
+
+export const getModerationCase = (id: string) =>
+  unwrap(api.GET('/api/admin/listings/{id}/moderation', { params: { path: { id } } }))
+
+export const decideListing = (id: string, body: Schemas['ListingDecision']) =>
+  unwrap(api.POST('/api/admin/listings/{id}/moderation', { params: { path: { id } }, body }))
+
+export const getRestrictions = (id: string) =>
+  unwrap(api.GET('/api/admin/accounts/{id}/restrictions', { params: { path: { id } } }))
+
+export const changeRestriction = (id: string, body: Schemas['RestrictionRequest']) =>
+  unwrap(api.POST('/api/admin/accounts/{id}/restrictions', { params: { path: { id } }, body }))
 
 export const getAuditEvents = (page = 0) =>
   unwrap(api.GET('/api/admin/audit-events', { params: { query: { page, size: PAGE_SIZE } } }))
@@ -34,3 +52,6 @@ export const assignRole = (body: RoleAssignmentRequest) =>
 
 export const revokeRole = (id: string) =>
   unwrap(api.DELETE('/api/admin/role-assignments/{id}', { params: { path: { id } } }))
+
+export const decideCompany = (id: string, body: Schemas['CompanyDecisionRequest']) =>
+  unwrap(api.POST('/api/admin/organizations/{id}/decision', { params: { path: { id } }, body }))

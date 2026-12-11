@@ -10,6 +10,7 @@ export function Dashboard() {
     <>
       <h1>Dashboard</h1>
       <p>Signed in as {user?.email}.</p>
+      <Link to="/listings">Browse listings</Link>
       {areas.length === 0 ? (
         // Accounts register without a type; an administrator assigns roles afterwards.
         <p className="notice" role="status">

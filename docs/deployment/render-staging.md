@@ -70,3 +70,11 @@ An optional browser check uses a temporary `playwright-core` installation and lo
 ## Reference sources
 
 [Render Free limits](https://render.com/docs/free.md), [compute plans](https://render.com/docs/compute-plans), [Blueprint schema](https://render.com/docs/blueprint-spec.md), and [Postgres private connection guidance](https://render.com/docs/postgresql-creating-connecting). These were read on 2026-11-10 local; confirm current account limits when provisioning.
+
+## December 10 integration candidate
+
+The local release rehearsal combined the existing staging branch at `a931d68` with the internship workflow at `cc94f3f` from [PR #142](https://github.com/1uismar33r0/Colegio_Connect/pull/142). The registration service checks the staging enablement flag and normalized email allowlist before processing either a student or company registration. The browser shell serves a direct GET of `/listings`. Listing data still requires the authenticated API. Image packaging normalizes both shell scripts used at startup.
+
+On Windows with Docker Desktop, Temurin 25 and disposable PostgreSQL 18.6, Maven clean verification passed 239 tests with zero failures, errors or skips. The frontend passed 187 tests, lint, typecheck, build and the generated-schema comparison. Building `Dockerfile.render` and running the packaged image against a fresh PostgreSQL instance passed all 13 URL parser cases and 25 HTTP checks, including the listings shell, protected APIs, readiness and gated signup. Two regression checks initially failed. The direct listings URL returned 401 and the image built from a Windows checkout failed to source the database URL parser. Both passed after the fixes.
+
+The existing Render service reported its November deployment at `3852e2a` live. Its readiness probe returned HTTP 200 and UP on retry after the first probe timed out. The candidate is available for review. Release requires review of the staged registration gate and of the authorization and contact-release changes in the #140, #141 and #142 stack. General delivery to new email addresses requires a verified sender and the team's signup policy decision. Keep the existing allowlist in place for restricted staging.

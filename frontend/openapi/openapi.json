@@ -11,6 +11,397 @@
     }
   ],
   "paths": {
+    "/api/student/application-profile": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "profile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fields"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "profile_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/company/listings/{id}": {
+      "put": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "edit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/applications/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/applications/{id}/decision": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "decision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Answer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/listings/{listing}/applications": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "apply",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings/{listingId}/reports": {
+      "post": {
+        "tags": [
+          "listing-report-controller"
+        ],
+        "summary": "Report a discoverable listing",
+        "description": "The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.",
+        "operationId": "reportListing",
+        "parameters": [
+          {
+            "name": "listingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/company/listings": {
+      "get": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "mine",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{listing}/applicants/{id}/request-contact": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "request",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Offer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/company/listings/{id}/{action}": {
+      "post": {
+        "tags": [
+          "company-publishing-controller"
+        ],
+        "operationId": "transition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUBMIT",
+                "REOPEN",
+                "CLOSE",
+                "RENEW"
+              ]
+            }
+          },
+          {
+            "name": "deadline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "DRAFT",
+                    "IN_REVIEW",
+                    "PUBLISHED",
+                    "REJECTED",
+                    "CLOSED",
+                    "HIDDEN",
+                    "REMOVED"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/verify": {
       "post": {
         "tags": [
@@ -206,6 +597,169 @@
         }
       }
     },
+    "/api/admin/listings/{id}/moderation": {
+      "get": {
+        "tags": [
+          "moderation-case-controller"
+        ],
+        "operationId": "reviewListing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCase"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "moderation-case-controller"
+        ],
+        "operationId": "decideListing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/accounts/{id}/restrictions": {
+      "get": {
+        "tags": [
+          "account-restriction-controller"
+        ],
+        "operationId": "accountRestrictions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRestrictions"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "account-restriction-controller"
+        ],
+        "operationId": "changeRestriction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestrictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRestrictions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/student/applications": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "mine_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/activity": {
       "get": {
         "tags": [
@@ -220,6 +774,37 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings/{id}/details": {
+      "get": {
+        "tags": [
+          "discovery-feed-controller"
+        ],
+        "operationId": "details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
                 }
               }
             }
@@ -358,6 +943,80 @@
         }
       }
     },
+    "/api/company/listings/{listing}/applicants": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "applicants",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/listings/{listing}/applicants/{id}": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "applicant",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/company/dashboard": {
       "get": {
         "tags": [
@@ -428,7 +1087,7 @@
         "tags": [
           "review-queue-controller"
         ],
-        "summary": "Review pending companies and reported listings",
+        "summary": "Review pending companies, submissions, holds and reported listings",
         "description": "Pending verification counts pending company profile checks in the existing approval queue. Results are paged and ordered by persisted receipt time and ID.",
         "operationId": "find_1",
         "parameters": [
@@ -450,6 +1109,15 @@
               "type": "integer",
               "format": "int32",
               "default": 20
+            }
+          },
+          {
+            "name": "reportedOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -580,6 +1248,117 @@
   },
   "components": {
     "schemas": {
+      "Fields": {
+        "type": "object",
+        "properties": {
+          "studyArea": {
+            "type": "string",
+            "enum": [
+              "ENGINEERING",
+              "SCIENCE",
+              "BUSINESS",
+              "HUMANITIES",
+              "AGRICULTURE",
+              "OTHER"
+            ]
+          },
+          "studyLevel": {
+            "type": "string",
+            "enum": [
+              "UNDERGRADUATE",
+              "GRADUATE"
+            ]
+          }
+        }
+      },
+      "Draft": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "category",
+          "categoryDetail",
+          "deadline",
+          "summary",
+          "title"
+        ]
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "DECLINE"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "ReportRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
       "VerifyRequest": {
         "type": "object",
         "properties": {
@@ -612,18 +1391,41 @@
           "email"
         ]
       },
+      "Company": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "description",
+          "name"
+        ]
+      },
       "RegisterRequest": {
         "type": "object",
         "properties": {
           "email": {
             "type": "string",
             "format": "email",
-            "minLength": 1
+            "maxLength": 255,
+            "minLength": 0
           },
           "password": {
             "type": "string",
             "maxLength": 64,
             "minLength": 8
+          },
+          "company": {
+            "$ref": "#/components/schemas/Company"
           }
         },
         "required": [
@@ -753,6 +1555,124 @@
           "decision"
         ]
       },
+      "ListingDecision": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "HIDE",
+              "CLEAR",
+              "REMOVE"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "action",
+          "revision"
+        ]
+      },
+      "DecisionResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RestrictionRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SUSPEND",
+              "CLEAR_POSTER_FLAG"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "AccountRestrictions": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reviewRequired",
+          "status"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studyArea": {
+            "type": "string"
+          },
+          "studyLevel": {
+            "type": "string"
+          },
+          "introduction": {
+            "type": "string"
+          },
+          "companyEmail": {
+            "type": "string"
+          },
+          "studentEmail": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "StudentActivityResponse": {
         "type": "object",
         "properties": {
@@ -769,6 +1689,35 @@
           "activeResponses",
           "saved"
         ]
+      },
+      "Detail": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "RESEARCH_POSITION",
+              "RESEARCH_PARTICIPATION",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "FeedItem": {
         "type": "object",
@@ -845,6 +1794,9 @@
           "type": {
             "type": "string"
           },
+          "sourceLabel": {
+            "type": "string"
+          },
           "newResponses": {
             "type": [
               "integer",
@@ -864,6 +1816,7 @@
         "required": [
           "id",
           "newResponses",
+          "sourceLabel",
           "status",
           "title",
           "type"
@@ -891,6 +1844,55 @@
           "published"
         ]
       },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "JOB",
+              "INTERNSHIP",
+              "COOP",
+              "RESEARCH_POSITION",
+              "RESEARCH_PARTICIPATION",
+              "CAPSTONE"
+            ]
+          },
+          "categoryDetail": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "CompanyActiveItem": {
         "type": "object",
         "properties": {
@@ -902,6 +1904,9 @@
             "type": "string"
           },
           "type": {
+            "type": "string"
+          },
+          "sourceLabel": {
             "type": "string"
           },
           "closesAt": {
@@ -917,6 +1922,7 @@
           "closesAt",
           "id",
           "responses",
+          "sourceLabel",
           "title",
           "type"
         ]
@@ -973,6 +1979,12 @@
               "APPROVED",
               "REJECTED"
             ]
+          },
+          "decisionReason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -994,11 +2006,20 @@
           "submittedBy": {
             "type": "string"
           },
+          "sourceLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Listing source label, null for company applications"
+          },
           "reason": {
             "type": "string",
             "enum": [
               "NEW_ORGANIZATION",
-              "REPORTED_LISTING"
+              "REPORTED_LISTING",
+              "PENDING_LISTING",
+              "HELD_LISTING"
             ]
           },
           "receivedAt": {
@@ -1008,12 +2029,19 @@
             ],
             "format": "date-time",
             "description": "Unknown for legacy organization records without a UUIDv7 timestamp"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "reason",
           "receivedAt",
+          "sourceLabel",
           "submission",
           "submittedBy"
         ]
@@ -1105,6 +2133,77 @@
           }
         }
       },
+      "ModerationCase": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          },
+          "publisherId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closesAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportReason"
+            }
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publisherId",
+          "reports",
+          "revision",
+          "status",
+          "summary",
+          "title"
+        ]
+      },
+      "ReportReason": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contributedToHold": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contributedToHold",
+          "receivedAt",
+          "text"
+        ]
+      },
       "AuditEventResponse": {
         "type": "object",
         "properties": {
@@ -1113,8 +2212,18 @@
             "format": "uuid"
           },
           "actorId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "SYSTEM"
+            ]
           },
           "action": {
             "type": "string",
@@ -1123,8 +2232,13 @@
               "ROLE_REVOKED",
               "ORGANIZATION_APPROVED",
               "ORGANIZATION_REJECTED",
+              "LISTING_APPROVED",
+              "LISTING_REJECTED",
+              "LISTING_CLEARED",
               "LISTING_HIDDEN",
+              "LISTING_AUTO_HIDDEN",
               "LISTING_REMOVED",
+              "POSTER_FLAG_CLEARED",
               "ACCOUNT_SUSPENDED",
               "SPONSORSHIP_ACCEPTED"
             ]
@@ -1145,6 +2259,9 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reportCause": {
+            "$ref": "#/components/schemas/ReportThresholdCause"
           }
         }
       },
@@ -1170,6 +2287,27 @@
             "format": "int64"
           },
           "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReportThresholdCause": {
+        "type": "object",
+        "properties": {
+          "triggeringReportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qualifyingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "policyVersion": {
             "type": "integer",
             "format": "int32"
           }

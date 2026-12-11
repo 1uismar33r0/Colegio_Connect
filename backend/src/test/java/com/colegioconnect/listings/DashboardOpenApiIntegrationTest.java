@@ -37,12 +37,21 @@ class DashboardOpenApiIntegrationTest {
             assertThat(paths.path(route).has("get")).as(route).isTrue();
         }
         JsonNode schemas = api.path("components").path("schemas");
+        assertThat(schemas.path("AuditEventResponse").path("properties").path("action").path("enum"))
+                .anyMatch(value -> "POSTER_FLAG_CLEARED".equals(value.asText()));
         assertProperties(schemas, "FeedItem", "id", "title", "source", "sourceLabel", "postedAt",
                 "type", "summary", "tags");
         assertProperties(schemas, "StudentActivityResponse", "activeResponses", "saved");
         assertProperties(schemas, "OfficeOverviewResponse", "stats", "recent");
         assertProperties(schemas, "CompanyDashboardResponse", "stats", "active", "attention");
         assertProperties(schemas, "ReviewQueueResponse", "stats", "items");
+        for (String item : new String[] {"OfficeRecentItem", "CompanyActiveItem"}) {
+            JsonNode schema = schemas.path(item);
+            assertThat(schema.path("properties").path("sourceLabel").path("type").asText())
+                    .as(item + ".sourceLabel type").isEqualTo("string");
+            assertThat(schema.path("required")).as(item + ".sourceLabel required")
+                    .anyMatch(property -> "sourceLabel".equals(property.asText()));
+        }
         assertProperties(schemas, "ReviewQueueStats", "awaitingReview", "reportedListings",
                 "pendingVerification");
         assertThat(schemas.path("FeedItem").path("required").toString())
@@ -53,6 +62,11 @@ class DashboardOpenApiIntegrationTest {
                 .path("newResponses").toString()).contains("null");
         assertThat(schemas.path("ReviewQueueItem").path("properties")
                 .path("receivedAt").toString()).contains("null");
+        JsonNode queueItem = schemas.path("ReviewQueueItem");
+        assertThat(queueItem.path("required"))
+                .anyMatch(property -> "sourceLabel".equals(property.asText()));
+        assertThat(queueItem.path("properties").path("sourceLabel").path("type"))
+                .extracting(JsonNode::asText).containsExactlyInAnyOrder("string", "null");
         JsonNode feedParameters = paths.path("/api/listings/feed").path("get").path("parameters");
         String feedText = feedParameters.toString();
         assertThat(feedText).contains("category", "keyword", "sourceLabel", "organizationId",

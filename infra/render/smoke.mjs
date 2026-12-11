@@ -14,7 +14,7 @@ async function expect(path, expected, contentType) {
   return response
 }
 
-for (const path of ['/', '/login', '/register', '/dashboard', '/student',
+for (const path of ['/', '/login', '/register', '/dashboard', '/listings', '/student',
   '/student/responses', '/institution', '/company', '/moderation',
   '/moderation/accounts', '/moderation/audit']) {
   await expect(path, 200, 'text/html')

@@ -87,6 +87,9 @@ class OfficeOverviewIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.stats.drafts").value(1))
                 .andExpect(jsonPath("$.stats.newResponses").value(1))
                 .andExpect(jsonPath("$.recent.length()").value(4))
+                .andExpect(jsonPath("$.recent[*].sourceLabel").value(org.hamcrest.Matchers.contains(
+                        "Verified UPRM institution", "Verified UPRM institution",
+                        "Verified UPRM institution", "Verified UPRM institution")))
                 .andExpect(jsonPath("$.recent[?(@.id=='" + expired + "')].status")
                         .value(org.hamcrest.Matchers.contains("CLOSED")))
                 .andExpect(jsonPath("$.recent[?(@.id=='" + draft + "')].newResponses")

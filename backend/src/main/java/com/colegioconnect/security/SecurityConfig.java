@@ -32,7 +32,7 @@ public class SecurityConfig {
                 // Only the React shell and its static assets are public browser GETs.
                 // No /api, /actuator, or admin API path can match these patterns.
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/login", "/register",
-                        "/verify", "/dashboard", "/forbidden", "/student", "/student/**",
+                        "/verify", "/dashboard", "/listings", "/forbidden", "/student", "/student/**",
                         "/institution", "/institution/**", "/company", "/company/**",
                         "/moderation", "/moderation/**", "/assets/**", "/favicon.ico").permitAll()
                 // Everything else needs a logged-in user whose account is still active

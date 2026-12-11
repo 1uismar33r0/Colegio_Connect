@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class SpaController {
 
-    @GetMapping({"/", "/login", "/register", "/verify", "/dashboard", "/forbidden",
+    @GetMapping({"/", "/login", "/register", "/verify", "/dashboard", "/listings", "/forbidden",
             "/student", "/student/**", "/institution", "/institution/**",
             "/company", "/company/**", "/moderation", "/moderation/**"})
     public String index() {
