@@ -201,7 +201,7 @@ The first runtime attempt stopped before Trial 1: registration, verification, an
 - Verified cookie-probe correction: `1f2d5b1`.
 - Failure-path hardening: `fcc633f`.
 - Finalized-script verification revision: `c259a70`.
-- Test record: [TE-10](../../testing/test-evidence.md#te-10).
+- Test record: [Recovery evidence](../../testing/test-evidence.md#postgres-recovery).
 - Review handoff: [PR #114](https://github.com/1uismar33r0/Colegio_Connect/pull/114), open against `main`; Cristian (`Massinl`) and Luis (`1uismar33r0`) were requested as reviewers. No merge or Issue #44 closure was performed.
 
 ## Safety precautions
