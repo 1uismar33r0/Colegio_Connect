@@ -660,7 +660,13 @@ Sources: [canonical #21](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US6, I2, I3, C4. Proposal mapping: **O1, O2; I1, I2, I3, I7; US6; Figure 2 block B**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** (2026-12-11) for the feed, the detail endpoint and AC1's functional matrix. The paginated feed, indexes and full-text search are on main from PR #127. The local branch `feat/issue-21-discovery-detail` (`fea4ee4`, not pushed) adds:
+
+- `GET /api/listings/{id}/details`, with the feed's eligibility rule and 404 otherwise;
+- `FeedItem.deadline`;
+- the frozen [18-case catalog](../testing/discovery-search-cases.md), with distractors and per-case pagination.
+
+Evidence: [TE-25](../testing/test-evidence.md#te-25). After merging main `7f5a79e`, 275/275 backend tests pass, and the single reconciled `/details` contract keeps every field of the #142 `Detail` record. Remaining: AC2 (I3 p95 load test, which depends on #25); team review; hosted CI.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 

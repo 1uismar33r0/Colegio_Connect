@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,11 +23,6 @@ public class DiscoveryFeedController {
 
     public DiscoveryFeedController(DiscoveryFeedService feed) {
         this.feed = feed;
-    }
-
-    @GetMapping("/{id}/details")
-    public DiscoveryFeedService.Detail details(@org.springframework.web.bind.annotation.PathVariable UUID id) {
-        return feed.details(id);
     }
 
     @GetMapping("/feed")
@@ -69,5 +65,16 @@ public class DiscoveryFeedController {
         }
         return feed.find(keyword, selected == null ? legacy : selected,
                 sourceLabel, organizationId, deadline, page, size);
+    }
+
+    @GetMapping("/{id}/details")
+    @Operation(summary = "Read one discoverable listing",
+            description = "Returns the public detail of a listing that the feed would currently show. "
+                    + "Drafts, listings in review, hidden, rejected, closed or expired listings, and listings "
+                    + "whose publisher is no longer eligible return 404, the same as an unknown ID. "
+                    + "A malformed ID returns 400. "
+                    + "The response contains no publisher account, contact or student data.")
+    public ListingDetail details(@PathVariable UUID id) {
+        return feed.details(id);
     }
 }

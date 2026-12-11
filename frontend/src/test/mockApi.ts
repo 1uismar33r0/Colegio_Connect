@@ -26,6 +26,7 @@ export const fixtures = {
       source: 'University Office',
       sourceLabel: 'Verified UPRM institution',
       postedAt: '2026-11-08T16:00:00Z',
+      deadline: '2027-05-30T16:00:00Z',
       type: 'Capstone sponsorship',
       summary:
         'Collaborate with a local team to build a practical data dashboard for community health outreach.',
@@ -37,6 +38,7 @@ export const fixtures = {
       source: 'Northstar Labs',
       sourceLabel: 'Approved external company',
       postedAt: '2026-11-05T16:00:00Z',
+      deadline: '2027-06-14T16:00:00Z',
       type: 'Internship',
       summary:
         'Join a supervised product team for a summer placement focused on accessible web applications.',
@@ -48,6 +50,7 @@ export const fixtures = {
       source: 'Campus Design Team',
       sourceLabel: 'Verified student project',
       postedAt: '2026-11-04T16:00:00Z',
+      deadline: '2027-04-30T16:00:00Z',
       type: 'Capstone sponsorship',
       summary: 'Help a capstone team improve accessible campus maps.',
       tags: [],

@@ -40,7 +40,17 @@ class DashboardOpenApiIntegrationTest {
         assertThat(schemas.path("AuditEventResponse").path("properties").path("action").path("enum"))
                 .anyMatch(value -> "POSTER_FLAG_CLEARED".equals(value.asText()));
         assertProperties(schemas, "FeedItem", "id", "title", "source", "sourceLabel", "postedAt",
-                "type", "summary", "tags");
+                "deadline", "type", "summary", "tags");
+        assertThat(paths.path("/api/listings/{id}/details").has("get")).isTrue();
+        assertProperties(schemas, "ListingDetail", "id", "title", "source", "sourceLabel", "postedAt",
+                "deadline", "type", "category", "categoryDetail", "summary", "tags", "organizationId");
+        assertThat(schemas.path("ListingDetail").path("required").toString())
+                .contains("id", "title", "deadline", "category")
+                .doesNotContain("organizationId", "categoryDetail");
+        assertThat(schemas.path("ListingDetail").toString())
+                .doesNotContain("publisherUserId", "email", "password");
+        // One detail contract: the older PR #142 record is not published alongside it.
+        assertThat(schemas.has("Detail")).isFalse();
         assertProperties(schemas, "StudentActivityResponse", "activeResponses", "saved");
         assertProperties(schemas, "OfficeOverviewResponse", "stats", "recent");
         assertProperties(schemas, "CompanyDashboardResponse", "stats", "active", "attention");
@@ -55,7 +65,7 @@ class DashboardOpenApiIntegrationTest {
         assertProperties(schemas, "ReviewQueueStats", "awaitingReview", "reportedListings",
                 "pendingVerification");
         assertThat(schemas.path("FeedItem").path("required").toString())
-                .contains("id", "title", "source", "sourceLabel", "postedAt", "type", "summary", "tags");
+                .contains("id", "title", "source", "sourceLabel", "postedAt", "deadline", "type", "summary", "tags");
         assertThat(schemas.path("ReviewQueueStats").path("required").toString())
                 .contains("awaitingReview", "reportedListings", "pendingVerification");
         assertThat(schemas.path("OfficeRecentItem").path("properties")
