@@ -55,6 +55,7 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `GET /api/institution/overview` | `DashboardAccess.requireOffice` |
 | `GET /api/company/dashboard` | `DashboardAccess.companyForDashboard` |
 | `GET`, `POST /api/company/listings`, `PUT /api/company/listings/{id}`, `POST /api/company/listings/{id}/{action}` | `DashboardAccess.companyForDashboard` + listing owner + `ListingLifecycleService` |
+| `GET`, `POST /api/institution/listings`, `PUT /api/institution/listings/{id}`, `POST /api/institution/listings/{id}/{action}` | `DashboardAccess.requireOffice` + original publisher + `ListingLifecycleService` |
 | `GET`, `PUT /api/student/application-profile`, `GET /api/student/applications` | Student check in `ApplicationService` (see exceptions). Only the caller's own profile and applications. |
 | `POST /api/listings/{id}/applications` | Student check + application rules below |
 | `POST /api/student/applications/{id}/withdraw`, `POST /api/student/applications/{id}/decision` | Student check + the caller must own the application |
@@ -103,7 +104,7 @@ Every action requires `isActive`.
 | Save listings | `STUDENT` | — | Not built (#23) |
 | Respond to a listing | `STUDENT` | Student picks which fields to share | Done for company internships only (#31) |
 | Report a listing | Any active, verified account (US10: "As a user") | One report per account per listing | Done (#37) |
-| Publish institutional listings | `INSTITUTIONAL` | Membership in the organization | Not built (#18, #20) |
+| Publish institutional listings | `INSTITUTIONAL` | Membership in the office or department; original publisher for edits | Drafts and submission done for all six categories (#18, #20) |
 | Publish jobs, internships, COOP, capstone calls | `COMPANY` | Membership + organization approved | Drafts and submission done for these four categories (#18, #20). Applications work only on internships. |
 | View respondents | `INSTITUTIONAL`, `COMPANY` | Original publisher of the listing | Done for company internships; offices not built (#33) |
 | Request contact, accept or decline | `COMPANY` publisher / `STUDENT` owner | See applications and contact release | Done for company internships |

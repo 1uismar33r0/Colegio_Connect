@@ -580,7 +580,7 @@ Sources: [canonical #18](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5, I1, Figure 2 block B. Proposal mapping: **O1; I1; US5; Figure 2 block B**.
 
-Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
+Engineering state: **Verified on branch** for company authoring ([TE-23](../testing/test-evidence.md#te-23), merged to main) and for office and department authoring of all six categories, including the optional research-participation form link ([TE-25](../testing/test-evidence.md#te-25), branch `feat/issue-18-office-publishing`). Teammate review and hosted CI for the office change remain.
 
 Exact source description shared by both issues:
 
@@ -635,7 +635,7 @@ Sources: [canonical #20](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5. Proposal mapping: **O1; I1; US5; Figures 3–4**.
 
-Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
+Engineering state: **Verified on branch** for the company publisher screen ([TE-23](../testing/test-evidence.md#te-23), merged to main) and the office **My opportunities** page ([TE-25](../testing/test-evidence.md#te-25), branch `feat/issue-18-office-publishing`). An end-to-end browser run for offices, teammate review and hosted CI remain.
 
 Exact source description shared by both issues:
 

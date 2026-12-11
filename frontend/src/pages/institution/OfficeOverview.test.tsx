@@ -67,11 +67,12 @@ describe('University office Overview', () => {
     expect(within(published).getByRole('button', { name: /^Manage/ })).toBeInTheDocument()
   })
 
-  it('keeps the primary action at the top and explains why it is unavailable', () => {
+  it('keeps the primary action at the top and links it to the publisher screen', () => {
     renderOverview()
-    const create = screen.getByRole('button', { name: '+ Create opportunity' })
-    expect(create).toBeDisabled()
-    expect(create).toHaveAccessibleDescription(/publisher screens \(#20\)/)
+    expect(screen.getByRole('link', { name: '+ Create opportunity' })).toHaveAttribute(
+      'href',
+      '/institution/opportunities',
+    )
   })
 
   it('shows the loading state', () => {

@@ -6,6 +6,20 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-25"></a>
+
+### TE-25 - Office and department publishing (#18/#59, #20/#62)
+
+**Revision and scope.** December 11, 2026, branch `feat/issue-18-office-publishing`, based on main `fd8f524`. TE-23 covers company authoring. This change adds the same draft flow for UPRM offices and departments: `OfficePublishing`, `/api/institution/listings`, V18 (optional `external_form_url`), and the **My opportunities** page in the office area. Offices can use all six categories. Listings get the `VERIFIED_UPRM_INSTITUTION` label on the server. Writes require the original poster, an active verified UPRM account and the current `INSTITUTIONAL` role in that office or department (`DashboardAccess.requireOffice`). Submission calls the existing lifecycle, so an unflagged office publishes directly (Table 9). A research-participation listing can store an optional `https://` external form link (#18 task). Database and service checks reject it for other categories and for non-https values.
+
+**Results.**
+
+- Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **254 tests**, zero failures, errors and skips. The four new `OfficePublishingIntegrationTest` cases cover all six categories (create, edit, stale version, submit, feed visibility), the external form link rules, a same-office colleague (404), a company member (403), role loss on an existing draft (403), and endpoint validation (blank detail, past deadline, unknown category). `FlywayUpgradeIntegrationTest` now expects V18. An earlier run failed because the test JSON omitted `version`; Jackson 3 rejects a missing primitive, so the request got 400 before authorization. The test now sends `version`.
+- OpenAPI: `npm run api:fetch` against the local Compose backend saved **35 paths**. Compared with main, it adds only the three `/api/institution/listings` paths and the `OfficeDraft` and `OfficeEntry` schemas. No existing path, schema or operation ID changed. (Earlier attempts reused the company record names `Draft`/`Entry` and method names, which overwrote the company schemas and renamed company operation IDs; the office records and controller methods were renamed.)
+- Frontend, Linux, Node 22.23.5 (CI uses Node 24), clean `npm ci` copy: typecheck, lint, `prettier --check .`, build and `api:gen` comparison passed. `vitest run` passed **190 tests in 21 files**, including two new page tests (six categories, form link field only for research participation, draft save request) and the updated office overview link test. The new test first exposed that the "Draft saved." message disappeared while the list reloaded; the message now lives above the reloading list.
+
+**Limits.** No browser run or hosted CI result is recorded here yet, and teammate review is pending. The external form link is stored and returned to the publisher, but the public listing detail doesn't show it yet; that waits for Luis's detail endpoint change (PR #146). The research field labels on the form are proposals for Luis to confirm. Applications still work only on company internships, so offices can't receive responses yet (#33).
+
 <a id="te-24"></a>
 
 ### TE-24 - Ordinary internship applications and introductions (#31/#69 and #33/#70)
