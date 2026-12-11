@@ -55,6 +55,17 @@ docker compose up --build
 
 See [Gabriel's frontend Compose record](gabriel/infrastructure/frontend-compose.md) for each configuration section, current verification, and runtime limitations.
 
+Browser accessibility tests (#28) run on the host, not in Compose:
+
+```powershell
+cd frontend
+npm ci
+npx playwright install chromium   # once per machine; downloads the browser
+npm run test:e2e
+```
+
+Playwright starts its own Vite dev server on port 5180 and answers every `/api` request with synthetic data from `frontend/e2e/mockBackend.ts`. No backend, database or real account is needed. The HTML report goes to `frontend/playwright-report`, and failure traces go to `frontend/test-results`; both are ignored by Git. `npm test` (Vitest) does not run these tests. See the [accessibility results log](testing/accessibility/results-log.md).
+
 ## Verification and related documentation
 
 The following setup facts were rechecked against GitHub on November 4, 2026. PR #89 (CI) and PR #88 (Flyway identity baseline and PostgreSQL 18.6 Testcontainers) merged into `main` on October 30, followed by the Spring Boot 4.1.2 and springdoc 3.2.0 dependency updates in PRs #92 and #93. The merged CI workflow runs `./mvnw --batch-mode --no-transfer-progress verify`, validates Compose, and builds the backend image. Docker must therefore be available for the applicable Testcontainers integration tests and Compose checks.

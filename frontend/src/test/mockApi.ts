@@ -4,7 +4,14 @@ import * as adminApi from '../api/admin'
 import type { AuditPage, PendingCompanyPage, RoleAssignment } from '../api/admin'
 import { ApiError } from '../api/problem'
 import * as roleData from '../api/roleData'
-import type { CompanyDashboard, FeedItem, OfficeOverview, StudentActivity } from '../api/roleData'
+import { OPPORTUNITY_CATEGORIES } from '../api/listingOptions'
+import type {
+  CompanyDashboard,
+  FeedItem,
+  ListingDetail,
+  OfficeOverview,
+  StudentActivity,
+} from '../api/roleData'
 
 // MOCK API for component tests of the role pages (#122). Runtime pages always call the real
 // backend; these fixtures only stand in for it inside Vitest. Shapes come from the generated
@@ -259,10 +266,22 @@ export const apiFailure = (status: number, detail?: string): Promise<never> =>
 /** A call that never settles, for asserting loading states. */
 export const pending = (): Promise<never> => new Promise(() => {})
 
+/**
+ * The detail the backend returns for a feed fixture: the same fields plus the category code.
+ * An ID that is not in the feed answers 404, like a listing that is no longer discoverable.
+ */
+export function listingDetailFor(id: string): Promise<ListingDetail> {
+  const item = fixtures.feed.find((f) => f.id === id)
+  if (!item) return apiFailure(404, 'Listing not found.')
+  const category = OPPORTUNITY_CATEGORIES.find((c) => c.label === item.type)?.value ?? 'JOB'
+  return Promise.resolve({ ...item, category, categoryDetail: null, organizationId: null })
+}
+
 /** Requires vi.mock('<path>/api/roleData') in the calling test file. */
 export function mockRoleApi(overrides: Overrides = {}) {
   const defaults: Required<Overrides> = {
     getStudentFeed: async () => fixtures.feed,
+    getListingDetail: async (id) => listingDetailFor(id),
     reportListing: async () => undefined,
     getStudentActivity: async () => fixtures.activity,
     getOfficeOverview: async () => fixtures.officeOverview,
