@@ -447,6 +447,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a user by exact email for role administration */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/review-queue": {
         parameters: {
             query?: never;
@@ -733,6 +750,28 @@ export interface components {
             /** @enum {string} */
             approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
             decisionReason?: string | null;
+        };
+        AdminUserPageResponse: {
+            items?: components["schemas"]["AdminUserResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AdminUserResponse: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            /** @enum {string} */
+            accountType?: "UPRM_MEMBER" | "EXTERNAL_ORGANIZATION";
+            /** @enum {string} */
+            status?: "ACTIVE" | "SUSPENDED";
+            roles?: ("STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY")[];
+            roleAssignments?: components["schemas"]["RoleAssignmentResponse"][];
         };
         ReviewQueueItem: {
             /** Format: uuid */
@@ -1579,6 +1618,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                email: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserPageResponse"];
+                };
             };
         };
     };

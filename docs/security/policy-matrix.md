@@ -32,7 +32,7 @@ Defined in `security/AuthorizationPolicy` and used from `@PreAuthorize` as `@aut
 | Organization membership | `hasRoleIn(authentication, role, orgId)` | User has the role inside that organization. |
 | Approval status | `isApproved(orgId)` | An administrator approved the organization. |
 | Moderator actions | `canModerate(authentication)` | In the dashboard branch, account must be active, email verified, and a UPRM member with a current global persisted `MODERATOR` assignment. Used for audit-history reading, pending-company queue access, role administration and company decisions, so revocation denies the next request even with an existing session. |
-| Role management | `canModerate(authentication)` | Only an active moderator can list, assign, or revoke `INSTITUTIONAL` and `MODERATOR` roles (`/api/admin/role-assignments`). Each change writes an audit record. A moderator cannot remove their own moderator role. The first moderator is created at startup from `APP_BOOTSTRAP_ADMIN_EMAIL`, never through the API. |
+| Role management | `canModerate(authentication)` | A current verified UPRM moderator can grant and revoke institutional, moderator or approved scoped company roles through `/api/admin/role-assignments`. The service rechecks the caller after acquiring the role lock. Self-revocation is blocked. Bootstrap runs once and records an explicit SYSTEM grant. See the [role reconciliation](../roles/reconciliation-123-124-125.md). |
 | Listing lifecycle ownership | `ListingLifecycleService` on the #19 branch | Recorded publisher plus current scope in its organization or team. Company approval and permitted category also apply. See the [transition and actor matrix](../listings/lifecycle.md). |
 
 ## Matrix

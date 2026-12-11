@@ -17,6 +17,11 @@ public class AuditService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void recordBootstrap(UUID userId) {
+        auditEventRepository.save(AuditEvent.bootstrap(userId));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public UUID recordAutomaticHide(UUID listingId, ReportThresholdCause cause) {
         // The participating JDBC report rows reference this event before the transaction commits.
         return auditEventRepository.saveAndFlush(AuditEvent.automaticHide(listingId, cause)).getId();

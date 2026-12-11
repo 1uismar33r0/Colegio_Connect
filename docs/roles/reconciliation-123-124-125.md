@@ -1,5 +1,17 @@
 # Role backend reconciliation for dashboard Issue #122
 
+## December 11 release reconciliation
+
+PR #123 retains the role-assignment API from #124 and the current-role session response from #125. The moderator uses the assignment ID for revocation. The service serializes mutations with bootstrap and rechecks the caller's current moderator authority after taking the database lock. Approved external-company membership can be granted and revoked for one organization at a time. Student roles retain the registration flow already used on main. The protected user lookup accepts a complete email address. The generated OpenAPI and TypeScript types describe that read endpoint.
+
+The original #123 head `f25ff1b` used V6. Codex verified that it migrated an empty PostgreSQL 18.6 database and that Flyway rejected it on a populated database already migrated through main `0397d98` at V8. Flyway preserved the sentinel account and all eight versioned migrations after refusing the upgrade.
+
+The replacement depends on #142 at `cc94f3f` and adds V17. It preserves the V1–V16 migration files. The existing audit actor kind represents both a bootstrap system grant and an automatic listing hold, with distinct database constraints for the two actions. Legacy self-attributed role grants and existing global moderator assignments mark the installation as previously initialized. The marker prevents an automatic regrant after deliberate revocation.
+
+Cristian should review bootstrap attribution, scope and concurrency. Luis should review scoped company role changes in the accounts page. Codex verification and teammate review are recorded separately on [PR #123](https://github.com/1uismar33r0/Colegio_Connect/pull/123).
+
+## November 10 comparison
+
 **Live observation:** 2026-11-10, after `git fetch --all --prune`. Main `18ae2bad8bff7213798249eadf293de3d11c7157` includes merged [#119](https://github.com/1uismar33r0/Colegio_Connect/pull/119), [#124](https://github.com/1uismar33r0/Colegio_Connect/pull/124), and [#125](https://github.com/1uismar33r0/Colegio_Connect/pull/125). Gabriel's [#123](https://github.com/1uismar33r0/Colegio_Connect/pull/123) remains open at `f25ff1b49cfa2530a927dd209962c0666055cfaf`, has no completed teammate review, and GitHub reports it conflicting with current main. The original dashboard [#126](https://github.com/1uismar33r0/Colegio_Connect/pull/126) was stacked on #123 at `1a90099b4cfabbc1406511b7fc7b81af0811dfa9`. Luis's latest fetched dashboard branch is `47f3420e4680a0a15bcc1f8e93a6d332ec0cad57` (new admin pages and regenerated main OpenAPI).
 
 | Capability | Current main (#124/#125) | #123 difference | Classification / dashboard action |

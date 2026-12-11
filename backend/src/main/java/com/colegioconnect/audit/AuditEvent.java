@@ -59,6 +59,12 @@ public class AuditEvent {
         this.occurredAt = occurredAt;
     }
 
+    static AuditEvent bootstrap(UUID userId) {
+        AuditEvent event = new AuditEvent(null, AuditAction.ROLE_ASSIGNED, AuditTargetType.USER, userId, Instant.now());
+        event.actorKind = AuditActorKind.SYSTEM;
+        return event;
+    }
+
     static AuditEvent automaticHide(UUID listingId, ReportThresholdCause cause) {
         AuditEvent event = new AuditEvent(null, AuditAction.LISTING_AUTO_HIDDEN, AuditTargetType.LISTING,
                 listingId, Instant.now());

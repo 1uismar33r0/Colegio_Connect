@@ -2,6 +2,8 @@ package com.colegioconnect.moderation;
 
 import java.util.UUID;
 
+import com.colegioconnect.roles.RoleAdminStateRepository;
+
 import com.colegioconnect.accounts.entity.UserStatus;
 import com.colegioconnect.audit.*;
 import com.colegioconnect.listings.ListingLifecycleService;
@@ -23,9 +25,11 @@ public class AccountRestrictionService {
     private final AuthorizationPolicy authorization;
     private final ListingLifecycleService lifecycle;
     private final AuditService audit;
+    private final RoleAdminStateRepository roleState;
 
     public AccountRestrictionService(JdbcTemplate jdbc, AuthorizationPolicy authorization,
-                                    ListingLifecycleService lifecycle, AuditService audit) {
+                                    ListingLifecycleService lifecycle, AuditService audit, RoleAdminStateRepository roleState) {
+        this.roleState = roleState;
         this.jdbc = jdbc;
         this.authorization = authorization;
         this.lifecycle = lifecycle;
@@ -43,6 +47,7 @@ public class AccountRestrictionService {
         if (action == RestrictionAction.CLEAR_POSTER_FLAG) {
             lifecycle.clearPosterFlag(actor, id);
         } else if (action == RestrictionAction.SUSPEND) {
+            roleState.lock();
             if (!authorization.canModerateUser(actor)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
             if (actor.equals(id)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot suspend yourself.");
             int changed = jdbc.update("UPDATE users SET status='SUSPENDED' WHERE id=? AND status='ACTIVE'", id);

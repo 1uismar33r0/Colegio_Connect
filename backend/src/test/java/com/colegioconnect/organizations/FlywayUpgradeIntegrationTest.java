@@ -76,7 +76,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("16");
+                String.class)).isEqualTo("17");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();
@@ -153,6 +153,26 @@ class FlywayUpgradeIntegrationTest {
         flyway(schema, null).migrate();
         assertThat(jdbc.queryForList("SELECT listing_id FROM " + schema + ".company_listing_credits",
                 UUID.class)).containsExactly(reportedListing);
+    }
+
+    @Test
+    void upgradeFromMainV8PreservesPriorBootstrapRevocationAndAudit() {
+        String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
+        flyway(schema, MigrationVersion.fromVersion("8")).migrate();
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        UUID user = UUID.randomUUID();
+        jdbc.update("INSERT INTO " + schema + ".users (id,email,password_hash,account_type,email_verified)"
+                + " VALUES (?, 'former@upr.edu', 'synthetic', 'UPRM_MEMBER', true)", user);
+        jdbc.update("INSERT INTO " + schema + ".audit_log (actor_id,action,target_type,target_id)"
+                + " VALUES (?, 'ROLE_ASSIGNED', 'USER', ?)", user, user);
+        flyway(schema, null).migrate();
+        flyway(schema, null).validate();
+        assertThat(jdbc.queryForObject("SELECT bootstrap_completed_at IS NOT NULL FROM "
+                + schema + ".role_admin_state WHERE id=1", Boolean.class)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".role_assignments",
+                Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT actor_kind FROM " + schema + ".audit_log WHERE actor_id=?",
+                String.class, user)).isEqualTo("USER");
     }
 
     private Flyway flyway(String schema, MigrationVersion target) {
