@@ -64,3 +64,7 @@ When discovery exists, collect real k6 results for the full documented workload 
 Preserve run URLs, source SHAs and a sanitized summary promptly; downloadable CI artifacts/logs may expire. Store only intentional redacted screenshots/reports with date/SHA and clear captions. Exclude tokens, private student information, credentials and live database URLs. A screenshot must show the actual system/run, not a reconstruction.
 
 Before submission, all three members should confirm their contributions, actual review responses, implemented/proposed diagram labels, indicator limitations, report length/date, working repository/webpage access, and every claimed result's evidence. A1 makes the report assembleable; it does not make the midterm report complete or prove milestone acceptance.
+
+### Issue #2/#27 CI trigger coverage
+
+The [engineering record](../../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) documents the branch change, verification and remaining acceptance criteria.

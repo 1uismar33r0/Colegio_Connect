@@ -33,3 +33,7 @@ Reconstructed and last updated **2026-11-10** using the [status checkpoint](../p
 ## Adding an entry
 
 Add one material event with its actual date (or explicitly labeled observation date), contributor, canonical issue/alias when useful, PR/commit, change, linked verification, and remaining work. Link to an existing test/incident/decision record instead of copying it. Record failures and unresolved dependencies as carefully as successes. Never infer effort from commit count or backdate reconstructed notes.
+
+### Issue #2/#27 CI trigger coverage
+
+The [engineering record](../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) documents the branch change, verification and remaining acceptance criteria.
