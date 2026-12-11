@@ -641,3 +641,26 @@ Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by ope
   - a `deadline` on main's third mock feed fixture.
 
   This record was renumbered from TE-16 because main already uses TE-16–TE-24. After the merge, `./mvnw verify` passed **275/275** with `BUILD SUCCESS`; the logged constraint errors come from main's intentional failure-injection tests. The rebuilt isolated stack served OpenAPI 3.1.0 with **32 paths**. The regenerated schema differs from main only by `Detail` → `ListingDetail` and `FeedItem.deadline`. Anonymous detail returned 401. Frontend `typecheck`, `lint`, CRLF-tolerant Prettier and `build` exited 0, and `npm test` passed **188/188** in 20 files, including main's Discover tests that read `/details`.
+
+<a id="te-26"></a>
+
+## TE-26 - Issue #22 discovery UI: URL state, deadlines and detail states
+
+- **Date / revisions:** 2026-12-11 (Puerto Rico). Local branch `feat/issue-22-discovery-ui`, based on the #21 merge commit `5ecc8c7` (which includes `origin/main` `7f5a79e`). Not pushed; no PR.
+- **Environment:** Windows 11, Node 24.16.0, Vitest 5.1 with jsdom and axe-core. The page code calls the generated OpenAPI client; tests replace `roleData` with the synthetic mock in `src/test/mockApi.ts`.
+- **Procedure:** from `frontend/`, ran `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run build` and `npx prettier --check --end-of-line crlf .`.
+- **Actual:** typecheck, lint, build and the CRLF-tolerant Prettier check exited 0. Vitest passed **202/202** in 22 files: the 188 earlier tests plus 14 new ones.
+- **New tests in `discoverQuery.test.ts` (3):** every filter and the page round-trip through the URL. Values the backend would reject are dropped instead of failing the page: an unknown category or source, an impossible date, a non-UUID organization, a keyword over 100 characters, and a page outside 1–10000.
+- **New tests in `StudentDiscover.url.test.tsx` (11):**
+  - a deep link loads its filters and page into both the API call and the fields;
+  - hand-edited invalid parameters are ignored;
+  - Apply writes the URL, and browser Back restores both the earlier query and the field values;
+  - a new search resets the page;
+  - keyboard focus stays on Apply filters;
+  - the `role="status"` count reads "Showing 3 opportunities." or "No opportunities found.";
+  - each card shows "Closes Jun 14, 2027" in a `<time datetime>`;
+  - the details toggle names its region with `aria-controls`;
+  - a 404 from `/details` shows "This opportunity is no longer available…" without a retry button;
+  - other errors offer Try again;
+  - axe finds no violations with one card expanded and another in the 404 state.
+- **Result / limits:** **Pass** at component level. jsdom computes no layout, so these axe runs cannot check color contrast or the real browser focus order. That browser-level evidence belongs to #28. Hosted CI has not run, because the branch is local only. Team review is pending.

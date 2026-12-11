@@ -695,9 +695,21 @@ Sources: [canonical #22](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US6, I15. Proposal mapping: **O1, O5; I1, I2, I15; US6; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Acceptance note: AC1/AC2 have component-level evidence; browser-level axe and keyboard evidence depends on #28. Location: local branch `feat/issue-22-discovery-ui` (not pushed, no PR), built on the #21 branch. Main already has the Discover page (feed, filters, inline details, Apply, report) from the #140–#142 stack.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-26](../testing/test-evidence.md#te-26). The branch adds:
+
+- URL-synced filters and page, with Back restoring them;
+- visible deadlines;
+- a live result count;
+- `aria-controls` on the details toggle;
+- a 404 "no longer available" state.
+
+All of it runs on `GET /api/listings/feed` and `/api/listings/{id}/details`. By team decision on 2026-12-11, listing detail stays an **inline expansion** in the card, with the existing Apply form and report entry point, instead of a separate page route. Still to do:
+
+- browser-level axe and keyboard runs (#28);
+- team review and hosted CI;
+- integrating #21 first, which this branch depends on.
 
 Exact source description shared by both issues:
 

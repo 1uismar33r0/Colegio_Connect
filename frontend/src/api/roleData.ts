@@ -7,6 +7,7 @@ import type { components, operations } from './schema'
 
 type Schemas = components['schemas']
 export type FeedItem = Schemas['FeedItem']
+export type ListingDetail = Schemas['ListingDetail']
 export type StudentActivity = Schemas['StudentActivityResponse']
 export type OfficeOverview = Schemas['OfficeOverviewResponse']
 export type ListingStatus = Schemas['OfficeRecentItem']['status']
@@ -31,6 +32,10 @@ export const getStudentFeed = (filters: StudentFeedFilters = {}, page = 0) =>
       params: { query: { ...setFilters(filters), page, size: FEED_PAGE_SIZE } },
     }),
   )
+
+/** 404 when the listing is no longer discoverable (closed, hidden, expired or unknown). */
+export const getListingDetail = (id: string) =>
+  unwrap(api.GET('/api/listings/{id}/details', { params: { path: { id } } }))
 
 export const getStudentActivity = () => unwrap(api.GET('/api/me/activity'))
 

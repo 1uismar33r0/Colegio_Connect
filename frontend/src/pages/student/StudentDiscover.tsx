@@ -1,11 +1,12 @@
-import { useCallback, useId, useState, type FormEvent } from 'react'
-import { api, unwrap } from '../../api/client'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { companyCategories } from '../company/companyCategories'
 import { Apply } from './Applications'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { uuidError } from '../../api/ids'
 import { FEED_PAGE_SIZE, OPPORTUNITY_CATEGORIES, SOURCE_LABELS } from '../../api/listingOptions'
+import { ApiError } from '../../api/problem'
 import {
+  getListingDetail,
   getStudentActivity,
   getStudentFeed,
   type FeedItem,
@@ -21,19 +22,22 @@ import {
   StatusPill,
 } from '../../components/PagePieces'
 import { Pager } from '../../components/Pager'
-import { shortDate } from '../format'
+import { dateWithYear, shortDate } from '../format'
+import { FILTER_NAMES, readDiscoverQuery, writeDiscoverQuery } from './discoverQuery'
 import { ReportListingDialog } from './ReportListingDialog'
 
 const PENDING_NOTE_ID = 'discover-pending-note'
 
 export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
-  const [query, setQuery] = useState<{ filters: StudentFeedFilters; page: number }>({
-    filters: {},
-    page: 0,
-  })
+  // Filters and page come from the URL, so Back/Forward, reload and shared links keep them.
+  const [params, setParams] = useSearchParams()
+  const search = params.toString()
+  const query = useMemo(() => readDiscoverQuery(new URLSearchParams(search)), [search])
   const loadFeed = useCallback(() => getStudentFeed(query.filters, query.page), [query])
   const feed = useApiData(loadFeed)
   const filtered = Object.values(query.filters).some(Boolean)
+  const show = (filters: StudentFeedFilters, page: number) =>
+    setParams(writeDiscoverQuery({ filters, page }))
 
   return (
     <>
@@ -49,13 +53,17 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
         }
       />
 
-      <FeedFilters onApply={(filters) => setQuery({ filters, page: 0 })} />
+      <FeedFilters filters={query.filters} onApply={(filters) => show(filters, 0)} />
 
       <div className={studentArea ? 'columns' : undefined}>
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
           <p id={PENDING_NOTE_ID} className="hint">
             Saving opportunities opens with saved listings (#23).
+          </p>
+          {/* Always mounted, so screen readers hear the new count after each search. */}
+          <p role="status" className="hint">
+            {feed.status === 'success' ? resultCount(feed.data.length, query.page) : ''}
           </p>
           <AsyncContent result={feed} loadingLabel="Loading opportunities…">
             {(items) =>
@@ -80,7 +88,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
                     label="Opportunity pages"
                     page={query.page}
                     hasNext={items.length === FEED_PAGE_SIZE}
-                    onChange={(page) => setQuery((q) => ({ ...q, page }))}
+                    onChange={(page) => show(query.filters, page)}
                   />
                 </>
               )
@@ -92,6 +100,12 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
       </div>
     </>
   )
+}
+
+function resultCount(count: number, page: number) {
+  if (count === 0) return 'No opportunities found.'
+  const noun = count === 1 ? 'opportunity' : 'opportunities'
+  return page > 0 ? `Showing ${count} ${noun} on page ${page + 1}.` : `Showing ${count} ${noun}.`
 }
 
 function StudentActivityPanel() {
@@ -124,9 +138,32 @@ function StudentActivityPanel() {
   )
 }
 
-function FeedFilters({ onApply }: { onApply: (filters: StudentFeedFilters) => void }) {
+function FeedFilters({
+  filters,
+  onApply,
+}: {
+  filters: StudentFeedFilters
+  onApply: (filters: StudentFeedFilters) => void
+}) {
   const id = useId()
   const [organizationError, setOrganizationError] = useState<string>()
+  const formRef = useRef<HTMLFormElement>(null)
+
+  // Show the URL's filters in the fields (on load, Back/Forward, or a shared link). The fields
+  // are updated in place rather than remounted, so focus stays on "Apply filters" after a search.
+  const applied = JSON.stringify(filters)
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return
+    const current: StudentFeedFilters = JSON.parse(applied)
+    for (const name of FILTER_NAMES) {
+      const field = form.elements.namedItem(name)
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
+        field.value = current[name] ?? ''
+      }
+    }
+    if (current.organizationId) form.querySelector('details')?.setAttribute('open', '')
+  }, [applied])
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -154,6 +191,7 @@ function FeedFilters({ onApply }: { onApply: (filters: StudentFeedFilters) => vo
 
   return (
     <form
+      ref={formRef}
       className="filters"
       role="search"
       aria-label="Filter opportunities"
@@ -225,13 +263,15 @@ function FeedFilters({ onApply }: { onApply: (filters: StudentFeedFilters) => vo
 function OpportunityCard({ item }: { item: FeedItem }) {
   const [opened, setOpened] = useState(false)
   const headingId = `opportunity-${item.id}`
+  const detailsId = `opportunity-details-${item.id}`
   return (
     <article className="card" aria-labelledby={headingId}>
       <div className="card-head">
         <div>
           <h3 id={headingId}>{item.title}</h3>
           <p className="hint">
-            {item.source} · Posted <time dateTime={item.postedAt}>{shortDate(item.postedAt)}</time>
+            {item.source} · Posted <time dateTime={item.postedAt}>{shortDate(item.postedAt)}</time>{' '}
+            · Closes <time dateTime={item.deadline}>{dateWithYear(item.deadline)}</time>
           </p>
           <ListingSourceLabel label={item.sourceLabel} />
         </div>
@@ -247,15 +287,22 @@ function OpportunityCard({ item }: { item: FeedItem }) {
           ))}
         </ul>
       )}
-      {opened && (
-        <ListingDetails
-          id={item.id}
-          organization={item.source}
-          company={item.sourceLabel === 'Approved external company'}
-        />
-      )}
+      <div id={detailsId}>
+        {opened && (
+          <ListingDetails
+            id={item.id}
+            organization={item.source}
+            company={item.sourceLabel === 'Approved external company'}
+          />
+        )}
+      </div>
       <div className="card-actions">
-        <button type="button" aria-expanded={opened} onClick={() => setOpened(!opened)}>
+        <button
+          type="button"
+          aria-expanded={opened}
+          aria-controls={detailsId}
+          onClick={() => setOpened(!opened)}
+        >
           {opened ? 'Close details' : 'View details'}
         </button>
         <button type="button" className="secondary" disabled aria-describedby={PENDING_NOTE_ID}>
@@ -276,11 +323,20 @@ function ListingDetails({
   organization: string
   company: boolean
 }) {
-  const load = useCallback(
-    () => unwrap(api.GET('/api/listings/{id}/details', { params: { path: { id } } })),
-    [id],
-  )
+  const load = useCallback(() => getListingDetail(id), [id])
   const result = useApiData(load)
+  if (
+    result.status === 'error' &&
+    result.error instanceof ApiError &&
+    result.error.status === 404
+  ) {
+    // Closed, hidden or expired since the feed loaded: say so instead of offering a retry.
+    return (
+      <EmptyState>
+        This opportunity is no longer available. It may have closed or been removed.
+      </EmptyState>
+    )
+  }
   return (
     <AsyncContent result={result} loadingLabel="Loading listing details">
       {(detail) => (
@@ -300,7 +356,10 @@ function ListingDetails({
           {company && detail.category === 'INTERNSHIP' && (
             <Apply listing={id} organization={organization} />
           )}
-          {detail.deadline && <p>Application deadline: {shortDate(detail.deadline)}</p>}
+          <p>
+            Application deadline:{' '}
+            <time dateTime={detail.deadline}>{dateWithYear(detail.deadline)}</time>
+          </p>
         </section>
       )}
     </AsyncContent>
