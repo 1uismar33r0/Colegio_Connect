@@ -6,9 +6,9 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
-<a id="te-25"></a>
+<a id="te-28"></a>
 
-### TE-25 - Office and department publishing (#18/#59, #20/#62)
+### TE-28 - Office and department publishing (#18/#59, #20/#62)
 
 **Revision and scope.** December 11, 2026, branch `feat/issue-18-office-publishing`, based on main `fd8f524`. TE-23 covers company authoring. This change adds the same draft flow for UPRM offices and departments: `OfficePublishing`, `/api/institution/listings`, V18 (optional `external_form_url`), and the **My opportunities** page in the office area. Offices can use all six categories. Listings get the `VERIFIED_UPRM_INSTITUTION` label on the server. Writes require the original poster, an active verified UPRM account and the current `INSTITUTIONAL` role in that office or department (`DashboardAccess.requireOffice`). Submission calls the existing lifecycle, so an unflagged office publishes directly (Table 9). A research-participation listing can store an optional `https://` external form link (#18 task). Database and service checks reject it for other categories and for non-https values.
 
@@ -18,7 +18,13 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 - OpenAPI: `npm run api:fetch` against the local Compose backend saved **35 paths**. Compared with main, it adds only the three `/api/institution/listings` paths and the `OfficeDraft` and `OfficeEntry` schemas. No existing path, schema or operation ID changed. (Earlier attempts reused the company record names `Draft`/`Entry` and method names, which overwrote the company schemas and renamed company operation IDs; the office records and controller methods were renamed.)
 - Frontend, Linux, Node 22.23.5 (CI uses Node 24), clean `npm ci` copy: typecheck, lint, `prettier --check .`, build and `api:gen` comparison passed. `vitest run` passed **190 tests in 21 files**, including two new page tests (six categories, form link field only for research participation, draft save request) and the updated office overview link test. The new test first exposed that the "Draft saved." message disappeared while the list reloaded; the message now lives above the reloading list.
 
-**Limits.** No browser run or hosted CI result is recorded here yet, and teammate review is pending. The external form link is stored and returned to the publisher, but the public listing detail doesn't show it yet; that waits for Luis's detail endpoint change (PR #146). The research field labels on the form are proposals for Luis to confirm. Applications still work only on company internships, so offices can't receive responses yet (#33).
+**Integration verification, December 11.** Codex tested the combined office and discovery changes against main `b1231ac` in local Chrome with Java 25 and disposable PostgreSQL 18.6. The owner used **Institution → Create opportunity → Post an opportunity** to save and submit two research-participation listings. Both displayed Published. A colleague in the same office saw no drafts to edit. The ownership test also returned 404 for that colleague’s edit and submit attempts. A transaction test confirmed a pending draft write holds the institutional grant until commit.
+
+A student searched by keyword and category and opened both listings. The linked listing displayed **Open research participation form** with the exact saved HTTPS destination. The second listing omitted the link. A moderator saw the same details and Back restored the filtered URL. After the student reported the first listing and a moderator hid it, the refreshed student feed omitted it and the detail request returned 404 without its URL. The external destination was not visited. [Student detail in Chrome](office-research-detail.png)
+
+The 34 focused backend checks and 212 frontend unit tests passed. Lint, typecheck and build passed. OpenAPI and frontend types were regenerated from the running backend. [Final revision, CI and merge record](https://github.com/1uismar33r0/Colegio_Connect/pull/150)
+
+**Follow-up.** Luis’s wording review for the two research category fields remains under #20. Office applicant responses remain under #33. The browser observations above are local.
 
 <a id="te-24"></a>
 

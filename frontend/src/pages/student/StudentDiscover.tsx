@@ -367,6 +367,11 @@ function ListingDetails({
               {detail.categoryDetail}
             </p>
           )}
+          {detail.category === 'RESEARCH_PARTICIPATION' && detail.externalFormUrl && (
+            <p>
+              <a href={detail.externalFormUrl}>Open research participation form</a>
+            </p>
+          )}
           {company && detail.category === 'INTERNSHIP' && (
             <Apply listing={id} organization={organization} />
           )}

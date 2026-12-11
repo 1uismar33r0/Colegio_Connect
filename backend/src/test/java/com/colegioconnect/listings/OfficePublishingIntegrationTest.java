@@ -1,10 +1,15 @@
 package com.colegioconnect.listings;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.HttpStatus.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.sql.SQLException;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.organizations.entity.ApprovalStatus;
@@ -22,6 +28,25 @@ import com.colegioconnect.organizations.entity.Role;
 @Import({TestcontainersConfiguration.class, ListingLifecycleFixtures.FixedTime.class})
 class OfficePublishingIntegrationTest extends ListingLifecycleFixtures {
     @Autowired OfficePublishing publishing;
+    @Autowired TransactionTemplate transactions;
+
+    @Test
+    void draftWriteKeepsMembershipUntilCommit() {
+        var office = office();
+        transactions.executeWithoutResult(tx -> {
+            publishing.create(office.id(), null, draft(OpportunityType.JOB, 0));
+            // An independent transaction cannot revoke this grant while the draft write is pending.
+            try (var other = jdbc.getDataSource().getConnection();
+                 var role = other.prepareStatement("SELECT id FROM role_assignments WHERE user_id=? FOR UPDATE NOWAIT")) {
+                role.setObject(1, office.id());
+                assertThatThrownBy(role::executeQuery)
+                        .isInstanceOfSatisfying(SQLException.class,
+                                error -> assertThat(error.getSQLState()).isEqualTo("55P03"));
+            } catch (SQLException error) {
+                throw new AssertionError(error);
+            }
+        });
+    }
 
     private OfficePublishing.OfficeDraft draft(OpportunityType type, long version) {
         return draft(type, version, null);
@@ -54,7 +79,7 @@ class OfficePublishingIntegrationTest extends ListingLifecycleFixtures {
     void researchParticipationCanLinkAnExternalHttpsForm() {
         var office = office();
         String form = "https://forms.gle/synthetic-study";
-        var id = publishing.create(office.id(), null, draft(OpportunityType.RESEARCH_PARTICIPATION, 0, form));
+        var id = publishing.create(office.id(), null, draft(OpportunityType.RESEARCH_PARTICIPATION, 0, form.replace("https:", "HTTPS:")));
         assertThat(publishing.mine(office.id(), null))
                 .anyMatch(e -> e.id().equals(id) && form.equals(e.externalFormUrl()));
 
@@ -69,6 +94,25 @@ class OfficePublishingIntegrationTest extends ListingLifecycleFixtures {
                     draft(OpportunityType.RESEARCH_PARTICIPATION, 0, bad)));
         }
         assertThat(jdbc.queryForObject("SELECT count(*) FROM listings", Integer.class)).isOne();
+    }
+
+    @Test
+    void studentDetailsFollowSavedLinkAndListingVisibility() throws Exception {
+        var office = office();
+        var session = login(student().user(), status().isOk());
+        String form = "https://example.org/research/form";
+        for (String link : new String[] {form, null}) {
+            var id = publishing.create(office.id(), null, draft(OpportunityType.RESEARCH_PARTICIPATION, 0, link));
+            var detail = get("/api/listings/{id}/details", id).session(session);
+            mockMvc.perform(detail).andExpect(status().isNotFound());
+            publishing.transition(office.id(), id, OfficePublishing.Action.SUBMIT, null);
+            var result = mockMvc.perform(detail).andExpect(status().isOk());
+            if (link == null) result.andExpect(jsonPath("$.externalFormUrl").isEmpty());
+            else result.andExpect(jsonPath("$.externalFormUrl").value(link));
+            jdbc.update("UPDATE listings SET status='HIDDEN' WHERE id=?", id);
+            mockMvc.perform(detail).andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.externalFormUrl").doesNotExist());
+        }
     }
 
     @Test

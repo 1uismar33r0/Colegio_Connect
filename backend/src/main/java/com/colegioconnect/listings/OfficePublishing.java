@@ -52,6 +52,19 @@ public class OfficePublishing {
         return org;
     }
 
+    private void lockOfficeMembership(UUID user, UUID org) {
+        var grants = jdbc.queryForList("""
+                SELECT r.id FROM organizations o
+                  JOIN role_assignments r ON r.organization_id=o.id
+                  JOIN users u ON u.id=r.user_id
+                 WHERE o.id=? AND o.org_type IN ('UPRM_OFFICE','UPRM_DEPARTMENT')
+                   AND r.role='INSTITUTIONAL' AND u.id=? AND u.status='ACTIVE'
+                   AND u.email_verified AND u.account_type='UPRM_MEMBER'
+                 FOR SHARE OF o,u,r
+                """, UUID.class, org, user);
+        if (grants.isEmpty()) throw new ResponseStatusException(FORBIDDEN, "Current office membership required.");
+    }
+
     private OfficeEntry entry(ResultSet r, int row) throws SQLException {
         Timestamp closes = r.getTimestamp("closes_at");
         return new OfficeEntry(r.getObject("id", UUID.class), r.getString("title"), r.getString("summary"),
@@ -72,7 +85,7 @@ public class OfficePublishing {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(BAD_REQUEST, "The external form link must be a full https:// address.");
         }
-        return url;
+        return "https" + url.substring("https".length());
     }
 
     private void future(Instant deadline) {
@@ -89,7 +102,8 @@ public class OfficePublishing {
     }
 
     public UUID create(UUID user, UUID selected, OfficeDraft d) {
-        UUID org = office(user, selected);
+        UUID org = access.resolveOfficeId(user, selected);
+        lockOfficeMembership(user, org);
         future(d.deadline());
         String form = formUrl(d);
         return jdbc.queryForObject("""
@@ -107,7 +121,7 @@ public class OfficePublishing {
                    AND trust_label='VERIFIED_UPRM_INSTITUTION' FOR UPDATE
                 """, UUID.class, id, user);
         if (rows.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
-        access.requireOffice(user, rows.getFirst());
+        lockOfficeMembership(user, rows.getFirst());
         return jdbc.queryForObject("SELECT * FROM listings WHERE id=?", this::entry, id);
     }
 

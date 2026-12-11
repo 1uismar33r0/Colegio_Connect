@@ -2094,6 +2094,13 @@
             ],
             "description": "Publisher's category-specific detail, such as the internship focus; null when the publisher gave none."
           },
+          "externalFormUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional HTTPS form supplied by a research participation publisher."
+          },
           "summary": {
             "type": "string"
           },

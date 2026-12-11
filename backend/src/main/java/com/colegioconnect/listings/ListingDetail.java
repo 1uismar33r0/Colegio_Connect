@@ -31,6 +31,8 @@ public record ListingDetail(
         @Schema(description = "Publisher's category-specific detail, such as the internship focus; "
                 + "null when the publisher gave none.", nullable = true)
         String categoryDetail,
+        @Schema(description = "Optional HTTPS form supplied by a research participation publisher.", nullable = true)
+        String externalFormUrl,
         String summary,
         List<String> tags,
         @Schema(description = "Publishing organization, usable as the feed organizationId filter; "

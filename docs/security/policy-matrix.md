@@ -55,7 +55,7 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `GET /api/institution/overview` | `DashboardAccess.requireOffice` |
 | `GET /api/company/dashboard` | `DashboardAccess.companyForDashboard` |
 | `GET`, `POST /api/company/listings`, `PUT /api/company/listings/{id}`, `POST /api/company/listings/{id}/{action}` | `DashboardAccess.companyForDashboard` + listing owner + `ListingLifecycleService` |
-| `GET`, `POST /api/institution/listings`, `PUT /api/institution/listings/{id}`, `POST /api/institution/listings/{id}/{action}` | `DashboardAccess.requireOffice` + original publisher + `ListingLifecycleService` |
+| `GET`, `POST /api/institution/listings`, `PUT /api/institution/listings/{id}`, `POST /api/institution/listings/{id}/{action}` | `DashboardAccess.requireOffice` for reads. Writes check and lock the active, verified UPRM account, its institutional grant and the matching office or department. Existing drafts require the original publisher. Transitions use `ListingLifecycleService`. |
 | `GET`, `PUT /api/student/application-profile`, `GET /api/student/applications` | Student check in `ApplicationService` (see exceptions). Only the caller's own profile and applications. |
 | `POST /api/listings/{id}/applications` | Student check + application rules below |
 | `POST /api/student/applications/{id}/withdraw`, `POST /api/student/applications/{id}/decision` | Student check + the caller must own the application |

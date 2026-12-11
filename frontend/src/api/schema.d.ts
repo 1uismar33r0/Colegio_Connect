@@ -780,6 +780,8 @@ export interface components {
             category: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
             /** @description Publisher's category-specific detail, such as the internship focus; null when the publisher gave none. */
             categoryDetail?: string | null;
+            /** @description Optional HTTPS form supplied by a research participation publisher. */
+            externalFormUrl?: string | null;
             summary: string;
             tags: string[];
             /**

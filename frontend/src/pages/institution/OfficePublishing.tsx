@@ -115,7 +115,7 @@ function DraftForm({
           <input
             name="formUrl"
             type="url"
-            pattern="https://.*"
+            pattern="[Hh][Tt][Tt][Pp][Ss]://.*"
             maxLength={500}
             placeholder="https://forms.gle/..."
             defaultValue={entry?.externalFormUrl ?? ''}
