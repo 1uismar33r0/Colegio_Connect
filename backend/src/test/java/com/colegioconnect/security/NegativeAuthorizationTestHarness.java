@@ -22,7 +22,6 @@ import com.colegioconnect.accounts.entity.User;
 import com.colegioconnect.accounts.entity.UserStatus;
 import com.colegioconnect.accounts.repository.EmailCodeRepository;
 import com.colegioconnect.accounts.repository.UserRepository;
-import com.colegioconnect.audit.AuditEventRepository;
 import com.colegioconnect.organizations.entity.ApprovalStatus;
 import com.colegioconnect.organizations.entity.OrgType;
 import com.colegioconnect.organizations.entity.Organization;
@@ -30,6 +29,7 @@ import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.entity.RoleAssignment;
 import com.colegioconnect.organizations.repository.OrganizationRepository;
 import com.colegioconnect.organizations.repository.RoleAssignmentRepository;
+import com.colegioconnect.audit.AuditEventRepository;
 
 /**
  * Reusable persisted fixtures and request helpers for authorization-denial
@@ -50,7 +50,7 @@ public abstract class NegativeAuthorizationTestHarness {
 
     @BeforeEach
     protected void cleanAuthorizationFixtures() {
-        auditEventRepository.deleteAll();
+        auditEventRepository.deleteAll(); // audit rows reference users, so delete them first
         roleAssignmentRepository.deleteAll();
         organizationRepository.deleteAll();
         emailCodeRepository.deleteAll();

@@ -4,6 +4,14 @@
 
 ## Confirmed course instructions and provenance
 
+**December 8 end-to-end moderation evidence.** [TE-21](../../testing/test-evidence.md#te-21) records a local Chrome/PostgreSQL run of the #37/#39 listing and account decisions with zero organizations.
+
+**December 8 report moderation evidence.** The local #37/#72 branch exercises the report-to-hide path for I9, including the discovery result and the SYSTEM audit record. [TE-20](../../testing/test-evidence.md#te-20) identifies the tested revision. The end-to-end moderator decision screen belongs to #39.
+
+**December 8 lifecycle evidence.** The local #19/#61 implementation supplies persisted Figure 4 transitions and administrative audit coverage. Use the [verification record](../../testing/test-evidence.md#te-16) for its revision, exercised paths and integration limits.
+
+**November 10 dashboard note:** The main-based Issue #122 backend [contract](../../roles/dashboard-api-contract.md) and [TE-15](../../testing/test-evidence.md#te-15) are branch-local read API evidence. Luis's latest `47f3420` student, office, and company pages still mock data in component tests; his moderator administration pages use the existing typed main endpoints. The database foundations and a green build are not evidence of working publication, student response, or measured performance. Keep the progress report's implementation and result claims bounded to observed runs.
+
 The locally supplied **`Captone  Deliverables Fall.pdf`**, titled *CAPSTONE Activities & Deliverables Fall 2026*, is one page, SHA-256 `d4ca4c5ffca7fad502ebe114da717abe3da2c2a74f9a09c6af1e77b0afa83ad4`. It was read on October 26. It requires:
 
 - **Progress report: November 10, 2026**, 15–20 pages, submitted through the Moodle Capstone page (30%). Clearly address proposal reviews, updated design elements, preliminary performance results, and project documentation including code repository and project webpage.
@@ -36,8 +44,6 @@ The following is a proposed organization within 15–20 pages; headings/page all
 **November 10 integration evidence update:** Gabriel's local #119 branch now combines #118's authorization harness, #119's audit foundation, and #120's company decision/queue code. [TE-12](../../testing/test-evidence.md#te-12) records 64/64 local backend tests, an isolated V1–V3-to-V5 preservation check, 22/22 frontend tests, Compose validation, and image build at code commit `5c29336`. The older rows above describe their dated snapshots. The combined PR is not yet merged or team-approved; company signup/publishing, `/api/auth/me` roles, hosted deployment, and final indicator evidence remain missing.
 
 **Audit review follow-up:** At `8021392`, equal-timestamp audit pagination received a unique-ID tie breaker after a failing regression test. The new complete backend suite passed 65/65, and frontend lint, typecheck, 22/22 tests, and build passed locally. These are functional checks, not preliminary load or latency measurements. Hosted CI and team review remain required before integration.
-
-**Issue #10 backend update (November 10):** On `gabriel/issue-10-role-management-backend`, current-role authentication responses and audited moderator role administration passed 88/88 backend tests at `db2eb34`; see [TE-13](../../testing/test-evidence.md#te-13), [ADR 0002](../../decisions/0002-roles-and-admin-access.md), and the [API contract](../../roles/api-contract.md). This branch is pending Cristian's review and integration. Functional tests do not establish discovery performance, full I6/I8 acceptance, a role-management UI, or a hosted deployment. Earlier #119 and role-response statements above are dated snapshots.
 
 ## Advisor / professor comments — source required
 

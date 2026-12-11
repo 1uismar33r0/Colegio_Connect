@@ -1,10 +1,215 @@
-﻿# Test and verification evidence
+# Test and verification evidence
 
 Snapshot date: **2026-10-26**. Baseline main SHA: `1714e5e0f000f9ad4a2ff6a00bf71c2e14fc5b18`. Scope is A1 documentation and evidence reconciliation. No application test, load test, scan, database mutation, deployment, or acceptance session was run as part of this documentation change. Historical reports and observed hosted CI are identified separately.
 
 Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only to the stated procedure and expected result. It does not accept the corresponding feature or proposal indicator. Engineering/acceptance states and all 67 exact issue criteria are maintained in [traceability.md](../project/traceability.md). There is no evidence that any complete I1–I17 target has been accepted.
 
 ## Evidence register
+
+<a id="te-24"></a>
+
+### TE-24 - Ordinary internship applications and introductions (#31/#69 and #33/#70)
+
+**Local revision.** December 9, 2026. Code and browser runner: `b366d6a23f0f9fea4753c9fbd6c350d04ec91e85` on `gabriel/company-applications`, based on publishing head `985f6a9`. Fetched origin and inspected canonical #31, #33, #50 and #52, proposal US8/US9, fetched teammate refs and PRs. The local base already contained the V7 uniquely keyed response table, company dashboard, current authorization, shared discovery predicate, moderation, and after-commit notification adapter. No separate respondent writer or editable student profile implementation was found. [Prototype policy and review boundary](../listings/applications.md).
+
+**Verification.** Java 25, disposable PostgreSQL 18.6, local Mailpit and Chrome. Only synthetic accounts. The new database, mail and application used separate loopback ports from the publishing demo.
+
+- From `backend`, `.\mvnw.cmd -B -ntp "-Dtest=ApplicationPrivacyIntegrationTest" test` passed 4 PostgreSQL tests. They cover simultaneous submission retries, immutable snapshots, changed-preview denial, deadline boundary, verified student requirement, different students, a same-company colleague, role revocation, withdrawal, final decline, and privacy-safe notification bodies.
+- `.\mvnw.cmd -B -ntp clean verify` passed **231 tests**, zero failures/errors/skips. An earlier run exposed an unrelated timestamp assertion: PostgreSQL returned microseconds and the host bound had another 400 nanoseconds. The regression assertion now compares at database precision.
+- From `frontend`, ran `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against port 18131, retained the repository's documented default server URL, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 31 paths. Lint, typecheck and production build passed. `npm.cmd test` passed **186 tests in 20 files**.
+- From the root, `node scripts/testing/company-applications-chrome.mjs` uses `CHROME_PATH`, `PLAYWRIGHT_CORE`, and `APPLICATION_ACCOUNTS` (local account directory below). The runner opens independent publisher, student, second student, moderator and foreign-company contexts. It creates a fresh internship via the publisher form and handles the existing moderation/trust route. Final case: **Estuary mapping internship c1eacb4e**, listing `01a25cc6-879f-7773-8052-5dcf4e64d81a`.
+- Two applicants set SCIENCE and GRADUATE on their private profiles, previewed and shared only SCIENCE. Each receipt survived refresh; retry returned the original ID. PostgreSQL snapshots contained only `{"studyArea":"SCIENCE"}`. Both parties saw the contact offer before deciding, without the counterpart address. One accepted; the other declined. The company detail API and both dashboards were checked for the agreed addresses or their absence. Opening the accepted applicant's review URL as a second approved company showed an access error and no receipt; collection, individual GET and request-contact POST all returned 404. The negative checks also ran on the declined case. Local SMTP application notices had one recipient and a generic sign-in message.
+- Human authorization and contact-release review remains unassigned per the requester. No human pairing, security approval or hosted CI result is recorded. Evidence covers the ordinary company internship prototype, not #50/#52 or issue-wide privacy acceptance.
+
+**Repeat on the local demo.** Open `http://127.0.0.1:15131/login` in independent browser profiles. Use the two-line synthetic logins in `%LOCALAPPDATA%/ColegioConnect/applications-demo` (company, student, second-student, moderator and other-company text files). Credentials are outside Git.
+
+1. Company: **Company > + Post an opportunity**, choose Internship, enter a unique title, description, learning objectives and future deadline. **Save draft > Submit listing**. If IN_REVIEW, moderator: **Moderation > Review [title] > Approve listing > Confirm decision**.
+2. Student: **Student > Profile**, choose study area and study level, **Save profile**. **Browse listings > View details > Apply** on the new title. Select one field, inspect the preview, then **Submit application > View receipt**.
+3. Company: refresh **Company**, find the exact title under **My opportunities**, choose **Applicants > Review application [receipt]**, check the shared snapshot and offered address, then **Request contact**.
+4. Student: refresh **My responses**, read the disclosure and choose **Accept contact**. Refresh the company review. Repeat with the second student and choose **Decline contact**. To test isolation manually, paste the company review URL into the other-company profile. Port 15120 remains the independent prior publishing demo.
+
+<a id="te-23"></a>
+
+### TE-23 ? Company publishing and student discovery (#18/#59, #20/#62)
+
+**Revision and scope.** Local code `dbb802d66f90d0f9b99c5e2655bcd5eb59dc5ecc` on `gabriel/company-publishing`, based on verified #16 head `b81a8b7`. Fetched origin and checked the canonical issues and PRs on December 9, 2026. Luis's role pages (`7b04c07`) and wireframes (`182d6d6`) provide the dashboard design. The base incorporates Cristian's identity and authorization work, #127's read model, and the lifecycle, trust and moderator queue from #140/#141. No separate company authoring implementation was located in the fetched refs. No PR was published for this rehearsal.
+
+**Form and permissions.** The approved proposal's company-role table permits jobs, internships, COOPs and capstone calls. Figure 2 supplies the common listing fields. The form requires a title, description, future Puerto Rico deadline, and category-specific text. The proposed field labels are job responsibilities, internship learning objectives, COOP work term and capstone project scope. The proposal does not prescribe these exact field names; Cristian and Luis should confirm them before acceptance. PostgreSQL retains the category and its detail together. Previously stored records can have no detail. Legacy drafts must be completed before submission. Both research categories remain unavailable to companies. Faculty/office authoring and the research-participation external-form path remain open under #18/#20.
+
+Writes resolve the signed-in user and approved organization on the server. Draft creation fixes the original poster, company label and DRAFT status. Editing requires the original poster, active verified account, current scoped membership, approval, draft state and matching edit version. Submissions and state changes call the existing lifecycle service. Company approval alone confers no listing approval. Three distinct moderation-approved publications unlock the existing direct-publication path, subject to the current flag and trust policy.
+
+**Local demo.** Open `http://127.0.0.1:15120/login` in separate browser profiles. On the rehearsal host, the access-controlled directory `%LOCALAPPDATA%/ColegioConnect/publishing-demo` holds two-line synthetic logins in `company.txt`, `student.txt`, `moderator.txt` and `other-company.txt`. For a fresh trust history, register a new company at `/register`, verify through local Mailpit on port 18225, and approve its organization in the moderator queue.
+
+1. Company: open **Company ? + Post an opportunity**. Choose **Internship**, enter a distinctive title, description, learning objectives and a future application deadline. Click **Save draft**. Reload, select **Edit draft**, change the objectives and save. Click **Submit listing** and check **IN_REVIEW** in **My opportunities**.
+2. Student: open **Browse listings**. The pending internship must be absent. Moderator: open **Moderation ? Review [title] ? Approve listing ? Confirm decision**.
+3. Student: refresh Discovery and click **View details** on that exact card. Check the edited learning objectives and deadline. Refresh the company dashboard for **PUBLISHED**. The automated browser check also uses a second approved company's session and current CSRF token to attempt a direct edit.
+
+**Results, December 9, 2026.** A clean archive of the code revision above passed `backend/.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` with Java 25 and PostgreSQL 18.6 Testcontainers: **227 tests, zero failures/errors/skips**. Company-specific checks cover all four permitted categories, malformed/unsupported input, stale edit versions, approval loss and review visibility. From `frontend`, ran `npm.cmd ci --offline --no-fund --no-audit`, `npm.cmd run api:fetch` against port 18120, normalized the snapshot server to the project's localhost:8080 default, and ran `npm.cmd run api:gen`. OpenAPI 3.1.0 has 23 paths. Lint, TypeScript and the production build passed (`npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`). `npm.cmd test`: **186 tests in 20 files passed**.
+
+`node scripts/testing/company-publishing-chrome.mjs` used installed Chrome with `CHROME_PATH`, `PLAYWRIGHT_CORE` and `PUBLISHING_ACCOUNTS` pointing to the local synthetic login directory. It registered and verified a fresh applicant, approved the company through the moderator UI, and exercised separate publisher, student, moderator and foreign-company sessions against a new local PostgreSQL database. The final internship was **Coastal sensors internship 0ce62e7b**, `01a25cb3-a2e0-76e3-863a-9b07a11d771d`. Draft content survived reload and edit. A valid foreign-company PUT returned 404. The pending listing was absent from the feed and its detail URL returned 404. After moderator approval, its exact ID appeared in Discovery and its updated objectives rendered on **View details**. Closing removed it and renewal restored it. Both the previous #16 demo and the publishing instance remained available. Peer review of authorization and category requirements, hosted CI, and non-company publishing remain outstanding.
+
+<a id="te-22"></a>
+
+### TE-22 ? Company registration and approval (#16/#55)
+
+**Local code under test.** On December 9, 2026, `6b1a1024e4fcd2b945352a435b553fcada4da39d` on `gabriel/issue-16-company-registration`. Fetched origin before selecting PR #141 head `dab2ced`. Its ancestry includes #140's listing submit policy, Luis's role pages, Cristian's registration and authorization work, and merged [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) at `2267d52`. The change adds an application action to the shared queue and uses the existing moderator-only decision endpoint.
+
+**Workflow.** UPRM registration retains its institutional domain check. Company applicants give their organization name, description and business address. The existing emailed code verifies control of that mailbox. A verified application appears in the moderator queue and links its owner to a read-only dashboard. The existing locked decision transaction records the organization status and audit event. Approval grants the scoped COMPANY role to the verified external owner. Rejection requires a reason. Both decisions appear on the owner dashboard and trigger email after commit. Local mailbox verification exercises SMTP delivery to Mailpit. Production delivery and automatic retries were outside this run.
+
+**Procedure and results.** Windows, Java 25, Docker PostgreSQL 18.6, Mailpit v1.31.5 and Chrome 158. The new registration test first failed on the existing institutional-only handler. It passed on the final code.
+
+- From `backend`, `.\mvnw.cmd -B -ntp clean verify` passed 224 tests, zero failures, errors or skips. Coverage includes pending and rejected company submission denial through the listing service, same-session authorization checks, the moderation trust threshold, transaction rollback and database upgrades.
+- From `frontend`, `npm.cmd ci --offline --no-audit --no-fund`, `npm.cmd run api:fetch` against the local JAR, and `npm.cmd run api:gen`. OpenAPI 3.1.0 contains 19 paths. The snapshot retains the project's default localhost server URL. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test` passed, with 186 tests in 20 files.
+- From the worktree root, `node scripts/testing/company-registration-chrome.mjs`. The runner uses `CHROME_PATH`, `PLAYWRIGHT_CORE` and `MODERATOR_FILE` (local two-line synthetic login). Register two fresh companies via the website, repeat each submission, check the queue before verification, verify with the local mailbox, sign in, inspect pending status, and decide each application in an independent moderator context. Verify approval and rejection, dashboard reason, decision email, audit screen and disabled publisher button. The duplicate check is per normalized account email. Organization display names are not unique identifiers.
+- On this demo host the site is `http://127.0.0.1:15116` and Mailpit is `http://127.0.0.1:18125`. Use synthetic addresses only. A fresh browser profile can register from `/register`; another can sign in at `/login` and open `/moderation`. Return to `/company` in the first profile and refresh.
+
+**Acceptance and review.** AC2 covers the organization decision audit. AC1's negative checks pass at the server. AC1's approved-company website journey ends on **Organization dashboard ? + Post an opportunity** (disabled). #18 owns category validation and listing creation and #20 owns the publisher screens. Company approval grants eligibility to submit; #17/#19 separately decide listing review and publication. Cristian's independent authorization review should cover the verified-owner link, grant scope, rejected-owner read access, and continued publishing denial. Luis should review the moderator and applicant journeys. Human review and hosted CI remain open before integration.
+
+<a id="te-21"></a>
+
+### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
+
+December 8, 2026. Local implementation `274fcc743616d7475caa221bd14b195ab51c03ff` on `gabriel/issue-39-moderation` starts at verified #37 head `7b5e310`. Live #39 was open with no comments or assignee. PR #140 was open at `c5250f4` with no submitted reviews. Fetched main was `0397d98`. The [moderation contract](../listings/moderation.md) records the defined restrictions and outstanding LIMITED decision.
+
+| Directory | Procedure on Windows | Result on tested code |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ModerationCaseIntegrationTest,ReviewQueueIntegrationTest,ListingReportIntegrationTest,ListingLifecycle*Test,Audit*IntegrationTest,FlywayUpgradeIntegrationTest,DiscoveryFeedIntegrationTest' package` | 130/130 passed. Covers stale decisions, authorization, CSRF, duplicate suspension, forced audit rollback, V13 upgrade, report concurrency, expired clearance and company/poster trust. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 223/223 passed with Java 25.0.5.1+2 and PostgreSQL 18.6 Testcontainers. Zero errors, failures or skips. |
+| frontend | `npm.cmd test -- src/pages/moderation/ReviewQueue.test.tsx src/pages/moderation/RoleManagement.test.tsx src/pages/moderation/AuditLog.test.tsx src/pages/student/StudentDiscover.test.tsx` | 52/52 passed across four files. The case UI asks for fresh confirmation after a 409 and displays the returned CLOSED state. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | Passed on Node 24.16.0/npm 11.13.0. Full suite 186/186 across 20 files. Strict `prettier --check .` also passed on the frontend bytes committed to Git. |
+| frontend | `npm.cmd run api:fetch` from the verified JAR, then `npm.cmd run api:gen` | OpenAPI 3.1.0 contains 19 paths. Preserved the localhost:8080 example after fetching on an ephemeral port. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed. |
+| repository root | `.\scripts\testing\moderation-chrome.ps1` | Headless Google Chrome 158.0.8127.108, real backend and PostgreSQL 18.6, zero organizations before and after the run. Ten expected audit records matched ten actual events. |
+
+**Reproduction.** Build the JAR with the Maven command above and install the frontend dependencies (`npm.cmd ci` from `frontend`). Set JAVA_HOME to Java 25, CHROME_PATH to the Chrome executable, and PLAYWRIGHT_CORE to an installed Playwright Core module (1.64.1 in this run). The [launcher](../../scripts/testing/moderation-chrome.ps1) creates a disposable database and loopback servers. The [browser test](../../scripts/testing/moderation-chrome.mjs) seeds five synthetic accounts, one student team and three listings. It moves one hidden listing’s deadline into the past to exercise expiry. Reports, listing decisions and account changes go through the UI.
+
+**Observed outcomes.** Approve returned PUBLISHED for one listing and reject returned REJECTED for another. Two reports left a published listing visible and the third hid it. Clearing the first hold returned PUBLISHED, restored discovery and resolved exactly three reports. The original poster’s separate report stayed open. Clearing the expired hold returned CLOSED and kept it out of discovery. The moderator then manually hid and removed the first listing. Removal resolved its remaining report and flagged the poster. The moderator cleared that flag and separately suspended the account. An established session received HTTP 403 and a new login returned ACCOUNT_SUSPENDED.
+
+Both automatic holds had one SYSTEM event each, with the correct triggering report, count, threshold, policy version and time. All eight human decisions had the expected moderator UUID, target, action and time. Audit counts describe the exercised workflow. Team review, hosted CI and project-wide I8 acceptance are pending.
+
+On the starting revision, the new backend tests found the missing pending queue item and missing moderator endpoints. The frontend test found the listing Review button disabled. The first Chrome run exposed an ambiguous test locator when two listing dialogs were mounted. Scoping it to the open dialog fixed the driver; the final run used a fresh database.
+
+<a id="te-20"></a>
+
+### TE-20 — Third report, automatic hide and moderator clearance (#37/#72)
+
+December 8, 2026. Tested implementation `442cf6abfac228ff133e0590dde1e3519e85e6d5` on local `gabriel/issue-37-report-intake` follows the intake baseline `f110c3f`. The [v1 rule for teammate review](../listings/reporting.md#auto-hide-proposal) defines qualifying reports, clearance and audit attribution. The [earlier browser run](#te-19) covers the intake dialog and queue on its recorded revision.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ListingLifecycle*Test,AuditControllerIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,DashboardOpenApiIntegrationTest,FlywayUpgradeIntegrationTest' package` | 124/124 passed. Includes the #17 trust and #19 expired-clearance regressions, lock contention and the V12 upgrade. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 219/219 passed, zero failures, errors or skips. Windows, Java 25.0.5.1+2, PostgreSQL 18.6 via Testcontainers. |
+| frontend | `npm.cmd run api:fetch`, `npm.cmd run api:gen` | Exported OpenAPI 3.1.0 (17 paths) from the verified JAR against a disposable database. Normalized the temporary port to the existing localhost:8080 example. Regeneration matched the committed types. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/student/StudentDiscover.test.tsx` | 37/37 passed across three files, including the System attribution in the existing audit view. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed on Node 24.16.0 and npm 11.13.0. Full suite 185/185 across 20 files. |
+
+Before implementation, three new backend cases failed on the intake baseline. The listing stayed published after the third report, both competing reporters succeeded, and the forced audit failure never triggered. The new audit-view test also failed to find the automatic action label.
+
+With two qualifying reports the feed still returned the listing. The third hid it immediately. A retry retained the original report. Competing third and fourth submissions returned 204 and 404 with one automatic audit event. Manual hide waiting behind an automatic hide returned 409. The audit API exposed the listing, SYSTEM actor, triggering report, count, threshold, policy version and timestamp.
+
+A database constraint forced the automatic audit insert to fail. The third report and status change rolled back, the listing stayed discoverable, and a retry succeeded. A forced clearance audit failure also rolled back report resolution. Successful clearance restored visibility on a current listing and resolved only the participating reports. Three fresh reporters could trigger a later hold. The trusted company still published directly during the hold. A separate confirmed removal reset its credit and flagged the poster.
+
+Verification is local. The #39 moderator decision UI, teammate review and hosted CI remain pending.
+
+<a id="te-19"></a>
+
+### TE-19 — Report intake, retries and moderator delivery (#37/#72)
+
+December 8, 2026. Local implementation `1c9d022d10f6d1aadbc18e62b041b8240b739f03` on `gabriel/issue-37-report-intake`. From the live [PR #140](https://github.com/1uismar33r0/Colegio_Connect/pull/140) head `c5250f472aed9a4c9d71ac638514407f9128efb9`, its four checks were successful and it remained open. Fetched main was `0397d98`. The [#37 contract](../listings/reporting.md) records the policy search and approval question.
+
+| Directory | Procedure on Windows | Result |
+| --- | --- | --- |
+| backend | On the prior implementation, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest' test` | All three report tests failed on the missing endpoint. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,ListingLifecycle*Test,DashboardOpenApiIntegrationTest' test` | 109/109 passed on Temurin 25.0.5.1+2 with PostgreSQL 18.6 Testcontainers. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 215/215 passed, zero failures, errors or skips. |
+| frontend | `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/roleAccess.test.tsx src/api/roleData.test.ts` | 58/58 passed. Initial dialog and general-user navigation tests failed before implementation. jsdom tests emulate native dialog opening and closing. Chrome results are below. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed with Node 24.16.0 and npm 11.13.0. Full suite 184/184 across 20 files. |
+| frontend | `npm.cmd run api:fetch` against the packaged backend and a disposable PostgreSQL database, then `npm.cmd run api:gen` | OpenAPI 3.1.0, 17 paths. Normalized the ephemeral server address to the existing localhost:8080 snapshot example. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed against the implementation commit. |
+
+Concurrent HTTP requests from the same verified user and another user produced two distinct report rows and one moderator queue item. Valid retries preserved the original reason, including after a listing was hidden and its report marked CLEARED. Coverage includes CSRF, anonymous, suspended and unverified accounts, invalid reasons, unknown listings, expiry, drafts and publisher-role loss. Tests assert that open reports leave listings discoverable and preserve reporter privacy in the queue.
+
+**Browser verification.** Playwright Core 1.64.1 drove headless Chrome 158.0.8127.108 against Vite, the packaged backend and an isolated PostgreSQL 18.6 database with a student-team listing and zero offices. A verified account with no role followed **Browse listings**, opened the native modal, and pressed Escape. Focus returned to the report button. Submitting, refreshing and submitting a different reason produced two HTTP 204 responses. SQL verified exactly one OPEN row with the first reason. A separate moderator session saw the listing and its verified team label on both queue routes. The browser driver was installed under Temp. The backend, frontend and database were stopped after the run.
+
+Automatic hiding, its cause-bearing audit event, post-hide discovery exclusion, and the full I9 moderation journey await the [team decision](../listings/reporting.md#auto-hide-proposal) and #39. This branch has local verification only.
+
+<a id="te-18"></a>
+
+### TE-18 — Approved company trust and combined lifecycle verification
+
+December 8, 2026. Implementation `c8d2ce365b6f5e079df32ee11c7a765065b99d7c` follows `f7cf126` on `gabriel/issue-19-listing-lifecycle`, based on fetched main `0397d98`. The user conveyed team approval of the [three-listing company policy and #19 ownership scope](../listings/lifecycle.md). The live canonical issues #17 and #19 were open and unassigned. No competing open PR for the branch was found.
+
+Local environment was Windows, Temurin 25.0.5.1+2, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. The red test on the prior implementation returned IN_REVIEW for the first submission after three qualifying publications. Final results follow.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,FlywayUpgradeIntegrationTest,DashboardOpenApiIntegrationTest,AuditControllerIntegrationTest' test` | 114/114 passed. Includes the #19 expiry, departed-poster clearance, owner denials, audit rollback, discovery and scheduler regressions. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 212/212 passed, zero failures, errors or skips. Application JAR packaged. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx` | 6/6 passed, including the readable clearance action and target. |
+| frontend | `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. 180/180 tests across 20 files. |
+| frontend | `npm.cmd run api:gen`, `git diff --exit-code -- src/api/schema.d.ts`, `npm.cmd run format:check -- --end-of-line auto` | Generated types matched the commit. Windows checkout formatting passed with native line endings. The backend test also checked the new audit action in the live OpenAPI response. |
+
+Persisted tests cover the third moderated publication, submission by another member, duplicate attempts, resubmission, renewal, a report without removal, isolation between companies, reset, three fresh approvals, the cross-membership poster flag, unauthorized and repeated clearance, and clearance rollback. PostgreSQL lock-wait tests order a colleague’s submit against the third approval and a removal, then order approval after a removal. The migration test verifies distinct credits after a dated removal and conservative recovery for an undated legacy removal.
+
+Coverage ends at the real submit and moderation services, the published API schemas and the existing rendered read views. #18/#20 own interactive creation and submission, #37 report intake, and #39 moderator controls including poster-flag clearance. Reassignment is a follow-up. Team code review and hosted checks are tracked on the combined PR.
+
+<a id="te-17"></a>
+
+### TE-17 — Source labels and trusted submission (#17, historical alias #57)
+
+December 8, 2026. Fetched `origin/main` at `0397d98f6316d74033941866d985c0acd391c9e0`. Reviewed #19 parent `02fa89ee9dd9abf58af4955c965a774e5fa48f51`. Tested #17 code `a4c8278a40121b0dc3ae1045ef40c548e30ee76f` on `gabriel/issue-19-listing-lifecycle`. Live #17 and #19 were open, unassigned, and had no comments. Historical #57 and #61 returned HTTP 410. The branch/PR inspection found no overlapping trust implementation. [Cristian’s #127 review](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783519474) covers the earlier read model. See the [source policy](../listings/lifecycle.md#source-policy) for approved rules, branch decisions and the unresolved company threshold.
+
+**Backend.** Windows PowerShell, Temurin 25.0.5.1+2, native Maven wrapper, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. JAVA_HOME selected Java 25, PATH used its bin directory, and the shell cleared DEBUG. Commands ran from `backend`.
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleTrustIntegrationTest,DashboardOpenApiIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest' test` | Before implementation, 5 of 12 failed on institutional submission, its deadline, missing source labels or OpenAPI shape. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleConcurrencyIntegrationTest#waitingSubmitRechecksAccountAfterSuspensionCommits' test` | The regression failed on the intermediate code when the enclosing transaction had already loaded the poster. The final runs include the corrected database check. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest,DashboardOpenApiIntegrationTest,ReviewQueueIntegrationTest,FlywayUpgradeIntegrationTest' test` | **111/111 passed**. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | **208/208 passed**, zero failures, errors or skips. Includes authorization, migration upgrade, audit rollback, expired clearance and scheduler regressions. |
+
+Synthetic persisted fixtures call the same submit and moderation services that future publisher and moderator callers will use. Tests observe status, discoverability, the real moderator removal and the flag's effect on another submission. PostgreSQL blocking checks force submit to wait for a confirmation or suspension. The V9→V10 test exercises historical removed, hidden and open-reported listings. The company test covers first submission and submission after an approved listing. No positive company graduation boundary exists to exercise.
+
+**Frontend and OpenAPI.** Windows, Node 24.16.0 and npm 11.13.0, from `frontend`. Dependencies installed with `npm.cmd ci --offline --no-audit --no-fund`. An isolated backend with V10 and PostgreSQL 18.6 supplied `/v3/api-docs` over loopback to `npm.cmd run api:fetch` via VITE_API_TARGET.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/company/OrgDashboard.test.tsx src/pages/institution/OfficeOverview.test.tsx` | Before the dashboard changes, 2 failed and 40 passed. Afterward, **42/42 passed** across the three rendered listing views. |
+| `npm.cmd run api:gen`, then `git diff --exit-code -- src/api/schema.d.ts` against the implementation commit | Passed. OpenAPI 3.1.0 has 16 paths. Only the three item schemas gained a source label. Repeated generation produced the same SHA-256, `330f7d2cabc1a412d020c818e6d2c78c6d0e455254788d69c5120136c2516999`. |
+| `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. **179/179 tests** across 20 files. |
+| `npm.cmd run format:check` | Native mixed-ending Windows checkout reported 73 CRLF files. `npm.cmd run format:check -- --end-of-line auto` passed. Strict Prettier `--check .` passed on the LF export from `git -c core.autocrlf=false archive --format=zip --output=<temporary-zip> a4c8278 frontend`. |
+
+Component tests consumed typed API fixtures; separate PostgreSQL and OpenAPI checks verified the real response fields. Browser end-to-end draft publication awaits #18/#20, report intake awaits #37, and moderator UI actions await #39. Hosted CI and teammate review remain pending.
+
+<a id="te-16"></a>
+
+### TE-16 — Listing lifecycle, #19 (historical alias #61)
+
+December 8, 2026, Windows PowerShell. Fetched main `0397d98f6316d74033941866d985c0acd391c9e0`. Tested code and generated contract at local commit `62c6e7fba2bdc749aa32c49c74ff4112886d7527` on `gabriel/issue-19-listing-lifecycle`. See the [Figure 4 matrix and service contract](../listings/lifecycle.md).
+
+| Check | Procedure and observed result |
+| --- | --- |
+| Regression baseline | An initial compile caught a BOM in a newly written test. After correcting the encoding, `./mvnw.cmd -o -q '-Dtest=ListingLifecycleIntegrationTest' test` failed at test compilation because the baseline lacked ListingLifecycleService and ListingStatus. |
+| Focused backend | From `backend`, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test' test` passed **89/89**. The 70 unit cases cover every action from every state. The 19 integration cases use synthetic persisted rows. |
+| Normal backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` passed **201/201**. Surefire reported 25 suites, zero failures, errors or skips. Temurin 25.0.5.1+2, Spring Boot 4.1.2, Docker Desktop engine 29.5.2 and disposable PostgreSQL 18.6. The process selected Java 25 via JAVA_HOME and cleared the inherited DEBUG setting. The upgrade test retained the V5 audit action and applied through V9. |
+| Contract and frontend | From `frontend`, `npm.cmd ci --no-audit --no-fund`, `npm.cmd run api:fetch` from a loopback backend, and `npm.cmd run api:gen`. OpenAPI 3.1.0 has 16 paths. The audit action enum gains three values. Type generation repeated byte-identically. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (**177/177** in 20 files), and `npm.cmd run build` passed on Node 24.16.0 and npm 11.13.0. |
+| Formatting | Native `npm.cmd run format:check` reported 81 files with CRLF endings. `npm.cmd run format:check -- --end-of-line auto` passed. The same installed Prettier with `--check .` passed on a temporary LF copy of the tracked frontend. |
+
+The fixed-clock cases exercise public service commands, persisted status and dates, and the discovery query before and after transitions. The scheduler case runs a one-second test cron and observes the database until closure. Three contention tests observe the PostgreSQL lock wait before another transaction renews, hides, or revokes a moderator role. The audit failure case forces a real database constraint violation and verifies that visibility and state roll back. The positive direct-publication case injects a test-only policy. In production, the absent #17 provider sends submissions to review.
+
+Automated review identified the V8-specific upgrade assertion and a lookup that could reveal another publisher's listing. The tested revision updates the migration check, scopes the owner lookup, and rechecks moderator authority after waiting for the listing. The UI verification covers the audit reader. End-to-end publishing (#18/#20), trust decisions (#17), reporting and moderation (#37/#39), paired team review of authorization, and hosted CI remain pending.
+
+#### Review of ownership and expired clearance · December 8, 2026
+
+The reviewed range was `0397d98..4c92eeb`. The backend and frontend Git tree IDs at `4c92eeb` exactly matched tested commit `62c6e7f`. The eight-file documentation commit added the lifecycle contract and implementation plan and updated the development log, status, traceability, midterm index, authorization matrix and this evidence register. The saved Maven summaries confirm the earlier 89 focused and 201 full tests passed on that code.
+
+On the additional case where a hidden listing had expired **and** the poster had lost membership, the authorized moderator's clearance returned 403 on the reviewed code. The focused regression failed before the fix. After the fix it verified CLOSED, preserved dates, an empty feed and exactly one LISTING_CLEARED with actor, target and timestamp. Audit insertion failure leaves the listing HIDDEN. A future-dated clearance still requires an eligible publisher. The team transfer regression exercises the former and successor team owners against the same listing. The [ownership decision for Gabriel](../listings/lifecycle.md#ownership-trust-and-time) remains open.
+
+Rerun on the corrected sources, using the same Windows Java 25 / PostgreSQL 18.6 Testcontainers environment as above. Relative to `4c92eeb`, the changed backend blobs are `b1c3cd2d486799c8afd662d952e113e5f970c7a0` (service) and `ee83db2a13ac338228cd8e1c928213e60b88cd4b` (integration test).
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest' test` | 93/93 passed, including 3 discovery tests |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 202/202 passed, zero failures, errors or skips |
+| `npm.cmd test` from `frontend` | 177/177 passed in 20 files |
 
 <a id="te-00"></a>
 
@@ -113,6 +318,20 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 - **Source:** [wireframe HTML at branch SHA](https://github.com/1uismar33r0/Colegio_Connect/blob/b456f772ac7a307f165a0379be025af3d8d2b00d/docs/colegio-connect-wireframes.html).
 - **Result:** **Pass** for inventory. **Limitations:** app-build and review acceptance tests are **Not run**; exploratory HTML does not demonstrate WCAG compliance or production behavior.
 
+
+<a id="te-10"></a>
+
+### TE-10 — Register, verify and login screens (#14)
+
+- **Date / SHA:** 2026-11-07; branch `feat/issue-14-auth-screens`, based on main `e5cc181b3ebcf7b5cb1050547c1d82922068c064`.
+- **Environment:** Windows 11, Node via `frontend/` npm scripts, Vitest 5.1 with jsdom and axe-core 4.14; local Docker Compose stack (backend, PostgreSQL 18.6, Mailpit) for the API check. The running backend image was built 2026-11-04 and was not rebuilt from this revision.
+- **Procedure:** in `frontend/`: `npm run typecheck`, `npm run lint`, `npx prettier --check src`, `npx vitest run`, `npm run build`. API contract check: with curl and a cookie jar against `http://localhost:8080/api/auth`, seed CSRF, then call register (non-UPRM, new, duplicate), login while unverified, resend inside the cooldown, verify with a wrong and a malformed code, read the code for the synthetic `issue14.<timestamp>@upr.edu` account from the Mailpit API, verify, login with a wrong and the right password, and `GET /me`.
+- **Expected:** all checks pass; page tests cover success, client validation, backend field errors, 409, 401/403/429 login responses, unverified redirect, invalid/expired code, resend success/429/cooldown, keyboard-only registration and axe with no violations in initial and error states; live API status codes and `detail` texts match the ones the screens branch on.
+- **Actual:** typecheck, lint, format and build pass; 9 test files / 51 tests pass (25 new across `Register`, `Verify`, `Login` and `validation`). API: 400 non-UPRM, 201 with `Content-Length: 0`, 409 duplicate, 403 "Verify your email before logging in.", 429 "Wait a minute before requesting a new code.", 400 "Invalid or expired code. Request a new one.", 400 field error for code shape, 204 verify, 401 wrong password, 200 login and 200 `/me` for the new account.
+- **Source:** this branch's diff; test files under `frontend/src/pages/*.test.tsx` and `frontend/src/auth/validation.test.ts`.
+- **Result:** **Pass** for the stated procedure. **Limitations:** axe runs in jsdom with `color-contrast` disabled (as in `AppLayout.test.tsx`); contrast, real-browser keyboard behaviour and screen-reader output were not checked in a browser. The API check exercised the same requests the screens send, not the rendered UI driving a browser. Expired-code (10 min) and hourly resend limits were not waited out; the backend returns the same messages, which the screens display. Team review and CI on the PR remain pending.
+- **Follow-up 2026-11-08 (review on PR #116):** delivery messages reworded so they no longer promise the email arrived; `safeReturnPath` now also rejects backslashes, whitespace and control characters. Same checks rerun: typecheck, lint, build pass; 10 files / 67 tests pass (adds `flowState.test.ts` and a backslash case in `Login.test.tsx`). PR #116's first CI run (Backend, Container, Frontend, CI Gate) passed before these changes.
+
 <a id="te-09"></a>
 
 ### TE-09 — Issue #15 audit foundation reconciliation
@@ -124,6 +343,19 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 - **Actual:** transaction RED failed compilation on missing audit types; endpoint RED produced absent-route/OpenAPI failures. The first endpoint GREEN run exposed method-security denials incorrectly mapped to 500; the narrow 403 mapping corrected the root cause. Final focused run: 13 tests, zero failures/errors/skips. Final pre-documentation clean verification: 41 tests, zero failures/errors/skips; `BUILD SUCCESS`.
 - **Source:** [Issue #15 engineering record](../gabriel/security/issue-15-audit-foundation.md), implementation commits above, and [Issue #15](https://github.com/1uismar33r0/Colegio_Connect/issues/15).
 - **Result:** **Pass** for the branch foundation and current read contract. **Limitations:** PR/team review, hosted CI, and merge remain pending; no owning business action emits an event yet; final I8 and AC1 are not accepted; database-level append-only enforcement and actor-retention policy remain unresolved.
+
+<a id="te-13"></a>
+
+## TE-13 — Notification review fixes (#11, PR #115)
+
+- **Date / SHA:** 2026-11-09; branch `feat/issue-11-notifications`, follow-up to `3eb0a11` (the commit containing this record).
+- **Environment:** Windows 11, JDK 25.0.4.1, Maven wrapper, Docker 29.9.2 with Testcontainers PostgreSQL 18.6; local Compose stack (backend rebuilt from this branch, PostgreSQL, Mailpit).
+- **Procedure:** `./mvnw -B verify` in `backend/`; list `BOOT-INF/classes/.../notifications/` in the built jar. Live: curl register → code from Mailpit API → verify; stop Mailpit, register a second synthetic `@upr.edu` account, inspect `docker logs` for the delivery line and any full address; start Mailpit, wait 62 s, resend → code from Mailpit → verify.
+- **Expected:** review findings closed: (1) delivery failures log only masked addresses and propagate no provider exception; (2) the fake sender is absent from the packaged jar; (3) email is sent only after commit, a rolled-back transaction sends nothing, and a delivery failure leaves a recoverable account.
+- **Actual:** 41 tests pass (34 before), including MailSendException messages with two addresses (logs show only `s***@upr.edu` / `o***@upr.edu`; thrown `EmailDeliveryException` has no cause and no address), first-line summary of multi-line provider errors, delivery failure → 201 then resend → 202 and delivered, rollback → no email, commit → email, and the default context holding exactly one `SmtpEmailSender`. Jar contains no `FakeEmailSender`. Live: 201/204 with Mailpit up; with Mailpit down register returned 201, one FAILURE line with `to=i***@upr.edu`, 0 occurrences of the full address in backend logs; after restart resend 202, code delivered, verify 204.
+- **Result:** **Pass** for the stated procedure. **Limitations:** delivery remains synchronous within the request after commit, with no retry or outbox; a user whose email failed must wait for the 60 s cooldown. Spring Boot's own `MailHealthIndicator` logs connection stack traces when Mailpit is down; they contained no recipient addresses. Startup failure with `app.mail.provider=fake` is inferred from bean wiring, not run. Team review and CI on the PR remain pending.
+
+
 
 ## Indicator evidence plan
 
@@ -226,11 +458,101 @@ At the captured snapshot this produces **84 / 42 / 67 / 134**. Recheck before la
 - **November 10 review correction:** A reviewer found that timestamp-only ordering could repeat or skip events across offset pages when timestamps tie. At code commit `80213929a0253ce99e25b5ddc48733dbcc4eca6c`, a new PostgreSQL/MockMvc test inserted three fixed IDs at an identical timestamp and failed as expected (`...003` expected on page 0, `...001` returned). Ordering by `occurred_at DESC, id DESC` fixed the case. `AuditControllerIntegrationTest` then passed 9/9; `backend/.\mvnw.cmd clean verify` passed **65/65**, zero failures/errors/skips, `BUILD SUCCESS`. Frontend lint, typecheck, 22/22 tests, and production build also passed at this working tree. The earlier `64/64` record remains the pre-fix checkpoint. No throughput or latency measurement follows from these functional tests.
 - **Published checkpoint:** PR #119 head `4a21068774d4da2b9d373dabf46eeb7fdcc28654` passed [hosted CI run 42895043656](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/42895043656): Backend, Frontend, Container, and CI Gate succeeded. This verifies the published pre-documentation-follow-up head; team review and main integration remain pending. Stacked PR #120 was marked merged into #119, not into `main`.
 
-## TE-13 — Issue #10 backend role administration and Issue #9 current-role follow-up
+<a id="te-14"></a>
 
-- **Date / revision:** 2026-11-10; `origin/main` base `5ff997463a73a0f17f54fb4a4a4c7ec67b0f6f2e`; code and contract commit `0627daa2accc087e748b6949b08e23cc4b8479b8`, followed by reviewer-driven authorization fix `db2eb348ef5229488f6fe59611cfaa85dd3d878b` on `gabriel/issue-10-role-management-backend`. Published as [PR #123](https://github.com/1uismar33r0/Colegio_Connect/pull/123); Cristian review and merge remain pending.
-- **Environment:** Windows PowerShell, Temurin Java `25.0.5+8`, Maven Wrapper, Docker Desktop `29.5.2`, disposable PostgreSQL `18.6` via Testcontainers, synthetic accounts. Docker Desktop initially was not running; the unchanged baseline `verify` could not acquire a Docker environment. After starting Docker Desktop, the unchanged `main` baseline passed 65/65; no test assertion was weakened to make it pass.
-- **Procedure / result:** `cd backend; .\mvnw.cmd verify` passed **88/88**, zero failures/errors/skips, `BUILD SUCCESS` at `db2eb34`. The focused `-Dtest=RoleAdminIntegrationTest test` after the locked-authorization fix passed 14/14. An earlier four-class focused run passed 21/21 before the later bootstrap rollback test and eligibility tightening; the final full run covers both. `docker compose --env-file .env.example config --quiet` exited 0. `docker build --tag colegio-connect:issue-10-db2eb34 backend` exited 0 and produced the local image; the Dockerfile build does not run backend tests, which were verified separately.
-- **Migration and security coverage:** Fresh Testcontainers startup applied V1–V6. An isolated V1–V3 schema with synthetic user, organization, and role rows upgraded through V6, preserving identity and assignments; the new singleton state row was checked. Tests cover login and `/me` role freshness, minimal exact-email search, bounded pages, global/scoped assignment and revocation, 401/403/404/409 cases, CSRF, current persisted moderator access after session-time role changes, a locked recheck after actor revocation, suspended/unverified denial, self/last-moderator lockout, duplicate concurrent assignment, same-transaction user/system audit rows, simulated audit-failure rollback, bootstrap eligibility, idempotence, repeated/concurrent startup, and non-regrant after revocation. Generated `/v3/api-docs` paths and parameters were checked in MockMvc.
-- **Limits:** These are functional/integration tests, not throughput, latency, or full proposal indicator I6/I8 measurements. Audit-failure rollback uses a substituted service exception, not an actual database outage. The existing frontend OpenAPI snapshot/types were not regenerated because this is a backend-only branch; Luis must refresh them after integration. No Compose runtime smoke was performed against a development database because the existing local data/volumes were not isolated for this task. Cristian's pair/security review, merge, and end-to-end frontend consumption remain required before acceptance.
-- **Hosted CI:** [Run 42913800071](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/42913800071) at PR head `5755ad87ecd27d8b3eb51b2cde07a73afd089005` passed Backend, Container, Frontend, and CI Gate. This is a published branch check, not Cristian's human review or main integration. A later documentation-only evidence commit needs its own head check.
+## TE-14 — Issue #122 role home pages, admin pages and login code
+
+Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by open PR #126, so this record uses TE-14.
+
+- **Scope:**
+  - the four role home screens from the core wireframes (`docs/Wireframes` on `Issue-13-Wireframes` at `182d6d6`), with the shared sidebar shell and section placeholders
+  - admin all-access in the route guards (team decision of 2026-11-07: administrator = `MODERATOR`)
+  - the Dashboard notice for accounts without roles
+  - the administrator pages on real endpoints: Review queue (`GET /api/admin/organizations/pending`), Accounts (`/api/admin/role-assignments`) and Audit log (`GET /api/admin/audit-events`)
+  - `Login.tsx` detecting unverified accounts by `problem.code === 'EMAIL_NOT_VERIFIED'` instead of the message text
+- **Data sources:**
+  - **Runs 1–2:** the student, office and company pages used the mock API through a proposed contract (`frontend/src/api/contracts.ts`, now deleted). The admin pages used real endpoints through `frontend/src/api/admin.ts`.
+  - **Run 3:** all four areas call real endpoints through the typed client, using generated OpenAPI types (`roleData.ts`, `admin.ts`). `frontend/src/test/mockApi.ts` only stands in for the backend inside component tests.
+  - All data is synthetic.
+- **Run 1, 2026-11-10, mock only:** branch `feat/issue-122-role-pages` from `main` at `5ff99744`, commit `94fd9fa`; Windows 11, Node `24.16.0`, Vitest `5.1.0` (jsdom), axe-core `4.14`.
+  - Baseline before the change: 5 files and 22 tests passed.
+  - After: typecheck, lint, Prettier (`--end-of-line auto`) and build exited 0; **12 files and 84 tests passed**.
+- **Run 2, 2026-11-10:** `main` at `18ae2ba` merged into the branch (#115, #116, #124, #125).
+  - **Merge:** it conflicted only in `router.tsx`, `index.css` and `traceability.md`, where both sides had added content next to each other. After resolving, 17 files and 129 tests passed.
+  - **OpenAPI:** the local Compose backend image was rebuilt from that code. `npm run api:fetch` saved 11 paths, and `npm run api:gen` regenerated `schema.d.ts`; the diff only adds content (`UserResponse.roles`, the role-assignment, pending-company and audit schemas).
+  - **Frontend checks:** typecheck, lint, Prettier (`--end-of-line auto`) and build exited 0. **`npx vitest run`: 20 files and 157 tests passed**, 0 failed. New or changed suites:
+    - `ReviewQueue.test.tsx`: pending companies, paging, 403 without retry, 500 with retry, axe
+    - `RoleManagement.test.tsx`: user-ID validation and focus, lookup with `?userId=`, revoke with confirmation and cancel, the backend's 400/404/409 messages, generic 500, required organization for `INSTITUTIONAL`, axe
+    - `AuditLog.test.tsx`: readable rows, a "Manage roles" link for account targets only, axe
+    - `admin.test.ts`: real paths, query strings, methods, CSRF header and an empty 204, through the real typed client with only `fetch` stubbed
+    - `Login.test.tsx`: redirect on `EMAIL_NOT_VERIFIED`, and no redirect for a 403 whose message mentions "verify" but has no code
+  - **Live API check:** `live-check.ps1` (a scratchpad script, not committed) ran against the rebuilt local backend, using two synthetic `rolepages.*.20261110193618@upr.edu` accounts with codes read from Mailpit. The first moderator came from `APP_BOOTSTRAP_ADMIN_EMAIL`, which was set for one container restart and then removed. **All 30 checks passed**:
+    - Unverified login returns 403 with `code: EMAIL_NOT_VERIFIED`.
+    - Login and `/me` return `roles`.
+    - A non-moderator gets 403 on the pending queue.
+    - The pending queue returns all five paging fields.
+    - `STUDENT` and `INSTITUTIONAL` without an organization are refused with 400.
+    - Assigning `MODERATOR` returns 201 with the assignment; a duplicate returns 409.
+    - The member's `/me` and access change in the same session after assign and after revoke.
+    - Revoking one's own moderator role returns 400; revoking again returns 404.
+    - The audit log holds `ROLE_ASSIGNED` and `ROLE_REVOKED` with the admin as actor and `USER` as target.
+  - **Test client note:** the session cookie is `Secure`, and .NET Framework drops it over `http://`. The script re-adds it the way a browser does for `http://localhost`.
+- **Run 3, 2026-11-11 UTC (2026-11-10 Puerto Rico):** `main` at `309ffa9` (PR #127 merged) merged into the branch.
+  - **Merge:** only additive conflicts, in `development-log.md`, `test-evidence.md` and the two generated API files. The generated files were then regenerated from the rebuilt backend; the result matches main's apart from the server URL. OpenAPI 3.1.0, 16 paths.
+  - **Migration (per Gabriel's PR #127 handover):**
+    - **API layer:** `contracts.ts` deleted; `roleData.ts` uses generated `components['schemas']` types and the typed client. The feed sends only the approved filters: `category`, `keyword`, `sourceLabel`, `organizationId`, `deadlineOnOrBefore`, plus `page`/`size`. It never sends `field` or the deprecated `type`.
+    - **Student feed:** the six approved categories, with no `Event`. `sourceLabel` is shown apart from `source`. Dates are formatted in `America/Puerto_Rico`. Paging uses Previous/Next, since the feed returns a plain list.
+    - **Company dashboard:** shows the persisted `approvalStatus` (Pending approval / Approved / Not approved) instead of a derived profile status. A pending owner gets a notice and the read-only view.
+    - **Pending owners and the company area:** a pending owner has no `COMPANY` role, so the `/company` guard and nav now also admit `EXTERNAL_ORGANIZATION` accounts. The backend still answers 403 for any external account without an approved or pending membership.
+    - **Office and company organization choice:** after a 409, the user enters an organization ID, which is kept in `?organizationId=`. The frontend never picks one, rejects malformed IDs before calling the API, and shows the 403 message for an organization the user doesn't belong to.
+    - **Errors:** 401 now shows "Your session has ended" with a sign-in link.
+    - **Unchanged:** the moderator pages keep their current endpoints, and "Reported listings" stays "not available" until reporting (#37) has a write workflow. Save, View details, Create, Post, Manage/Edit and Review stay disabled with the issue that builds them.
+  - **Frontend checks:** typecheck, lint and build exited 0. **`npx vitest run`: 20 files and 177 tests passed.**
+    - Tests added for: the approved filter set and query, the category and publisher lists, organization-ID validation, empty feeds with and without filters, paging, 401, `approvalStatus` (pending and rejected), the 409 picker, an address-bar organization, a malformed ID, and the external-account guard.
+    - `roleData.test.ts` now runs the real typed client with only `fetch` stubbed.
+    - Prettier with `--end-of-line auto` passed. The unmodified `npm run format:check` reported 66 files, all because of Windows CRLF working-tree line endings (see TE-12); Linux CI is authoritative.
+  - **Real-browser check:** headless Google Chrome via `playwright-core` 1.49.1, installed in a scratchpad and not added to the project, ran `ui122-browser.mjs` (scratchpad, not committed). It drove Vite (`VITE_API_TARGET=http://localhost:18090`) against a disposable Compose project, `colegio-ui-122`, on alternate ports, built from the merged code (Flyway V1–V8).
+    - **Seed:** seven synthetic `ui122.*` accounts were registered and verified through the API. Roles, four organizations, a capstone team, six listings (including the `2026-11-21T03:59:59Z` / `04:00:00Z` boundary pair), a save, two responses and a report were inserted with SQL into that disposable database only. Registration accepts only `@upr.edu`, so the company and pending-owner accounts were switched to `EXTERNAL_ORGANIZATION` with `example.test` emails by SQL.
+    - **First result: 45 passed, 1 failed.** At 375px, an administrator's header nav (five links on one non-wrapping row) made the page 448px wide. The fix lets the nav wrap. Two script-side selector and timing fixes followed.
+    - **Final: 46/46 passed on two consecutive runs:**
+      - **Student feed:** shows the five eligible listings and no draft, with source labels kept apart. Each filter returns the expected rows: category, publisher, organization and keyword. Deadline `2026-11-20` keeps `03:59:59Z` and drops `04:00:00Z`. A partial organization ID is refused with focus on the field, and the filtered empty state appears.
+      - **Student activity:** 2 active responses and 1 saved.
+      - **Office:** tiles show 2/1/1, and the backend picked the user's only office. With two offices, the picker appears and validates input; it leads to an empty department and then to a populated office. A foreign organization shows 403.
+      - **Company:** tiles 2/1/Approved. The pending owner reaches the read-only dashboard from Dashboard and sees Pending approval, with posting disabled.
+      - **Moderator:** the queue lists the pending company. Assigning `MODERATOR` to the student lets the student's open session reach moderation on its next load. After revoking with confirmation, the student's next request shows the 403 message. The audit log shows both events.
+      - **Access:** a student is sent from `/institution` to `/forbidden`, and an anonymous visitor to `/login`. Clearing cookies mid-session shows the 401 message.
+      - **Keyboard and accessibility:** Tab reaches the sidebar with a solid focus outline, and Enter opens the section. **axe-core in Chrome with colour contrast enabled** (WCAG 2 A/AA, 2.1 AA, best practice) found no violations on the student, office, picker, company, pending-company, review-queue and accounts pages.
+      - **Layout:** no horizontal scroll at 375px on the student, office, company and audit-log pages.
+    - **Disposable stack:** the `colegio-ui-122` stack is not the developer stack and was removed after the run.
+- **Expected:**
+  - For each page: content, loading, empty, retryable error and 403 states.
+  - `scope="col"` headers; unbuilt actions disabled, with their accessible description naming the issue that builds them.
+  - The current sidebar section marked; keyboard-only section navigation; no axe violations.
+  - Role guards admit the matching role and the administrator, and send other roles to `/forbidden` and anonymous visitors to `/login`.
+  - The live check returns the statuses, messages and shapes the admin pages rely on.
+- **Actual:** as listed for each run above. jsdom prints `HTMLCanvasElement's getContext() … not implemented` during axe runs; it is a warning only, and those tests pass.
+- **Source:** [Issue #122](https://github.com/1uismar33r0/Colegio_Connect/issues/122), PRs [#124](https://github.com/1uismar33r0/Colegio_Connect/pull/124), [#125](https://github.com/1uismar33r0/Colegio_Connect/pull/125) and [#127](https://github.com/1uismar33r0/Colegio_Connect/pull/127), the commit containing this record, and the core wireframes on `Issue-13-Wireframes`.
+- **Result:** **Pass** on this branch. Run 3 covers all four role areas on real backend data, through component tests and a real-browser check against a disposable synthetic backend.
+- **Limitations:**
+  - **No organization list (backend dependency):** no endpoint lists the organizations a user belongs to. The organization choice and the feed's organization filter take a typed organization ID, and Accounts needs a pasted ID for `INSTITUTIONAL`.
+  - **No user search:** there is no user search by email, so Accounts looks users up by ID taken from the audit log.
+  - **Roles that can't be assigned:** no API assigns `STUDENT` or `COMPANY`, and registration links no pending company owner (`company_application_owners`). The browser check created both with SQL in the disposable database.
+  - **Write flows:** listing creation, saving, responses, reporting and moderation decisions have no write endpoints yet. Their buttons stay disabled.
+  - **Browser coverage:** headless Chrome at 1280px and 375px. No screen reader, Firefox/Safari or touch device was tested.
+  - **Seeding:** the browser seed bypasses the missing write flows with SQL, so it shows the reads work, not how the data gets created.
+  - **No ADR:** admin = `MODERATOR` has no ADR on `main`; open PR #123 proposes one.
+  - **Hosted CI and review:** both are pending. This does not accept I15 or any issue criterion by itself.
+
+<a id="te-15"></a>
+
+## TE-15 - Main-based role dashboard read API verification
+
+- **Date / revisions:** 2026-11-10; `origin/main` base `18ae2bad8bff7213798249eadf293de3d11c7157` (merged #124 and #125); dashboard code `7bcc8015bfc0672d55897f575fd2588ce05b166c` on `gabriel/issue-122-role-dashboard-main`. Luis's frontend was first checked at `94fd9fa5c08fd64aa60d0545fda1e28e47979b47` and rechecked at latest fetched `origin/feat/issue-122-role-pages` `47f3420e4680a0a15bcc1f8e93a6d332ec0cad57`. The prior stacked PR #126 remains separate.
+- **Environment:** Windows PowerShell, Temurin 25.0.5+8, Maven Wrapper, Spring Boot 4.1.2, Docker Desktop with isolated PostgreSQL 18.6 and Mailpit, Node 24.16.0. Only synthetic users, organizations, listings, saves, responses, and reports were used. The test shell cleared an inherited `DEBUG=release` setting before Maven; that setting made an unrelated captured-log assertion fail when Spring DEBUG request logging was enabled. A clean run with normal logging passed.
+- **Backend procedure / actual:** `backend/.\mvnw.cmd clean verify` after reordering the new Flyway migrations to V6-V8. **114/114 tests passed**, zero failures, errors, or skips; Maven `BUILD SUCCESS`. Included six dashboard integration classes, OpenAPI assertions, authorization negative cases, and clean/upgrade migration checks. A non-clean rerun after migration renaming had stale classes under `target`; the clean run removed that generated output and passed.
+- **Combined frontend procedure / actual:** In a disposable detached checkout, merge the dashboard commit with Luis's branch without committing. Resolve overlapping router and CSS additions while preserving main's #14 auth pages and Luis's #122 role routes. `npm.cmd ci`, `typecheck`, `lint`, `test`, and `build` passed; Vitest **129/129** across 17 files. `format:check` failed across 72 files, including unchanged baseline files, under local Windows line endings. A second disposable checkout combined the main-based backend with Luis's latest `47f3420` branch, with only a test-evidence documentation conflict. Generated OpenAPI again had 16 paths. Typecheck, lint, and build passed, and Vitest **157/157** across 20 files passed. React emitted duplicate-key warnings in Luis's new admin page tests; no test failed. Both combined checkouts are test-only; neither Luis's branch nor this backend PR incorporates their conflict resolution.
+- **OpenAPI / HTTP procedure / actual:** Run isolated `docker compose --env-file .env.example -p colegio-dashboard-main-122 up -d --build` with alternate local ports. Fetch `/v3/api-docs` and generate TypeScript schema: OpenAPI 3.1.0, 16 paths, five requested route schemas, required DTO properties, and nullable legacy `ReviewQueueItem.receivedAt`. Seed only synthetic rows directly into that disposable database. `node http-smoke.mjs` passed: all five anonymous routes returned 401; student feed/activity and approved label filter returned populated data; unsupported `Event` returned 400; office/company counts matched seed; cross-organization IDs returned 403; pending owner saw only the read-only approval state; moderator queue counted one report and one pending company without report detail. The extended script also verified an empty feed, wrong-role 403 responses, an explicit null legacy review timestamp, multi-office 409 plus selected-office 200, same-session moderator revocation (queue 403 and `/api/auth/me` role removed), and same-session student suspension (feed 403). These changes were made only to the disposable synthetic database. The seed and smoke script are in the disposable combined checkout, not the PR.
+- **Approved-schema follow-up (2026-11-10 local / 2026-11-11 UTC Cristian comments):** Cristian [approved the ownership, trust-label, dashboard and 18-case design](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783075535), then [specified Puerto Rico date semantics and temporary `type` compatibility](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783096064). The revised V6 adds `capstone_teams`, nullable exclusive `organization_id`/`capstone_team_id`, three checked trust labels and a student-project CAPSTONE rule; it removes `field` and `visibility`. V7/V8 continue to supply saved/response/report and pending-owner records. `CompanyStats.approvalStatus` now uses persisted organization status, and `PROFILE_VERIFICATION` was removed. The V1–V5 upgrade fixture inserts synthetic users, roles, organization and audit before migrating to V8 and asserts all survived. The clean PostgreSQL 18.6 Testcontainers run after the revised schema passed **112/112 tests**, no failures/errors/skips. The 18 expected-ID feed cases comprise six categories, three trust labels, two organizations, two Puerto Rico deadlines, two keywords and three combinations. Separate assertions cover `type` alias/same-value acceptance, conflict/unsupported Event/old field/invalid date 400, unauthorized/suspended access, hidden/rejected/expired/unapproved exclusion, ownership CHECK/FK failures, public field minimization, stable pagination, and the `03:59:59Z` included / `04:00:00Z` excluded November 10 boundary under UTC and Pacific/Honolulu server defaults. The test clock is fixed at `2026-11-09T00:00:00Z`. This verifies a backend read-filter matrix, not the full I2 indicator, write workflows, browser UI or measured performance. Final-head verification and integration results are recorded below after execution.
+- **PR #127 approved-schema verification (2026-11-10 local):** Source commit `30c643c3022abdaf1bb632153fdd7a7d8f48ccc3` on `gabriel/issue-122-role-dashboard-main`; main base `18ae2bad8bff7213798249eadf293de3d11c7157`. After the final eligibility change, `backend/.\mvnw.cmd clean verify -q` passed **112/112**, zero failures/errors/skips. Fresh PostgreSQL 18.6 creation applied V1–V8; the upgrade test inserted users, role assignments, a pending organization and audit at V5, then applied V6–V8 and checked preservation. OpenAPI integration assertions covered five paths, required `sourceLabel`, `approvalStatus`, removed `PROFILE_VERIFICATION`/`profileStatus`, canonical filters, and deprecated `type`. A disposable merge of this commit with Luis's `47f3420e4680a0a15bcc1f8e93a6d332ec0cad57` resolved only documentation conflicts. `npm.cmd ci`, `api:fetch` from isolated backend `http://127.0.0.1:18083`, `api:gen`, `typecheck`, `lint`, `npx.cmd vitest run` (**157/157** in 20 files), and `build` all exited 0. Generated OpenAPI 3.1.0 had 16 paths. The generated schema exposes `sourceLabel`, `category`, deprecated `type`, `deadlineOnOrBefore`, and persisted `approvalStatus`; the review reason omits `PROFILE_VERIFICATION`. Luis's current handwritten DTOs and mocks let those checks pass despite runtime incompatibilities: `StudentDiscover` still sends removed `field` and offers `Event`, while `OrgDashboard` still reads `profileStatus`. These require Luis changes; his branch was not modified.
+- **Isolated live HTTP (same date/revisions):** `docker compose --env-file .env.example -p colegio-dashboard-schema-127 up -d --build` in the disposable combined checkout, with PostgreSQL port 15434, Mailpit 11027/18027 and backend 18083. A first attempted Mailpit port 11026 was occupied; retry on 11027 succeeded. Synthetic seed inserted student, office, approved company, pending owner, moderator, team owner, five listings (including two UTC boundary instants), saves, responses and a report. `node http-smoke.mjs` passed: all five anonymous dashboard routes 401; student feed four rows and activity 1/1; all three source labels and public team name without contact data; `deadlineOnOrBefore=2026-11-10` included `2026-11-11T03:59:59Z` and excluded `04:00:00Z`; canonical CAPSTONE/source and compatible `type` alias returned expected team rows; conflicting alias, old `field`, invalid date and `Event` returned 400; office published/draft 1/1 and foreign-org 403; company active/responses 1/1 with `approvalStatus=APPROVED` and foreign-org 403; pending owner `PENDING` read-only; moderator two queue items, one report and one pending company check without reporter detail. Empty results, wrong-role 403, nullable legacy `receivedAt`, multi-office 409 then selected-office 200, same-session moderator revocation 403 and student suspension 403 also passed. The synthetic SQL and script remain in the disposable checkout, not in PR #127. These functional checks do not establish browser rendering, complete frontend integration, I2 acceptance, latency, or load performance.
+- **Result / limits:** **Pass** for branch-local backend functional checks and isolated HTTP smoke. This does not measure latency or load, establish browser layout/accessibility, exercise user-facing write workflows, or accept proposal indicators. The pending-owner link is not yet populated by registration. Luis's latest moderator page uses main's existing pending-company endpoint and no longer consumes `ReviewQueueItem.receivedAt`; any future switch to the combined queue must handle its nullable legacy date. His student `Event` filter still has no approved backend category and returns 400. Student, office, and company pages still use handwritten DTOs and mock `roleData`; their green component tests do not establish live browser compatibility. Hosted [CI run 42926166554](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/42926166554) passed Backend, Frontend, Container, and CI Gate at PR #127 head `bb523edb991ee844d8ca2706a1066bfd8f4821e5`. Cristian's review remains pending; any later documentation-only head needs its own CI result.

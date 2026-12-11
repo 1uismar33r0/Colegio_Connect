@@ -7,6 +7,7 @@ import org.hibernate.annotations.UuidGenerator;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
@@ -24,8 +25,11 @@ public class AuditEvent {
     private UUID actorId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "actor_type", nullable = false, updatable = false)
-    private AuditActorType actorType;
+    @Column(name = "actor_kind", nullable = false, updatable = false)
+    private AuditActorKind actorKind;
+
+    @Embedded
+    private ReportThresholdCause reportCause;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
@@ -48,25 +52,33 @@ public class AuditEvent {
     AuditEvent(UUID actorId, AuditAction action, AuditTargetType targetType,
                UUID targetId, Instant occurredAt) {
         this.actorId = actorId;
-        this.actorType = AuditActorType.USER;
+        this.actorKind = AuditActorKind.USER;
         this.action = action;
         this.targetType = targetType;
         this.targetId = targetId;
         this.occurredAt = occurredAt;
     }
 
+    static AuditEvent bootstrap(UUID userId) {
+        AuditEvent event = new AuditEvent(null, AuditAction.ROLE_ASSIGNED, AuditTargetType.USER, userId, Instant.now());
+        event.actorKind = AuditActorKind.SYSTEM;
+        return event;
+    }
+
+    static AuditEvent automaticHide(UUID listingId, ReportThresholdCause cause) {
+        AuditEvent event = new AuditEvent(null, AuditAction.LISTING_AUTO_HIDDEN, AuditTargetType.LISTING,
+                listingId, Instant.now());
+        event.actorKind = AuditActorKind.SYSTEM;
+        event.reportCause = cause;
+        return event;
+    }
+
     public UUID getId() { return id; }
+    public AuditActorKind getActorKind() { return actorKind; }
+    public ReportThresholdCause getReportCause() { return reportCause; }
     public UUID getActorId() { return actorId; }
-    public AuditActorType getActorType() { return actorType; }
     public AuditAction getAction() { return action; }
     public AuditTargetType getTargetType() { return targetType; }
     public UUID getTargetId() { return targetId; }
     public Instant getOccurredAt() { return occurredAt; }
-
-    static AuditEvent system(AuditAction action, AuditTargetType targetType,
-                             UUID targetId, Instant occurredAt) {
-        AuditEvent event = new AuditEvent(null, action, targetType, targetId, occurredAt);
-        event.actorType = AuditActorType.SYSTEM;
-        return event;
-    }
 }

@@ -10,9 +10,7 @@ import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
 import com.colegioconnect.accounts.entity.UserStatus;
 import com.colegioconnect.accounts.repository.UserRepository;
-import com.colegioconnect.audit.AuditAction;
 import com.colegioconnect.audit.AuditService;
-import com.colegioconnect.audit.AuditTargetType;
 import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.entity.RoleAssignment;
 import com.colegioconnect.organizations.repository.RoleAssignmentRepository;
@@ -63,7 +61,7 @@ public class AdminBootstrapService {
             return;
         }
         assignments.saveAndFlush(new RoleAssignment(user, Role.MODERATOR, null));
-        audit.recordSystem(AuditAction.ROLE_ASSIGNED, AuditTargetType.USER, user.getId());
+        audit.recordBootstrap(user.getId());
         state.completeBootstrap(user.getId());
     }
 }

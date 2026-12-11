@@ -4,6 +4,154 @@
  */
 
 export interface paths {
+    "/api/student/application-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["profile"];
+        put: operations["profile_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["edit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/applications/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/applications/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/{listing}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/{listingId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a discoverable listing
+         * @description The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.
+         */
+        post: operations["reportListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants/{id}/request-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/verify": {
         parameters: {
             query?: never;
@@ -68,6 +216,205 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/role-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findForUser"];
+        put?: never;
+        post: operations["assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/organizations/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/listings/{id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewListing"];
+        put?: never;
+        post: operations["decideListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountRestrictions"];
+        put?: never;
+        post: operations["changeRestriction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current student's saved and active response counts */
+        get: operations["current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Discover published opportunities
+         * @description Filters currently eligible, published, unexpired listings. deadlineOnOrBefore is an inclusive America/Puerto_Rico calendar date; listings without a closing time are not published. Results are ordered by publication time and ID; page starts at zero and size is 1 to 100. The old field filter returns 400 because field is not part of the approved model.
+         */
+        get: operations["find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/institution/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Institutional overview for a selected authorized organization */
+        get: operations["current_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["applicants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["applicant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company dashboard for a selected approved organization */
+        get: operations["current_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/me": {
         parameters: {
             query?: never;
@@ -100,10 +447,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a user by exact email for role administration */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review pending companies, submissions, holds and reported listings
+         * @description Pending verification counts pending company profile checks in the existing approval queue. Results are paged and ordered by persisted receipt time and ID.
+         */
+        get: operations["find_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/organizations/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List pending external companies
+         * @description Returns minimal company review entries, ordered by name then ID; page size is 1 to 100.
+         */
+        get: operations["findPending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findRecent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/role-assignments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Fields: {
+            /** @enum {string} */
+            studyArea?: "ENGINEERING" | "SCIENCE" | "BUSINESS" | "HUMANITIES" | "AGRICULTURE" | "OTHER";
+            /** @enum {string} */
+            studyLevel?: "UNDERGRADUATE" | "GRADUATE";
+        };
+        Draft: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            category: "JOB" | "INTERNSHIP" | "COOP" | "CAPSTONE";
+            categoryDetail: string;
+            /** Format: date-time */
+            deadline: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        Answer: {
+            /** @enum {string} */
+            decision: "ACCEPT" | "DECLINE";
+            email?: string;
+        };
+        ReportRequest: {
+            reason: string;
+        };
+        Offer: {
+            email: string;
+        };
         VerifyRequest: {
             /** Format: email */
             email: string;
@@ -113,10 +577,15 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        Company: {
+            name: string;
+            description: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
             password: string;
+            company?: components["schemas"]["Company"];
         };
         LoginRequest: {
             /** Format: email */
@@ -129,6 +598,282 @@ export interface components {
             email?: string;
             /** @enum {string} */
             accountType?: "UPRM_MEMBER" | "EXTERNAL_ORGANIZATION";
+            roles?: ("STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY")[];
+        };
+        RoleAssignmentRequest: {
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            role: "STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY";
+            /** Format: uuid */
+            organizationId?: string;
+        };
+        RoleAssignmentResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            userId?: string;
+            /** @enum {string} */
+            role?: "STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY";
+            /** Format: uuid */
+            organizationId?: string;
+        };
+        CompanyDecisionRequest: {
+            /** @enum {string} */
+            decision: "PENDING" | "APPROVED" | "REJECTED";
+            reason?: string;
+        };
+        ListingDecision: {
+            /** @enum {string} */
+            action: "APPROVE" | "REJECT" | "HIDE" | "CLEAR" | "REMOVE";
+            revision: string;
+        };
+        DecisionResult: {
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+        };
+        RestrictionRequest: {
+            /** @enum {string} */
+            action: "SUSPEND" | "CLEAR_POSTER_FLAG";
+        };
+        AccountRestrictions: {
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+            reviewRequired: boolean;
+        };
+        Receipt: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            listingId?: string;
+            title?: string;
+            organization?: string;
+            status?: string;
+            studyArea?: string;
+            studyLevel?: string;
+            introduction?: string;
+            companyEmail?: string;
+            studentEmail?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+        };
+        StudentActivityResponse: {
+            /** Format: int64 */
+            activeResponses: number;
+            /** Format: int64 */
+            saved: number;
+        };
+        Detail: {
+            title?: string;
+            summary?: string;
+            /** @enum {string} */
+            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail?: string;
+            /** Format: date-time */
+            deadline?: string;
+        };
+        FeedItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            source: string;
+            sourceLabel: string;
+            /** Format: date-time */
+            postedAt: string;
+            type: string;
+            summary: string;
+            tags: string[];
+        };
+        OfficeOverviewResponse: {
+            stats: components["schemas"]["OfficeStats"];
+            recent: components["schemas"]["OfficeRecentItem"][];
+        };
+        OfficeRecentItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            type: string;
+            sourceLabel: string;
+            /** Format: int64 */
+            newResponses: number | null;
+            /** @enum {string} */
+            status: "PUBLISHED" | "DRAFT" | "CLOSED";
+        };
+        OfficeStats: {
+            /** Format: int64 */
+            published: number;
+            /** Format: int64 */
+            newResponses: number;
+            /** Format: int64 */
+            drafts: number;
+        };
+        Entry: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            summary?: string;
+            /** @enum {string} */
+            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail?: string;
+            /** Format: date-time */
+            deadline?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: int64 */
+            version?: number;
+        };
+        CompanyActiveItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            type: string;
+            sourceLabel: string;
+            /** Format: date-time */
+            closesAt: string;
+            /** Format: int64 */
+            responses: number;
+        };
+        CompanyAttention: {
+            /** Format: int64 */
+            newResponses: number;
+        };
+        CompanyDashboardResponse: {
+            stats: components["schemas"]["CompanyStats"];
+            active: components["schemas"]["CompanyActiveItem"][];
+            attention: components["schemas"]["CompanyAttention"];
+        };
+        CompanyStats: {
+            /** Format: int64 */
+            activeListings: number;
+            /** Format: int64 */
+            responses: number;
+            /** @enum {string} */
+            approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+            decisionReason?: string | null;
+        };
+        AdminUserPageResponse: {
+            items?: components["schemas"]["AdminUserResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AdminUserResponse: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            /** @enum {string} */
+            accountType?: "UPRM_MEMBER" | "EXTERNAL_ORGANIZATION";
+            /** @enum {string} */
+            status?: "ACTIVE" | "SUSPENDED";
+            roles?: ("STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY")[];
+            roleAssignments?: components["schemas"]["RoleAssignmentResponse"][];
+        };
+        ReviewQueueItem: {
+            /** Format: uuid */
+            id: string;
+            submission: string;
+            submittedBy: string;
+            /** @description Listing source label, null for company applications */
+            sourceLabel: string | null;
+            /** @enum {string} */
+            reason: "NEW_ORGANIZATION" | "REPORTED_LISTING" | "PENDING_LISTING" | "HELD_LISTING";
+            /**
+             * Format: date-time
+             * @description Unknown for legacy organization records without a UUIDv7 timestamp
+             */
+            receivedAt: string | null;
+            description?: string | null;
+        };
+        ReviewQueueResponse: {
+            stats: components["schemas"]["ReviewQueueStats"];
+            items: components["schemas"]["ReviewQueueItem"][];
+        };
+        ReviewQueueStats: {
+            /** Format: int64 */
+            awaitingReview: number;
+            /** Format: int64 */
+            reportedListings: number;
+            /** Format: int64 */
+            pendingVerification: number;
+        };
+        PendingCompanyPageResponse: {
+            items?: components["schemas"]["PendingCompanyResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        PendingCompanyResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            approvalStatus?: "PENDING" | "APPROVED" | "REJECTED";
+        };
+        ModerationCase: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: uuid */
+            publisherId: string;
+            /** Format: date-time */
+            closesAt?: string | null;
+            reports: components["schemas"]["ReportReason"][];
+            revision: string;
+        };
+        ReportReason: {
+            text: string;
+            /** Format: date-time */
+            receivedAt: string;
+            contributedToHold: boolean;
+        };
+        AuditEventResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            actorId?: string | null;
+            /** @enum {string} */
+            actorKind?: "USER" | "SYSTEM";
+            /** @enum {string} */
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            /** @enum {string} */
+            targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
+            /** Format: uuid */
+            targetId?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            reportCause?: components["schemas"]["ReportThresholdCause"];
+        };
+        AuditPageResponse: {
+            items?: components["schemas"]["AuditEventResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ReportThresholdCause: {
+            /** Format: uuid */
+            triggeringReportId?: string;
+            /** Format: int32 */
+            qualifyingCount?: number;
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            policyVersion?: number;
         };
     };
     responses: never;
@@ -139,6 +884,264 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Fields"];
+                };
+            };
+        };
+    };
+    profile_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fields"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answer"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fields"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    reportListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mine: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Offer"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    transition: {
+        parameters: {
+            query?: {
+                deadline?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                action: "SUBMIT" | "REOPEN" | "CLOSE" | "RENEW";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+                };
+            };
+        };
+    };
     verify: {
         parameters: {
             query?: never;
@@ -229,6 +1232,357 @@ export interface operations {
             };
         };
     };
+    findForUser: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleAssignmentResponse"][];
+                };
+            };
+        };
+    };
+    assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleAssignmentResponse"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reviewListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModerationCase"];
+                };
+            };
+        };
+    };
+    decideListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DecisionResult"];
+                };
+            };
+        };
+    };
+    accountRestrictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
+            };
+        };
+    };
+    changeRestriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
+            };
+        };
+    };
+    mine_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
+    current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentActivityResponse"];
+                };
+            };
+        };
+    };
+    details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    find: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                category?: string;
+                /**
+                 * @deprecated
+                 * @description Temporary alias for category; remove after Luis migrates.
+                 */
+                type?: string;
+                sourceLabel?: string;
+                organizationId?: string;
+                /** @description Inclusive Puerto Rico local date (YYYY-MM-DD). */
+                deadlineOnOrBefore?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FeedItem"][];
+                };
+            };
+        };
+    };
+    current_1: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfficeOverviewResponse"];
+                };
+            };
+        };
+    };
+    applicants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
+    applicant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    current_2: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyDashboardResponse"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -254,6 +1608,120 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                email: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserPageResponse"];
+                };
+            };
+        };
+    };
+    find_1: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                reportedOnly?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewQueueResponse"];
+                };
+            };
+        };
+    };
+    findPending: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PendingCompanyPageResponse"];
+                };
+            };
+        };
+    };
+    findRecent: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditPageResponse"];
+                };
+            };
+        };
+    };
+    revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;

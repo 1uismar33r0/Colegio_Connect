@@ -20,7 +20,7 @@ import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
 import com.colegioconnect.accounts.entity.UserStatus;
 import com.colegioconnect.audit.AuditAction;
-import com.colegioconnect.audit.AuditActorType;
+import com.colegioconnect.audit.AuditActorKind;
 import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.security.NegativeAuthorizationTestHarness;
 
@@ -63,7 +63,7 @@ class AdminBootstrapIntegrationTest extends NegativeAuthorizationTestHarness {
         assertThat(roleAssignmentRepository.findByUserId(other.getId())).isEmpty();
         assertThat(state.bootstrapCompleted()).isTrue();
         assertThat(auditEventRepository.findAll()).singleElement().satisfies(event -> {
-            assertThat(event.getActorType()).isEqualTo(AuditActorType.SYSTEM);
+            assertThat(event.getActorKind()).isEqualTo(AuditActorKind.SYSTEM);
             assertThat(event.getActorId()).isNull();
             assertThat(event.getAction()).isEqualTo(AuditAction.ROLE_ASSIGNED);
             assertThat(event.getTargetId()).isEqualTo(intended.getId());

@@ -1,8 +1,10 @@
-﻿# Requirements and implementation traceability
+# Requirements and implementation traceability
 
 Observation date: **2026-10-26**. Baseline: [`main` at `1714e5e0f000f9ad4a2ff6a00bf71c2e14fc5b18`](https://github.com/1uismar33r0/Colegio_Connect/tree/1714e5e0f000f9ad4a2ff6a00bf71c2e14fc5b18). This register records implementation evidence separately from acceptance and code location. All 84 issues were open at observation time. A merged pull request does not accept its related issue.
 
 ## Authority and scope
+
+**Issue #122 dashboard checkpoint (2026-11-10):** PR #127 supplies persisted reads for discovery, student activity, office/company summaries and moderator review. Revised V6 supports organization and capstone-team ownership with three approved trust labels; 18 deterministic backend feed-filter cases cover category, source, organization, Puerto Rico deadline, keyword and combinations. This partially supports O1/O2/O3 but does not accept I1–I9: listing publishing/write flows, student project review and sponsorship, external applicant registration, complete privacy/performance evidence and team review remain. Frontend filter integration is on `feat/issue-122-role-pages` ([TE-14](../testing/test-evidence.md#te-14) run 3). The six approved categories are preserved; `Event` is excluded. See [dashboard contract](../roles/dashboard-api-contract.md) and [TE-15](../testing/test-evidence.md#te-15).
 
 The authoritative source is the approved, 30-page **Colegio Connect Proposal.pdf**, preserved as [approved-proposal.pdf](sources/approved-proposal.pdf), SHA-256 `88038171ef23ffbd42bcbe38cd0ec5177240e42ab010fb6fbed96107b1b8f98c`. The alternative DOCX is not the baseline. Page references below mean PDF page numbers. Live issue bodies and PR metadata were captured on 2026-10-26; links identify the remote sources, which may change after that date.
 
@@ -314,9 +316,9 @@ Sources: [canonical #9](https://github.com/1uismar33r0/Colegio_Connect/issues/9)
 
 Milestone: **M1 - Access foundation**. Original issue references: US2, I6, Table 2, Access model. Proposal mapping: **O2; I6; US2; Figures 2–3**.
 
-Engineering state: **In progress**. Location: persisted authorization and role model are on `main` at `5ff9974`; current-role responses and role administration are verified locally on `gabriel/issue-10-role-management-backend`. Acceptance note: ownership, consent, complete protected-endpoint coverage, and Cristian's review remain open.
+Engineering state: **Not started**. Acceptance note: blocked by dependencies below. Location: main security/package-info.java is a placeholder; #88 has a separate role enum only.
 
-Evidence / blockers (apply to every AC below): **TE-00, TE-07, TE-13** in [test evidence](../testing/test-evidence.md). The V1 enum is `STUDENT`, `INSTITUTIONAL`, `COMPANY`, `MODERATOR`; the mapping from original issue names is documented in the policy matrix. Shared authorization is implemented for current administrative endpoints, but universal coverage and a Gabriel security review of the full policy matrix remain acceptance work.
+Evidence / blockers (apply to every AC below): **TE-00, TE-07** in [test evidence](../testing/test-evidence.md). Depends on identity, sessions and reviewed policy matrix; reconcile FACULTY_OFFICE_DEPT/EXTERNAL_COMPANY/ADMIN_MODERATOR with INSTITUTIONAL/COMPANY/MODERATOR before integration.
 
 Exact source description shared by both issues:
 
@@ -343,9 +345,9 @@ Sources: [canonical #10](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M1 - Access foundation**. Original issue references: US2. Proposal mapping: **O2, O3; I6, I8; US2; Figures 2–3**.
 
-Engineering state: **Verified on branch**. Location: `gabriel/issue-10-role-management-backend`, [PR #123](https://github.com/1uismar33r0/Colegio_Connect/pull/123), based on `main` `5ff9974`; not merged. Acceptance note: local backend tests and hosted CI cover AC1 and AC2, but Cristian's backend/security review and integration remain pending.
+Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
 
-Evidence / blockers (apply to every AC below): **TE-00, TE-13** in [test evidence](../testing/test-evidence.md). The branch implements current roles, administrator search, scoped assignment/revocation, durable bootstrap, and same-transaction audit; review the [contract](../roles/api-contract.md) and [ADR](../decisions/0002-roles-and-admin-access.md). UI integration is outside this backend task. Do not close #10 before team review, merge, and Definition of Done verification.
+Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
 Exact source description shared by both issues:
 
@@ -448,15 +450,31 @@ Exact source tasks (checkboxes describe the issue snapshot):
 
 Definition of Done: the three common requirements above apply; no additional acceptance is inferred from task checks or merges.
 
-### Issue #14 / alias #51: Frontend: register, verify and login screens
+### Issue #122: Frontend: role home pages from core wireframes (mock API)
 
-Sources: [canonical #14](https://github.com/1uismar33r0/Colegio_Connect/issues/14) and [alias #51](https://github.com/1uismar33r0/Colegio_Connect/issues/51); both open. Lead: **Luis**. Support: Cristian (API contract), Gabriel (review), per Table 17 frontend group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Source: [#122](https://github.com/1uismar33r0/Colegio_Connect/issues/122). It was opened on 2026-11-10 and has no alias. It is follow-up work to the #13 core wireframes, not an approved-scope change. Lead: **Luis**. GitHub assignee: **1uismar33r0**.
+
+Milestone: **M1 - Access foundation**. Proposal mapping: **O5; I15; Table 8; Figure 3**. The role features themselves remain with their own issues (#16, #20, #22, #23, #31, #33, #37, #39).
+
+Engineering state: **Verified on branch**. Location: `feat/issue-122-role-pages`, in `frontend/src/pages/{student,institution,company,moderation}/`, `frontend/src/components/{RoleShell,OrganizationScope}.tsx`, `frontend/src/api/roleData.ts` and `frontend/src/api/admin.ts` (generated OpenAPI types on the typed client), and `frontend/src/test/mockApi.ts` (component tests only).
+
+Evidence / blockers: **TE-14** in [test evidence](../testing/test-evidence.md#te-14).
+- All four role areas read real, authorized backend data: the dashboard reads from PR #127 (merged 2026-11-11) and the administrator endpoints from #10/#15/#16. Runtime pages no longer use mock data.
+- The student feed uses the approved filters (category, keyword, `sourceLabel`, `organizationId`, Puerto Rico `deadlineOnOrBefore`) and shows `sourceLabel` apart from `source`. The company page shows the persisted `approvalStatus`, including the pending owner's read-only view.
+- Several eligible organizations: the office and company pages ask for an organization ID after the backend's 409. **Backend dependency:** no endpoint lists a user's organizations, so the user must enter the ID.
+- Checked in a real browser (headless Chrome) against a disposable backend seeded with synthetic data.
+- Write flows (save, respond, publish, report, review) remain disabled until their endpoints exist. No account can get `STUDENT` or `COMPANY` through the API, and there is no user search.
+- Admin = `MODERATOR` has no ADR on `main`. Team review and hosted CI are pending.
+
+### Issue #14: Frontend: register, verify and login screens
+
+Sources: [canonical #14](https://github.com/1uismar33r0/Colegio_Connect/issues/14), open. The alias #51 recorded at the 2026-10-26 snapshot no longer resolves on GitHub (checked 2026-11-08), so #14 is the only live source. Lead: **Luis**. Support: Cristian (API contract), Gabriel (review), per Table 17 frontend group. GitHub assignee: **1uismar33r0** (Luis), checked 2026-11-08.
 
 Milestone: **M1 - Access foundation**. Original issue references: US1, I15. Proposal mapping: **O2, O5; I5, I15; US1; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** (2026-11-07). Acceptance note: criteria/DoD still pending team review and PR CI. Location: feature branch `feat/issue-14-auth-screens` (based on main `e5cc181`). Gabriel's earlier `gabriel/issue-14-react-auth-foundation` (PR #97) predates the #13 frontend on main and is superseded by it.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): **[TE-10](../testing/test-evidence.md#te-10)**. AC1: page tests plus a live API check of every request the screens send; a browser-driven end-to-end run is not yet recorded. AC2: axe-core reports no violations (any impact) in jsdom for each page's initial and error states; colour contrast still needs a real-browser check.
 
 Exact source description shared by both issues:
 
@@ -508,9 +526,7 @@ Sources: [canonical #16](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US3, US4, I6. Proposal mapping: **O2, O3; I6, I8; US3–US4; Figures 2–3**.
 
-Engineering state: **Verified on branch for the approval backend slice**. Acceptance note: a synthetic pending-company queue and atomic approval/rejection with an audit row are locally verified; registration, real applicant data, moderator UI, decision notifications, publishing denial, teammate review, and merge remain pending. Location: [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) branch after local consolidation of former stacked [PR #120](https://github.com/1uismar33r0/Colegio_Connect/pull/120), code commits `d43afff`, `a8981f9`, and `fcd9224`.
-
-Evidence / blockers (apply to every AC below): [TE-12](../testing/test-evidence.md#te-12) and Gabriel's [Issue #16 engineering record](../gabriel/security/issue-16-company-decision.md). V5 follows audit V4; the November 10 combined branch passed 64 backend tests and an isolated V1–V3-to-V5 preservation test. AC2 is locally demonstrated for this decision operation but not yet accepted; AC1 cannot pass without publishing and its authorization tests.
+Engineering state: **Verified on branch** for registration, organization decisions and server-side publishing denial. Location: local `gabriel/issue-16-company-registration`, building on merged PR #119 and the unified moderation queue at `dab2ced`. AC2 was exercised in Chrome and PostgreSQL. AC1 still needs #18/#20 for creation and publication through the website. See [TE-22](../testing/test-evidence.md#te-22) for revision, handoff, dependencies and pending teammate review.
 
 Exact source description shared by both issues:
 
@@ -532,13 +548,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #17 / alias #57: Source labels and trust/review rules
 
-Sources: [canonical #17](https://github.com/1uismar33r0/Colegio_Connect/issues/17) and [alias #57](https://github.com/1uismar33r0/Colegio_Connect/issues/57); both open. Lead: **Gabriel**. Support: Cristian (role checks), Luis (screens), per Table 17 approval/lifecycle/ZAP group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources checked December 8, 2026. [Canonical #17](https://github.com/1uismar33r0/Colegio_Connect/issues/17) is open and unassigned. Historical alias #57 returned HTTP 410. The issue names **Gabriel** as lead. Table 17 identifies Cristian for role checks and Luis for screens.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: Table 9, C9. Proposal mapping: **O1, O3; I1, I9; US5; Figures 2, 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for submit routing and the current API/UI surfaces. Code location: `gabriel/issue-19-listing-lifecycle`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 has persisted coverage for the approved [per-company policy](../listings/lifecycle.md#source-policy), poster flags, moderator clearance and concurrent decisions. AC2 has API and component evidence for all current listing views. #18/#20 and #39 own the remaining interactive callers. See [TE-17](../testing/test-evidence.md#te-17) and [TE-18](../testing/test-evidence.md#te-18).
 
 Exact source description shared by both issues:
 
@@ -564,9 +580,7 @@ Sources: [canonical #18](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5, I1, Figure 2 block B. Proposal mapping: **O1; I1; US5; Figure 2 block B**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
@@ -588,13 +602,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #19 / alias #61: Listing lifecycle state machine (Figure 4)
 
-Sources: [canonical #19](https://github.com/1uismar33r0/Colegio_Connect/issues/19) and [alias #61](https://github.com/1uismar33r0/Colegio_Connect/issues/61); both open. Lead: **Gabriel**. Support: Cristian (role checks), Luis (screens), per Table 17 approval/lifecycle/ZAP group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources checked December 8, 2026. [Canonical #19](https://github.com/1uismar33r0/Colegio_Connect/issues/19) is open and unassigned. Historical alias #61 returned HTTP 410. The issue and Table 17 name **Gabriel** as lead, with Cristian supporting role checks and Luis supporting screens.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I1, Figure 4. Proposal mapping: **O1, O3; I1, I8; US5, US11; Figure 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for the persisted lifecycle, expiry and administrative audit. Code location: `gabriel/issue-19-listing-lifecycle` based on `0397d98`. Integration and team acceptance remain open.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+For AC1, the team approved the [transition and ownership scope](../listings/lifecycle.md). Explicit listing reassignment is a follow-up. #18/#20 own the publisher flow and #37/#39 own reporting and moderation callers. For AC2, [TE-16](../testing/test-evidence.md#te-16) and the [combined regression run](../testing/test-evidence.md#te-18) cover the audit and rollback behavior.
 
 Exact source description shared by both issues:
 
@@ -621,9 +635,7 @@ Sources: [canonical #20](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5. Proposal mapping: **O1; I1; US5; Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
@@ -811,9 +823,7 @@ Sources: [canonical #31](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US8, I7, I10. Proposal mapping: **O2, O4; I7, I10; US8; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 
@@ -838,9 +848,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 
@@ -887,13 +895,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #37 / alias #72: Reporting: users report suspicious listings
 
-Sources: [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) and [alias #72](https://github.com/1uismar33r0/Colegio_Connect/issues/72); both open. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+On December 8, 2026, [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) was open and unassigned. Historical alias #72 returned HTTP 410. Gabriel leads, with Luis supporting end-to-end tests and Cristian supporting role checks per Table 17.
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US10, Figure 2 block B. Proposal mapping: **O3; I8, I9; US10; Figure 2 block B, Figure 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for #37 intake, report-driven hiding, audit and service-level clearance. Code location: local `gabriel/issue-37-report-intake`, based on PR #140 head `c5250f4`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 has local HTTP, PostgreSQL and audit evidence in [TE-20](../testing/test-evidence.md#te-20), following the [intake and queue evidence](../testing/test-evidence.md#te-19). The [v1 threshold and attribution](../listings/reporting.md#auto-hide-proposal) require teammate review. The [#39 Chrome journey](../testing/test-evidence.md#te-21) exercises the moderator UI on the combined local branch. Hosted CI and integration remain pending.
 
 Exact source description shared by both issues:
 
@@ -913,13 +921,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #39 / alias #73: Moderation tools: review queue, hide/remove/clear, account restrictions
 
-Sources: [canonical #39](https://github.com/1uismar33r0/Colegio_Connect/issues/39) and [alias #73](https://github.com/1uismar33r0/Colegio_Connect/issues/73); both open. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources: [canonical #39](https://github.com/1uismar33r0/Colegio_Connect/issues/39) and [alias #73](https://github.com/1uismar33r0/Colegio_Connect/issues/73); canonical issue open on December 8, 2026. Historical #73 was unavailable in the live GitHub lookup. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US11, I8, I9. Proposal mapping: **O3; I8, I9; US11; Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for the [defined moderator actions](../listings/moderation.md). Code location: local `gabriel/issue-39-moderation`, based on #37 head `7b5e310`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+[TE-21](../testing/test-evidence.md#te-21) exercises AC1 with zero organizations and checks AC2 for every action taken. Project-wide I8 acceptance, the LIMITED capability matrix, teammate review and hosted CI remain pending.
 
 Exact source description shared by both issues:
 

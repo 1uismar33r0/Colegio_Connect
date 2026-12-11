@@ -2,7 +2,6 @@ package com.colegioconnect.organizations.repository;
 
 import java.util.List;
 import java.util.Collection;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,15 +17,14 @@ public interface RoleAssignmentRepository extends JpaRepository<RoleAssignment, 
     List<RoleAssignment> findByUserId(UUID userId);
     boolean existsByUserIdAndRoleAndOrganizationId(UUID userId, Role role, UUID organizationId);
     boolean existsByUserIdAndRoleAndOrganizationIsNull(UUID userId, Role role);
+    @Query("""
+            select (count(a) > 0) from RoleAssignment a
+             where a.user.id = :userId and a.organization is null and a.role = :role
+               and a.user.status = ACTIVE and a.user.emailVerified = true and a.user.accountType = UPRM_MEMBER
+            """)
+    boolean hasVerifiedUprmPlatformRole(@Param("userId") UUID userId, @Param("role") Role role);
 
-    Optional<RoleAssignment> findByUserIdAndRoleAndOrganizationIsNull(UUID userId, Role role);
-
-    Optional<RoleAssignment> findByUserIdAndRoleAndOrganizationId(
-            UUID userId, Role role, UUID organizationId);
-
-    @Query("select assignment from RoleAssignment assignment left join fetch assignment.organization "
-            + "where assignment.user.id in :userIds")
-    List<RoleAssignment> findWithOrganizationByUserIdIn(@Param("userIds") Collection<UUID> userIds);
+    boolean existsByRole(Role role);
 
     @Query("select count(assignment) from RoleAssignment assignment "
             + "where assignment.role = :role and assignment.organization is null "
@@ -36,4 +34,8 @@ public interface RoleAssignmentRepository extends JpaRepository<RoleAssignment, 
     long countEligibleGlobalModerators(@Param("role") Role role,
                                         @Param("status") UserStatus status,
                                         @Param("accountType") AccountType accountType);
+
+    @Query("select assignment from RoleAssignment assignment left join fetch assignment.organization "
+            + "where assignment.user.id in :userIds")
+    List<RoleAssignment> findWithOrganizationByUserIdIn(@Param("userIds") Collection<UUID> userIds);
 }

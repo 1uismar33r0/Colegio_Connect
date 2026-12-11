@@ -41,7 +41,7 @@ class AdminBootstrapRollbackIntegrationTest extends NegativeAuthorizationTestHar
     void auditFailureRollsBackInitialGrantAndCompletionMarker() {
         User intended = activeVerifiedUser("bootstrap.rollback@upr.edu");
         doThrow(new IllegalStateException("synthetic audit outage")).when(audit)
-                .recordSystem(AuditAction.ROLE_ASSIGNED, AuditTargetType.USER, intended.getId());
+                .recordBootstrap(intended.getId());
 
         assertThatThrownBy(() -> bootstrap.bootstrap(intended.getEmail()))
                 .isInstanceOf(IllegalStateException.class);

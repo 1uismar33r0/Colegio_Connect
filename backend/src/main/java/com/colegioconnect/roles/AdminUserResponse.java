@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
 import com.colegioconnect.accounts.entity.UserStatus;
+import com.colegioconnect.organizations.dto.RoleAssignmentResponse;
 import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.entity.RoleAssignment;
 
