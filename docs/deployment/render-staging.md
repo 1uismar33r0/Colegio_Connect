@@ -1,5 +1,18 @@
 # Render Free staging runbook
 
+## Live deployment on December 11, 2026
+
+Render marked deploy `dep-dcdo2md9fdbs73aaqdd0` live at 04:56:02 UTC. The staging source branch fast-forwarded from `a931d68` to the tested main revision `7f5a79efbbf1c8f43b1a09a7a04929214bb110c5`. Render independently reported that full commit on the live deployment. [Deploy details](https://dashboard.render.com/web/srv-dbpst32jnfac73ecaa30/deploys/dep-dcdo2md9fdbs73aaqdd0) · [Release CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48714477495)
+
+The existing Free web service uses 0.1 CPU and 512 MB. The existing managed PostgreSQL 18 database reported plan `0.1c-256mb`, 0.1 CPU, 256 MB RAM and 1 GB disk. The manual deploy reused the configured database and email allowlist.
+
+After the deployment went live, Codex observed HTTP 200 at the [HTTPS app](https://colegio-connect.onrender.com/), HTTP 200 with UP at [readiness](https://colegio-connect.onrender.com/actuator/health/readiness), and HTTP 200 for both the [direct listings route](https://colegio-connect.onrender.com/listings) and its JavaScript asset. Signed-out access to the current-user API returned 401.
+
+During rollout, Opera showed a signed-in staging dashboard. Browser control stopped at the company-area navigation when it could not verify the current URL. Post-deploy listings rendering, company posting, moderator approval, student application and both contact decisions remain unverified in hosted browser sessions. The same release passed the separate local browser rehearsal.
+
+Issue #4 meets its HTTPS reachability and documented CPU/memory criteria. CI passed. Its Definition of Done also calls for another team member's code review. Gabriel granted a one-time release exception, and independent review remains outstanding.
+
+
 **State:** the existing `colegio-connect` Free Docker service and `colegio-connect-db` Free PostgreSQL 18 instance were observed in **My Workspace** on 2026-11-10 local / 2026-11-11 UTC. A manual deploy of `gabriel/issue-4-render-staging` `ef46f75567213e80a0b57199fa18f86f083efdac` became live as `dep-dbpt991srm7s738qasd0` at 2026-11-11 02:39:54 UTC. `https://colegio-connect.onrender.com` returned HTTPS root/login 200, readiness 200 and signed-out `/api/auth/me` 401; 24 hosted HTTP checks passed. Public registration remains disabled pending a tested hosted mail flow. A Resend HTTPS sender and single-address sandbox gate are under test on this branch but are not evidence of live delivery. The Resend account had no verified domain at inspection. The service has automatic deploys off and no custom health-check path, so its current dashboard settings differ from proposed `render.yaml` (which targets `main` and readiness). Preserve the service and unrelated PurpleGlass resources. [APP-01](../bugs/bug-log.md#app-01--render-startup-rejects-a-portless-postgresql-url) tracks the resolved parser incident; [TE-16](../testing/test-evidence.md#te-16) records verification and limits.
 
 ## Intended request and process path
