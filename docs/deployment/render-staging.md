@@ -4,7 +4,7 @@
 
 Render marked deploy `dep-dcdov5q9lscs73fm1ot0` live at 05:56:15 UTC with commit `b1231ac809f275fb1e4e6eff6eb4f4acf80eabce`. The final push CI on main passed. Gabriel authorized the deployment. Codex verified that the existing staging branch fast-forwarded from `7f5a79e` to the release and matched Render's live commit. The deployment used the existing service plan, PostgreSQL database and registration allowlist. [Render deployment](https://dashboard.render.com/web/srv-dbpst32jnfac73ecaa30/deploys/dep-dcdov5q9lscs73fm1ot0) · [Push CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48723562029) · [Live app](https://colegio-connect.onrender.com)
 
-HTTPS readiness returned 200 and `UP`. Direct requests to `/listings` and `/moderation/organizations` returned the application shell. The deployed JavaScript matched the locally rehearsed frontend byte for byte. See the [hosted browser results and remaining role checks](../testing/test-evidence.md#hosted-discovery-release-on-render).
+HTTPS readiness returned 200 and `UP`. Direct requests to `/listings` and `/moderation/organizations` returned the application shell. The deployed JavaScript matched the locally rehearsed frontend byte for byte. After sign-in, both **Moderation → Organizations** and **Company** opened company oversight. The directory and discovery feed were empty. See the [hosted browser results and remaining role checks](../testing/test-evidence.md#hosted-discovery-release-on-render).
 
 ## Live deployment on December 11, 2026
 
