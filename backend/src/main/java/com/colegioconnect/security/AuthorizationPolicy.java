@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import com.colegioconnect.accounts.entity.UserStatus;
+import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.repository.UserRepository;
 import com.colegioconnect.organizations.entity.ApprovalStatus;
 import com.colegioconnect.organizations.entity.Role;
@@ -40,6 +41,29 @@ public class AuthorizationPolicy {
     public boolean hasRoleIn(Authentication authentication, Role role, UUID organizationId) {
         UUID userId = UUID.fromString(authentication.getName());
         return roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationId(userId, role, organizationId);
+    }
+
+    // Moderation is a platform role and must be rechecked from persistence on every protected action.
+    public boolean canModerate(Authentication authentication) {
+        UUID userId = UUID.fromString(authentication.getName());
+        return userRepository.findById(userId)
+                .filter(user -> user.getStatus() == UserStatus.ACTIVE
+                        && user.isEmailVerified()
+                        && user.getAccountType() == AccountType.UPRM_MEMBER)
+                .isPresent()
+                && roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationIsNull(
+                        userId, Role.MODERATOR);
+    }
+
+    public boolean canStudent(Authentication authentication) {
+        UUID userId = UUID.fromString(authentication.getName());
+        return userRepository.findById(userId)
+                .filter(user -> user.getStatus() == UserStatus.ACTIVE
+                        && user.isEmailVerified()
+                        && user.getAccountType() == AccountType.UPRM_MEMBER)
+                .isPresent()
+                && roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationIsNull(
+                        userId, Role.STUDENT);
     }
 
     // An administrator approved this organization

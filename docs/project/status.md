@@ -1,6 +1,8 @@
 # Project status
 
-**Last updated:** 2026-11-10. **Original evidence observed:** 2026-10-26 (UTC; collection began approximately 04:35Z). **Current baseline:** [`e5cc181b3ebcf7b5cb1050547c1d82922068c064`](https://github.com/1uismar33r0/Colegio_Connect/commit/e5cc181b3ebcf7b5cb1050547c1d82922068c064), `origin/main` fetched November 10. Earlier run counts and issue inventories retain their dated historical meaning.
+**Dashboard reconciliation checkpoint (2026-11-10):** Main `18ae2ba` now includes Cristian's #124 role API and #125 current roles in login/`/me`. The main-based `gabriel/issue-122-role-dashboard-main` branch adds five dashboard read APIs without importing Gabriel's competing #123 role service, bootstrap, or V6 migration. This is **In progress** on a feature branch, not merged or accepted. Read foundations do not supply listing/response/report write journeys, company applicant registration, or a browser rendering result. See [TE-15](../testing/test-evidence.md#te-15), [contract](../roles/dashboard-api-contract.md), and [role reconciliation](../roles/reconciliation-123-124-125.md). The older main snapshot below is historical.
+
+**Last updated:** 2026-11-04. **Original evidence observed:** 2026-10-26 (UTC; collection began approximately 04:35Z). **Update evidence observed:** 2026-11-04 (live GitHub PR and issue records). **Current baseline:** [`fc06e936a66921afa78c37e65b5be8dfe815a98d`](https://github.com/1uismar33r0/Colegio_Connect/commit/fc06e936a66921afa78c37e65b5be8dfe815a98d), `origin/main` fetched on November 4. The October 26 statements below remain dated historical observations unless explicitly updated here.
 
 ## Purpose and current condition
 
@@ -112,3 +114,7 @@ These are proposed task priorities within the approved scope, not new assignment
 ## Decisions and information still needed
 
 Obtain the proposal approval date, actual advisor/professor review comments, agreed API/role identifiers, hosting and email ownership, monthly spending ceiling and funded period, region, resource measurements, repository enforcement capability, and professor access to the private repository/project webpage. See [deployment prerequisites](../deployment.md) and [midterm evidence index](../reports/midterm/evidence-index.md) for concrete evidence to collect.
+
+### Issue #2/#27 CI trigger coverage
+
+The [engineering record](../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) documents the branch change, verification and remaining acceptance criteria.
