@@ -12,8 +12,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 
 import com.colegioconnect.TestcontainersConfiguration;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -58,7 +58,7 @@ class DashboardOpenApiIntegrationTest {
         assertThat(feedText).contains("category", "keyword", "sourceLabel", "organizationId",
                 "deadlineOnOrBefore", "type").doesNotContain("\"name\":\"field\"");
         boolean deprecatedAlias = StreamSupport.stream(feedParameters.spliterator(), false)
-                .anyMatch(parameter -> "type".equals(parameter.path("name").asText())
+                .anyMatch(parameter -> "type".equals(parameter.path("name").asString())
                         && parameter.path("deprecated").asBoolean());
         assertThat(deprecatedAlias).isTrue();
         assertProperties(schemas, "CompanyStats", "activeListings", "responses", "approvalStatus");
