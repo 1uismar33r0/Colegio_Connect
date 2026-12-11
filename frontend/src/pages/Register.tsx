@@ -78,7 +78,9 @@ export function Register() {
 
       {failure && (
         <ErrorMessage
-          title={unavailable ? 'Account creation is unavailable' : "We couldn't create your account"}
+          title={
+            unavailable ? 'Account creation is unavailable' : "We couldn't create your account"
+          }
           message={
             unavailable
               ? 'Account creation is unavailable right now. Existing verified users can sign in. Contact the project team if you need access.'

@@ -8,7 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
@@ -34,10 +34,10 @@ class ResendEmailSenderTest {
 
             assertThat(authorization[0]).isEqualTo("Bearer test-key");
             var json = new ObjectMapper().readTree(payload[0]);
-            assertThat(json.get("from").asText()).isEqualTo("verify@example.test");
-            assertThat(json.get("to").get(0).asText()).isEqualTo("student@upr.edu");
-            assertThat(json.get("subject").asText()).isEqualTo("Verify \"account\"");
-            assertThat(json.get("text").asText()).isEqualTo("Code: 123456\nExpires soon");
+            assertThat(json.get("from").asString()).isEqualTo("verify@example.test");
+            assertThat(json.get("to").get(0).asString()).isEqualTo("student@upr.edu");
+            assertThat(json.get("subject").asString()).isEqualTo("Verify \"account\"");
+            assertThat(json.get("text").asString()).isEqualTo("Code: 123456\nExpires soon");
         } finally {
             server.stop(0);
         }
