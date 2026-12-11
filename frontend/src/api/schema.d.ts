@@ -356,6 +356,7 @@ export interface components {
             id: string;
             title: string;
             type: string;
+            sourceLabel: string;
             /** Format: int64 */
             newResponses: number | null;
             /** @enum {string} */
@@ -374,6 +375,7 @@ export interface components {
             id: string;
             title: string;
             type: string;
+            sourceLabel: string;
             /** Format: date-time */
             closesAt: string;
             /** Format: int64 */
@@ -401,6 +403,8 @@ export interface components {
             id: string;
             submission: string;
             submittedBy: string;
+            /** @description Listing source label, null for company applications */
+            sourceLabel: string | null;
             /** @enum {string} */
             reason: "NEW_ORGANIZATION" | "REPORTED_LISTING";
             /**
@@ -445,7 +449,7 @@ export interface components {
             /** Format: uuid */
             actorId?: string;
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_HIDDEN" | "LISTING_REMOVED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
             targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */

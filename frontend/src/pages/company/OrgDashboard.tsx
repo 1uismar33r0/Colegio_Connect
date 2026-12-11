@@ -3,6 +3,7 @@ import { Notice } from '../../components/Notice'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import {
   EmptyState,
+  ListingSourceLabel,
   PageHeading,
   Panel,
   StatTile,
@@ -73,6 +74,7 @@ export function OrgDashboard() {
                       <li key={l.id} className="row">
                         <div>
                           <strong>{l.title}</strong>
+                          <ListingSourceLabel label={l.sourceLabel} />
                           <span className="hint">
                             {l.type} · Closes{' '}
                             <time dateTime={l.closesAt}>{shortDate(l.closesAt)}</time>

@@ -15,6 +15,13 @@ public interface RoleAssignmentRepository extends JpaRepository<RoleAssignment, 
     List<RoleAssignment> findByUserId(UUID userId);
     boolean existsByUserIdAndRoleAndOrganizationId(UUID userId, Role role, UUID organizationId);
     boolean existsByUserIdAndRoleAndOrganizationIsNull(UUID userId, Role role);
+    @Query("""
+            select (count(a) > 0) from RoleAssignment a
+             where a.user.id = :userId and a.organization is null and a.role = :role
+               and a.user.status = ACTIVE and a.user.emailVerified = true and a.user.accountType = UPRM_MEMBER
+            """)
+    boolean hasVerifiedUprmPlatformRole(@Param("userId") UUID userId, @Param("role") Role role);
+
       boolean existsByRole(Role role);
 
     @Query("select assignment from RoleAssignment assignment left join fetch assignment.organization "

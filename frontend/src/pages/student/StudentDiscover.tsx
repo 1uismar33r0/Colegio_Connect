@@ -10,7 +10,13 @@ import {
 } from '../../api/roleData'
 import { useApiData } from '../../api/useApiData'
 import { AsyncContent } from '../../components/AsyncContent'
-import { EmptyState, PageHeading, Panel, StatusPill } from '../../components/PagePieces'
+import {
+  EmptyState,
+  ListingSourceLabel,
+  PageHeading,
+  Panel,
+  StatusPill,
+} from '../../components/PagePieces'
 import { Pager } from '../../components/Pager'
 import { shortDate } from '../format'
 
@@ -214,10 +220,7 @@ function OpportunityCard({ item }: { item: FeedItem }) {
           <p className="hint">
             {item.source} · Posted <time dateTime={item.postedAt}>{shortDate(item.postedAt)}</time>
           </p>
-          <p className="trust-label">
-            <span aria-hidden="true">✓ </span>
-            {item.sourceLabel}
-          </p>
+          <ListingSourceLabel label={item.sourceLabel} />
         </div>
         <span className="tag">{item.type}</span>
       </div>

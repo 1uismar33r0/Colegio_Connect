@@ -64,6 +64,19 @@ describe('Audit log (GET /api/admin/audit-events)', () => {
     expect(await screen.findByText('No audited actions yet.')).toBeInTheDocument()
   })
 
+  it('identifies the account whose review flag a moderator cleared', async () => {
+    mockAdminApi({
+      getAuditEvents: async () => ({
+        ...adminFixtures.auditEvents,
+        items: [{ ...adminFixtures.auditEvents.items[0], action: 'POSTER_FLAG_CLEARED' }],
+      }),
+    })
+    renderAudit()
+    const row = await screen.findByRole('row', { name: /Poster review flag cleared/ })
+    expect(row).toHaveTextContent(`Account ${ADMIN_IDS.member}`)
+    expect(row).toHaveTextContent(ADMIN_IDS.admin)
+  })
+
   it('retries after a server error', async () => {
     const api = mockAdminApi({ getAuditEvents: () => apiFailure(500) })
     renderAudit()

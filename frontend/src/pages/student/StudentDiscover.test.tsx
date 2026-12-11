@@ -41,13 +41,15 @@ describe('Student Discover', () => {
     expect(within(activity).getByText('5 saved')).toBeInTheDocument()
   })
 
-  it('shows the verified publisher type apart from the publisher name', async () => {
+  it.each([
+    ['Community Health Data Project', 'University Office', 'Verified UPRM institution'],
+    ['Summer Software Internship', 'Northstar Labs', 'Approved external company'],
+    ['Campus Accessibility Project', 'Campus Design Team', 'Verified student project'],
+  ])('shows the publisher name and source label on %s', async (title, publisher, sourceLabel) => {
     renderDiscover()
-    const card = await screen.findByRole('article', { name: 'Summer Software Internship' })
-    const label = within(card).getByText('Approved external company')
-    expect(label).toHaveClass('trust-label')
-    expect(label).not.toHaveTextContent('Northstar Labs')
-    expect(within(card).getByText(/^Northstar Labs/)).toBeInTheDocument()
+    const card = await screen.findByRole('article', { name: title })
+    expect(within(card).getByText(sourceLabel)).toBeVisible()
+    expect(card).toHaveTextContent(publisher)
   })
 
   it('offers only the six approved categories and the three publisher types', async () => {

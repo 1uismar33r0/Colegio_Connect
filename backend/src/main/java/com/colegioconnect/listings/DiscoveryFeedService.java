@@ -2,6 +2,7 @@ package com.colegioconnect.listings;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.sql.Array;
@@ -43,7 +44,7 @@ public class DiscoveryFeedService {
                     "keyword must be between 1 and 100 characters");
         }
         TrustLabel label = TrustLabel.fromFilter(sourceLabel);
-        Instant now = clock.instant();
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         StringBuilder sql = new StringBuilder("""
                 SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
                        l.posted_at, l.opportunity_type, l.summary, l.tags

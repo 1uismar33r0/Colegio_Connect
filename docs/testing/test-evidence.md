@@ -6,6 +6,86 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-18"></a>
+
+### TE-18 — Approved company trust and combined lifecycle verification
+
+December 8, 2026. Implementation `c8d2ce365b6f5e079df32ee11c7a765065b99d7c` follows `f7cf126` on `gabriel/issue-19-listing-lifecycle`, based on fetched main `0397d98`. The user conveyed team approval of the [three-listing company policy and #19 ownership scope](../listings/lifecycle.md). The live canonical issues #17 and #19 were open and unassigned. No competing open PR for the branch was found.
+
+Local environment was Windows, Temurin 25.0.5.1+2, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. The red test on the prior implementation returned IN_REVIEW for the first submission after three qualifying publications. Final results follow.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,FlywayUpgradeIntegrationTest,DashboardOpenApiIntegrationTest,AuditControllerIntegrationTest' test` | 114/114 passed. Includes the #19 expiry, departed-poster clearance, owner denials, audit rollback, discovery and scheduler regressions. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 212/212 passed, zero failures, errors or skips. Application JAR packaged. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx` | 6/6 passed, including the readable clearance action and target. |
+| frontend | `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. 180/180 tests across 20 files. |
+| frontend | `npm.cmd run api:gen`, `git diff --exit-code -- src/api/schema.d.ts`, `npm.cmd run format:check -- --end-of-line auto` | Generated types matched the commit. Windows checkout formatting passed with native line endings. The backend test also checked the new audit action in the live OpenAPI response. |
+
+Persisted tests cover the third moderated publication, submission by another member, duplicate attempts, resubmission, renewal, a report without removal, isolation between companies, reset, three fresh approvals, the cross-membership poster flag, unauthorized and repeated clearance, and clearance rollback. PostgreSQL lock-wait tests order a colleague’s submit against the third approval and a removal, then order approval after a removal. The migration test verifies distinct credits after a dated removal and conservative recovery for an undated legacy removal.
+
+Coverage ends at the real submit and moderation services, the published API schemas and the existing rendered read views. #18/#20 own interactive creation and submission, #37 report intake, and #39 moderator controls including poster-flag clearance. Reassignment is a follow-up. Team code review and hosted checks are tracked on the combined PR.
+
+<a id="te-17"></a>
+
+### TE-17 — Source labels and trusted submission (#17, historical alias #57)
+
+December 8, 2026. Fetched `origin/main` at `0397d98f6316d74033941866d985c0acd391c9e0`. Reviewed #19 parent `02fa89ee9dd9abf58af4955c965a774e5fa48f51`. Tested #17 code `a4c8278a40121b0dc3ae1045ef40c548e30ee76f` on `gabriel/issue-19-listing-lifecycle`. Live #17 and #19 were open, unassigned, and had no comments. Historical #57 and #61 returned HTTP 410. The branch/PR inspection found no overlapping trust implementation. [Cristian’s #127 review](https://github.com/1uismar33r0/Colegio_Connect/pull/127#issuecomment-6783519474) covers the earlier read model. See the [source policy](../listings/lifecycle.md#source-policy) for approved rules, branch decisions and the unresolved company threshold.
+
+**Backend.** Windows PowerShell, Temurin 25.0.5.1+2, native Maven wrapper, Docker Desktop 29.5.2 and PostgreSQL 18.6 Testcontainers. JAVA_HOME selected Java 25, PATH used its bin directory, and the shell cleared DEBUG. Commands ran from `backend`.
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleTrustIntegrationTest,DashboardOpenApiIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest' test` | Before implementation, 5 of 12 failed on institutional submission, its deadline, missing source labels or OpenAPI shape. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycleConcurrencyIntegrationTest#waitingSubmitRechecksAccountAfterSuspensionCommits' test` | The regression failed on the intermediate code when the enclosing transaction had already loaded the poster. The final runs include the corrected database check. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest,OfficeOverviewIntegrationTest,CompanyDashboardIntegrationTest,DashboardOpenApiIntegrationTest,ReviewQueueIntegrationTest,FlywayUpgradeIntegrationTest' test` | **111/111 passed**. |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | **208/208 passed**, zero failures, errors or skips. Includes authorization, migration upgrade, audit rollback, expired clearance and scheduler regressions. |
+
+Synthetic persisted fixtures call the same submit and moderation services that future publisher and moderator callers will use. Tests observe status, discoverability, the real moderator removal and the flag's effect on another submission. PostgreSQL blocking checks force submit to wait for a confirmation or suspension. The V9→V10 test exercises historical removed, hidden and open-reported listings. The company test covers first submission and submission after an approved listing. No positive company graduation boundary exists to exercise.
+
+**Frontend and OpenAPI.** Windows, Node 24.16.0 and npm 11.13.0, from `frontend`. Dependencies installed with `npm.cmd ci --offline --no-audit --no-fund`. An isolated backend with V10 and PostgreSQL 18.6 supplied `/v3/api-docs` over loopback to `npm.cmd run api:fetch` via VITE_API_TARGET.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/company/OrgDashboard.test.tsx src/pages/institution/OfficeOverview.test.tsx` | Before the dashboard changes, 2 failed and 40 passed. Afterward, **42/42 passed** across the three rendered listing views. |
+| `npm.cmd run api:gen`, then `git diff --exit-code -- src/api/schema.d.ts` against the implementation commit | Passed. OpenAPI 3.1.0 has 16 paths. Only the three item schemas gained a source label. Repeated generation produced the same SHA-256, `330f7d2cabc1a412d020c818e6d2c78c6d0e455254788d69c5120136c2516999`. |
+| `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` | All passed. **179/179 tests** across 20 files. |
+| `npm.cmd run format:check` | Native mixed-ending Windows checkout reported 73 CRLF files. `npm.cmd run format:check -- --end-of-line auto` passed. Strict Prettier `--check .` passed on the LF export from `git -c core.autocrlf=false archive --format=zip --output=<temporary-zip> a4c8278 frontend`. |
+
+Component tests consumed typed API fixtures; separate PostgreSQL and OpenAPI checks verified the real response fields. Browser end-to-end draft publication awaits #18/#20, report intake awaits #37, and moderator UI actions await #39. Hosted CI and teammate review remain pending.
+
+<a id="te-16"></a>
+
+### TE-16 — Listing lifecycle, #19 (historical alias #61)
+
+December 8, 2026, Windows PowerShell. Fetched main `0397d98f6316d74033941866d985c0acd391c9e0`. Tested code and generated contract at local commit `62c6e7fba2bdc749aa32c49c74ff4112886d7527` on `gabriel/issue-19-listing-lifecycle`. See the [Figure 4 matrix and service contract](../listings/lifecycle.md).
+
+| Check | Procedure and observed result |
+| --- | --- |
+| Regression baseline | An initial compile caught a BOM in a newly written test. After correcting the encoding, `./mvnw.cmd -o -q '-Dtest=ListingLifecycleIntegrationTest' test` failed at test compilation because the baseline lacked ListingLifecycleService and ListingStatus. |
+| Focused backend | From `backend`, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test' test` passed **89/89**. The 70 unit cases cover every action from every state. The 19 integration cases use synthetic persisted rows. |
+| Normal backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` passed **201/201**. Surefire reported 25 suites, zero failures, errors or skips. Temurin 25.0.5.1+2, Spring Boot 4.1.2, Docker Desktop engine 29.5.2 and disposable PostgreSQL 18.6. The process selected Java 25 via JAVA_HOME and cleared the inherited DEBUG setting. The upgrade test retained the V5 audit action and applied through V9. |
+| Contract and frontend | From `frontend`, `npm.cmd ci --no-audit --no-fund`, `npm.cmd run api:fetch` from a loopback backend, and `npm.cmd run api:gen`. OpenAPI 3.1.0 has 16 paths. The audit action enum gains three values. Type generation repeated byte-identically. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (**177/177** in 20 files), and `npm.cmd run build` passed on Node 24.16.0 and npm 11.13.0. |
+| Formatting | Native `npm.cmd run format:check` reported 81 files with CRLF endings. `npm.cmd run format:check -- --end-of-line auto` passed. The same installed Prettier with `--check .` passed on a temporary LF copy of the tracked frontend. |
+
+The fixed-clock cases exercise public service commands, persisted status and dates, and the discovery query before and after transitions. The scheduler case runs a one-second test cron and observes the database until closure. Three contention tests observe the PostgreSQL lock wait before another transaction renews, hides, or revokes a moderator role. The audit failure case forces a real database constraint violation and verifies that visibility and state roll back. The positive direct-publication case injects a test-only policy. In production, the absent #17 provider sends submissions to review.
+
+Automated review identified the V8-specific upgrade assertion and a lookup that could reveal another publisher's listing. The tested revision updates the migration check, scopes the owner lookup, and rechecks moderator authority after waiting for the listing. The UI verification covers the audit reader. End-to-end publishing (#18/#20), trust decisions (#17), reporting and moderation (#37/#39), paired team review of authorization, and hosted CI remain pending.
+
+#### Review of ownership and expired clearance · December 8, 2026
+
+The reviewed range was `0397d98..4c92eeb`. The backend and frontend Git tree IDs at `4c92eeb` exactly matched tested commit `62c6e7f`. The eight-file documentation commit added the lifecycle contract and implementation plan and updated the development log, status, traceability, midterm index, authorization matrix and this evidence register. The saved Maven summaries confirm the earlier 89 focused and 201 full tests passed on that code.
+
+On the additional case where a hidden listing had expired **and** the poster had lost membership, the authorized moderator's clearance returned 403 on the reviewed code. The focused regression failed before the fix. After the fix it verified CLOSED, preserved dates, an empty feed and exactly one LISTING_CLEARED with actor, target and timestamp. Audit insertion failure leaves the listing HIDDEN. A future-dated clearance still requires an eligible publisher. The team transfer regression exercises the former and successor team owners against the same listing. The [ownership decision for Gabriel](../listings/lifecycle.md#ownership-trust-and-time) remains open.
+
+Rerun on the corrected sources, using the same Windows Java 25 / PostgreSQL 18.6 Testcontainers environment as above. Relative to `4c92eeb`, the changed backend blobs are `b1c3cd2d486799c8afd662d952e113e5f970c7a0` (service) and `ee83db2a13ac338228cd8e1c928213e60b88cd4b` (integration test).
+
+| Command | Result |
+| --- | --- |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingLifecycle*Test,DiscoveryFeedIntegrationTest' test` | 93/93 passed, including 3 discovery tests |
+| `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 202/202 passed, zero failures, errors or skips |
+| `npm.cmd test` from `frontend` | 177/177 passed in 20 files |
+
 <a id="te-00"></a>
 
 ### TE-00 — Main source inventory

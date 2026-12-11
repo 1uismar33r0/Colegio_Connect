@@ -845,6 +845,9 @@
           "type": {
             "type": "string"
           },
+          "sourceLabel": {
+            "type": "string"
+          },
           "newResponses": {
             "type": [
               "integer",
@@ -864,6 +867,7 @@
         "required": [
           "id",
           "newResponses",
+          "sourceLabel",
           "status",
           "title",
           "type"
@@ -904,6 +908,9 @@
           "type": {
             "type": "string"
           },
+          "sourceLabel": {
+            "type": "string"
+          },
           "closesAt": {
             "type": "string",
             "format": "date-time"
@@ -917,6 +924,7 @@
           "closesAt",
           "id",
           "responses",
+          "sourceLabel",
           "title",
           "type"
         ]
@@ -994,6 +1002,13 @@
           "submittedBy": {
             "type": "string"
           },
+          "sourceLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Listing source label, null for company applications"
+          },
           "reason": {
             "type": "string",
             "enum": [
@@ -1014,6 +1029,7 @@
           "id",
           "reason",
           "receivedAt",
+          "sourceLabel",
           "submission",
           "submittedBy"
         ]
@@ -1123,8 +1139,12 @@
               "ROLE_REVOKED",
               "ORGANIZATION_APPROVED",
               "ORGANIZATION_REJECTED",
+              "LISTING_APPROVED",
+              "LISTING_REJECTED",
+              "LISTING_CLEARED",
               "LISTING_HIDDEN",
               "LISTING_REMOVED",
+              "POSTER_FLAG_CLEARED",
               "ACCOUNT_SUSPENDED",
               "SPONSORSHIP_ACCEPTED"
             ]

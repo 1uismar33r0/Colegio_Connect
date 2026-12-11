@@ -12,8 +12,8 @@ public record OfficeOverviewResponse(OfficeStats stats, List<OfficeRecentItem> r
     public record OfficeStats(long published, long newResponses, long drafts) {
     }
 
-    @Schema(requiredProperties = {"id", "title", "type", "newResponses", "status"})
-    public record OfficeRecentItem(UUID id, String title, String type,
+    @Schema(requiredProperties = {"id", "title", "type", "sourceLabel", "newResponses", "status"})
+    public record OfficeRecentItem(UUID id, String title, String type, String sourceLabel,
                                    @Schema(nullable = true) Long newResponses,
                                    OfficeListingStatus status) {
     }

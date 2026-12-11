@@ -59,7 +59,7 @@ public class CompanyDashboardService {
                 rs.getLong("new_responses")));
         List<CompanyActiveItem> active = jdbc.query("""
                 WITH active AS (
-                    SELECT id, title, opportunity_type, closes_at
+                    SELECT id, title, opportunity_type, trust_label, closes_at
                       FROM listings
                      WHERE organization_id = :organizationId
                        AND status = 'PUBLISHED'
@@ -67,7 +67,7 @@ public class CompanyDashboardService {
                      ORDER BY closes_at ASC, id ASC
                      LIMIT 10
                 )
-                SELECT active.id, active.title, active.opportunity_type, active.closes_at,
+                SELECT active.id, active.title, active.opportunity_type, active.trust_label, active.closes_at,
                        (SELECT count(*) FROM listing_responses response
                          WHERE response.listing_id = active.id
                            AND response.status = 'ACTIVE') AS responses
@@ -76,6 +76,7 @@ public class CompanyDashboardService {
                 """, parameters, (rs, rowNumber) -> new CompanyActiveItem(
                 rs.getObject("id", UUID.class), rs.getString("title"),
                 OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
+                TrustLabel.valueOf(rs.getString("trust_label")).label(),
                 rs.getObject("closes_at", OffsetDateTime.class).toInstant(),
                 rs.getLong("responses")));
         return new CompanyDashboardResponse(stats, active, attention);
