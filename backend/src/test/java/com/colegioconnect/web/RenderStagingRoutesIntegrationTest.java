@@ -21,6 +21,7 @@ import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.accounts.repository.UserRepository;
 
 @SpringBootTest(properties = {"app.mail.provider=fake",
+        "management.health.mail.enabled=false",
         "management.endpoint.health.probes.enabled=true",
         "management.endpoint.health.group.readiness.include=readinessState,db"})
 @AutoConfigureMockMvc
