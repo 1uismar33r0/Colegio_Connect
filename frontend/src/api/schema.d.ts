@@ -368,6 +368,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Read one discoverable listing
+         * @description Returns the public detail of a listing that the feed would currently show. Drafts, listings in review, hidden, rejected, closed or expired listings, and listings whose publisher is no longer eligible return 404, the same as an unknown ID. A malformed ID returns 400. The response contains no publisher account, contact or student data.
+         */
         get: operations["details"];
         put?: never;
         post?: never;
@@ -552,6 +556,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["companies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/companies/{id}/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit-events": {
         parameters: {
             query?: never;
@@ -723,14 +759,34 @@ export interface components {
             /** Format: int64 */
             saved: number;
         };
-        Detail: {
-            title?: string;
-            summary?: string;
-            /** @enum {string} */
-            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
-            categoryDetail?: string;
+        ListingDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description Public name of the publishing organization or capstone team. */
+            source: string;
+            /** @description Display trust label, as in FeedItem.sourceLabel. */
+            sourceLabel: string;
             /** Format: date-time */
-            deadline?: string;
+            postedAt: string;
+            /**
+             * Format: date-time
+             * @description Closing time; the listing leaves discovery at this instant.
+             */
+            deadline: string;
+            /** @description Display category label, as in FeedItem.type. */
+            type: string;
+            /** @enum {string} */
+            category: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            /** @description Publisher's category-specific detail, such as the internship focus; null when the publisher gave none. */
+            categoryDetail?: string | null;
+            summary: string;
+            tags: string[];
+            /**
+             * Format: uuid
+             * @description Publishing organization, usable as the feed organizationId filter; null for capstone team listings.
+             */
+            organizationId?: string | null;
         };
         FeedItem: {
             /** Format: uuid */
@@ -740,6 +796,11 @@ export interface components {
             sourceLabel: string;
             /** Format: date-time */
             postedAt: string;
+            /**
+             * Format: date-time
+             * @description Closing time; the listing leaves discovery at this instant.
+             */
+            deadline: string;
             type: string;
             summary: string;
             tags: string[];
@@ -912,6 +973,19 @@ export interface components {
             /** Format: date-time */
             receivedAt: string;
             contributedToHold: boolean;
+        };
+        CompanySummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: string;
+        };
+        CompanyListingSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            status: string;
+            reviewable: boolean;
         };
         AuditEventResponse: {
             /** Format: uuid */
@@ -1628,7 +1702,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Detail"];
+                    "*/*": components["schemas"]["ListingDetail"];
                 };
             };
         };
@@ -1861,6 +1935,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PendingCompanyPageResponse"];
+                };
+            };
+        };
+    };
+    companies: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanySummary"][];
+                };
+            };
+        };
+    };
+    listings: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyListingSummary"][];
                 };
             };
         };

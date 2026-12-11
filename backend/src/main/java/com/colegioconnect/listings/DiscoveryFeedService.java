@@ -2,11 +2,14 @@ package com.colegioconnect.listings;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.sql.Array;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +24,18 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class DiscoveryFeedService {
     private static final ZoneId PUERTO_RICO = ZoneId.of("America/Puerto_Rico");
+    /** Public columns shared by feed rows and listing detail; no publisher account fields (I7). */
+    private static final String PUBLIC_COLUMNS = """
+                SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
+                       l.posted_at, l.closes_at, l.opportunity_type, l.category_detail,
+                       l.summary, l.tags, l.organization_id
+                """;
+    /**
+     * Discovery eligibility: published, still open, an active verified publisher, and a trust
+     * label backed by the publisher's current role and organization approval. The feed, the
+     * detail endpoint and {@link #isDiscoverable} all use it, so a listing is viewable, reportable
+     * and open to responses exactly when it is listable.
+     */
     private static final String DISCOVERABLE = """
                   FROM listings l
                   LEFT JOIN organizations o ON o.id = l.organization_id
@@ -75,13 +90,8 @@ public class DiscoveryFeedService {
                     "keyword must be between 1 and 100 characters");
         }
         TrustLabel label = TrustLabel.fromFilter(sourceLabel);
-        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        StringBuilder sql = new StringBuilder("""
-                SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
-                       l.posted_at, l.opportunity_type, l.summary, l.tags
-                """).append(DISCOVERABLE);
-        MapSqlParameterSource parameters = new MapSqlParameterSource()
-                .addValue("now", java.sql.Timestamp.from(now))
+        StringBuilder sql = new StringBuilder(PUBLIC_COLUMNS).append(DISCOVERABLE);
+        MapSqlParameterSource parameters = nowParameter()
                 .addValue("size", size).addValue("offset", (long) page * size);
         if (category != null) {
             sql.append(" AND l.opportunity_type = :category");
@@ -99,7 +109,7 @@ public class DiscoveryFeedService {
             Instant exclusiveEnd = deadlineOnOrBefore.plusDays(1)
                     .atStartOfDay(PUERTO_RICO).toInstant();
             sql.append(" AND l.closes_at < :deadlineExclusiveEnd");
-            parameters.addValue("deadlineExclusiveEnd", java.sql.Timestamp.from(exclusiveEnd));
+            parameters.addValue("deadlineExclusiveEnd", Timestamp.from(exclusiveEnd));
         }
         if (normalizedKeyword != null) {
             sql.append(" AND to_tsvector('simple', l.title || ' ' || l.summary) "
@@ -111,28 +121,51 @@ public class DiscoveryFeedService {
                 (rs, rowNumber) -> new FeedItem(
                         rs.getObject("id", UUID.class), rs.getString("title"),
                         rs.getString("source"), TrustLabel.valueOf(rs.getString("trust_label")).label(),
-                        rs.getObject("posted_at", java.time.OffsetDateTime.class).toInstant(),
+                        instant(rs, "posted_at"), instant(rs, "closes_at"),
                         OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
                         rs.getString("summary"), tags(rs.getArray("tags"))));
     }
 
-    public record Detail(String title, String summary, OpportunityType category, String categoryDetail, Instant deadline) {}
-
-    public Detail details(UUID id) {
-        return jdbc.query("SELECT l.title,l.summary,l.opportunity_type,l.category_detail,l.closes_at " + DISCOVERABLE + " AND l.id=:id",
-                new MapSqlParameterSource("id",id).addValue("now",java.sql.Timestamp.from(clock.instant())),
-                (r,n) -> new Detail(r.getString("title"), r.getString("summary"),
-                    OpportunityType.valueOf(r.getString("opportunity_type")), r.getString("category_detail"),
-                    r.getTimestamp("closes_at").toInstant())).stream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    /**
+     * One discoverable listing. Anything the feed would not show (draft, in review, hidden,
+     * rejected, closed, expired, or from a publisher that lost eligibility) is 404, so the
+     * response never confirms that a non-public listing exists.
+     */
+    @Transactional(readOnly = true)
+    public ListingDetail details(UUID id) {
+        return jdbc.query(PUBLIC_COLUMNS + DISCOVERABLE + " AND l.id = :id",
+                        nowParameter().addValue("id", id),
+                        (rs, rowNumber) -> {
+                            OpportunityType category =
+                                    OpportunityType.valueOf(rs.getString("opportunity_type"));
+                            return new ListingDetail(
+                                    rs.getObject("id", UUID.class), rs.getString("title"),
+                                    rs.getString("source"),
+                                    TrustLabel.valueOf(rs.getString("trust_label")).label(),
+                                    instant(rs, "posted_at"), instant(rs, "closes_at"),
+                                    category.label(), category, rs.getString("category_detail"),
+                                    rs.getString("summary"), tags(rs.getArray("tags")),
+                                    rs.getObject("organization_id", UUID.class));
+                        })
+                .stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Listing not found."));
     }
 
     boolean isDiscoverable(UUID listingId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 " + DISCOVERABLE + " AND l.id = :id)",
-                new MapSqlParameterSource("id", listingId)
-                        .addValue("now", java.sql.Timestamp.from(clock.instant().truncatedTo(ChronoUnit.MICROS))),
-                Boolean.class));
+                nowParameter().addValue("id", listingId), Boolean.class));
+    }
+
+    /** PostgreSQL stores microseconds; truncating keeps "now" comparisons exact. */
+    private MapSqlParameterSource nowParameter() {
+        return new MapSqlParameterSource("now",
+                Timestamp.from(clock.instant().truncatedTo(ChronoUnit.MICROS)));
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        return rs.getObject(column, OffsetDateTime.class).toInstant();
     }
 
     private List<String> tags(Array array) throws SQLException {

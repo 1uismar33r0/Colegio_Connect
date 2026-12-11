@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080",
+      "url": "http://127.0.0.1:18091",
       "description": "Generated server url"
     }
   ],
@@ -957,6 +957,8 @@
         "tags": [
           "discovery-feed-controller"
         ],
+        "summary": "Read one discoverable listing",
+        "description": "Returns the public detail of a listing that the feed would currently show. Drafts, listings in review, hidden, rejected, closed or expired listings, and listings whose publisher is no longer eligible return 404, the same as an unknown ID. A malformed ID returns 400. The response contains no publisher account, contact or student data.",
         "operationId": "details",
         "parameters": [
           {
@@ -975,7 +977,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Detail"
+                  "$ref": "#/components/schemas/ListingDetail"
                 }
               }
             }
@@ -1394,6 +1396,85 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/PendingCompanyPageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/companies": {
+      "get": {
+        "tags": [
+          "company-oversight-controller"
+        ],
+        "operationId": "companies",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanySummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/companies/{id}/listings": {
+      "get": {
+        "tags": [
+          "company-oversight-controller"
+        ],
+        "operationId": "listings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyListingSummary"
+                  }
                 }
               }
             }
@@ -1964,14 +2045,36 @@
           "saved"
         ]
       },
-      "Detail": {
+      "ListingDetail": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "title": {
             "type": "string"
           },
-          "summary": {
-            "type": "string"
+          "source": {
+            "type": "string",
+            "description": "Public name of the publishing organization or capstone team."
+          },
+          "sourceLabel": {
+            "type": "string",
+            "description": "Display trust label, as in FeedItem.sourceLabel."
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closing time; the listing leaves discovery at this instant."
+          },
+          "type": {
+            "type": "string",
+            "description": "Display category label, as in FeedItem.type."
           },
           "category": {
             "type": "string",
@@ -1985,13 +2088,42 @@
             ]
           },
           "categoryDetail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Publisher's category-specific detail, such as the internship focus; null when the publisher gave none."
+          },
+          "summary": {
             "type": "string"
           },
-          "deadline": {
-            "type": "string",
-            "format": "date-time"
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "organizationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Publishing organization, usable as the feed organizationId filter; null for capstone team listings."
           }
-        }
+        },
+        "required": [
+          "category",
+          "deadline",
+          "id",
+          "postedAt",
+          "source",
+          "sourceLabel",
+          "summary",
+          "tags",
+          "title",
+          "type"
+        ]
       },
       "FeedItem": {
         "type": "object",
@@ -2013,6 +2145,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closing time; the listing leaves discovery at this instant."
+          },
           "type": {
             "type": "string"
           },
@@ -2027,6 +2164,7 @@
           }
         },
         "required": [
+          "deadline",
           "id",
           "postedAt",
           "source",
@@ -2599,6 +2737,50 @@
           "contributedToHold",
           "receivedAt",
           "text"
+        ]
+      },
+      "CompanySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status"
+        ]
+      },
+      "CompanyListingSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reviewable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "reviewable",
+          "status",
+          "title"
         ]
       },
       "AuditEventResponse": {

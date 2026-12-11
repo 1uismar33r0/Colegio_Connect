@@ -634,3 +634,85 @@ Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by ope
 - **Hosted email preparation (2026-11-10 local / 2026-11-11 UTC; branch working tree after `ef46f75`):** The user's Resend account Domains page showed **no domains**. The user chose a single-account sandbox trial; Resend's `onboarding@resend.dev` can deliver only to the Resend account address. Added an HTTPS `EmailSender` adapter, a server-side signup/resend allowlist, and fail-fast configuration for missing key/sender or sandbox sender without an allowlist. The focused `ResendEmailSenderTest` and `RegistrationAllowlistTest` passed **5/5** against a synthetic local HTTP server and mocked repositories, including no response-body/code exposure and no database access for disallowed addresses. `docker build -q -f Dockerfile.render -t colegio-connect:resend-staging .` passed after the final allowlist safeguard. The new UI's focused test passed **8/8**. A broad `mvn test` run inside a Java 25 container reported **117 run, 0 failures, 106 errors** because Testcontainers could not access a Docker daemon; this is an environment limit, not a passing suite. Automatic review rejected mounting the host Docker socket into that test container because it would give broad daemon control. Hosted Resend delivery, signup/verification/login, and role access remain unverified.
 
 - **Hosted Resend and first-administrator checkpoint (2026-11-10 local / 2026-11-11 UTC):** `gabriel/issue-4-render-staging` commit `3852e2a00874b40e9479579f38b3a1f569b6b4a7` deployed to the existing Colegio Free service as `dep-dbptlgrrjlhs73b2njs0` with registration disabled. Hosted `infra/render/smoke.mjs` passed **24/24**. Updating only `APP_REGISTRATION_ENABLED=true` triggered deploy `dep-dbptngrrjlhs73b2tot0`, which became live at 03:09:46 UTC. The same smoke passed **24/24**: registration/resend for a synthetic address outside the configured allowlist returned 503, while readiness returned 200; its old printed label '(disabled)' describes the earlier gate and is inaccurate for this allowlist result. Connected logs recorded one `ResendEmailSender` delivery SUCCESS, and the user confirmed receiving the code, verifying, and signing in. With the user's request for administrator access, the existing first-moderator bootstrap was configured for that verified account; configuration deploy `dep-dbptq3brjlhs73b35nmg` became live at 03:15:35 UTC, and its startup log explicitly reported 'moderator role granted to the configured account.' The user confirmed moderator access in the browser. No email address, password, code or API key is recorded here. This is one-account functional evidence, not general deliverability, performance, recovery, or final role-authorization acceptance.
+<a id="te-25"></a>
+
+## TE-25 - Issue #21 listing detail and named I2 search cases
+
+- **Date / revisions:** 2026-12-11 (Puerto Rico). Base `origin/main` `0397d98`; code commit `fea4ee49542988c401906e56d96bea79b41e6262` on local branch `feat/issue-21-discovery-detail` (not pushed; no PR).
+- **Environment:** Windows 11 with no host JDK. Backend runs used the `eclipse-temurin:25-jdk` container (Temurin 25.0.5.1+2) and the Maven Wrapper, copied from the worktree with the wrapper's CRLF stripped. Testcontainers ran PostgreSQL 18.6 through the mounted Docker Desktop 29.9.2 socket. Frontend checks used Node 24.16.0 and Vitest 5.1. All data was synthetic.
+- **Focused procedure / actual:** `./mvnw test -Dtest=DiscoveryFeedIntegrationTest,DashboardOpenApiIntegrationTest` gave **29/29 passed**. The feed class has 28 tests: the 18 named cases `TC-21-AC1-01`–`18` from the [frozen catalog](discovery-search-cases.md), each checking exact ordered IDs and a `size=1` page-by-page sequence; the catalog-uniqueness check; the distractor exclusion check; the Puerto Rico boundary under two server time zones; and feed `deadline`. Detail tests check that detail equals its feed row for all seven listings with public-only fields, the category and public owner (null for the team), 404 for all nine distractors and an unknown ID with no listing text in the body, 400 for a malformed ID, 401 anonymous, 403 suspended, and 404 after the company's approval changes. The OpenAPI test asserts the detail path, the `ListingDetail` properties and required list, and `FeedItem.deadline`.
+- **Mutation check:** with the `status = 'PUBLISHED'` rule temporarily removed, the same class failed **21 of 28** tests. Of the 18 named I2 cases, 10 failed with wrong ID lists and 5 more with server errors (the unpublished draft row has no posting time). Six other feed and detail tests also failed. The source was restored before any further run or commit.
+- **Full procedure / actual:** `./mvnw verify` gave **137/137 tests passed**, no failures, errors or skips; `BUILD SUCCESS`, jar built.
+- **OpenAPI / HTTP:** `docker compose --env-file .env.example -p cc-issue21 up -d --build --wait` from the worktree, with backend port 18091, PostgreSQL 15491 and Mailpit 11091/18092. All three services were healthy. `npm run api:fetch` saved OpenAPI 3.1.0 with **17 paths** (previously 16) and `api:gen` regenerated `schema.d.ts`. Anonymous `GET /api/listings/{id}/details` and `/api/listings/feed` both returned 401.
+- **Frontend procedure / actual:** after adding `deadline` to the two mock feed fixtures: `typecheck`, `lint` and `build` exited 0, and `npm test` passed **177/177** in 20 files. `format:check` reported 81 files on Windows. Every file in the repository has CRLF line endings in this checkout (`core.autocrlf=true`). `prettier --check --end-of-line crlf .` passed, so the files differ only in line endings, and the LF content that CI checks is unaffected.
+- **Result / limits:** **Pass** for the stated backend functional checks and contract regeneration. Hosted CI has not run, because the branch is local only by request. Team review is pending. No latency or load result exists for `TC-21-AC2` (I3). The surefire XML names the parameterized cases `[1]`–`[18]` in catalog order rather than by ID.
+- **Reconciliation with updated main (same day):** `origin/main` moved to `7f5a79e`, which merges the #140/#141/#142 stack through `integration/dec11-combined-review`. That stack brings its own `GET /api/listings/{id}/details` (a `Detail` record with `category_detail` from V15), `isDiscoverable()`, MICROS-truncated clock comparisons, and Jackson 3 in tests. `git merge-tree` showed content conflicts in the feed service and test, the generated OpenAPI/schema, and three docs. Git merged the controller without a conflict, but the result had **two handlers on the same path**, which would fail Spring startup, so the textual merge could not be trusted. The merge commit resolves this with:
+  - one `/details` handler returning `ListingDetail`, now with nullable `categoryDetail` so every field of the old `Detail` record keeps its name and type;
+  - the service method kept as `details()` (used by `CompanyPublishingIntegrationTest`);
+  - `isDiscoverable()` and MICROS truncation kept for all queries;
+  - the feed test moved to Jackson 3, plus a `categoryDetail` assertion;
+  - an OpenAPI assertion that the old `Detail` schema is gone;
+  - a `deadline` on main's third mock feed fixture.
+
+  This record was renumbered from TE-16 because main already uses TE-16–TE-24. After the merge, `./mvnw verify` passed **275/275** with `BUILD SUCCESS`; the logged constraint errors come from main's intentional failure-injection tests. The rebuilt isolated stack served OpenAPI 3.1.0 with **32 paths**. The regenerated schema differs from main only by `Detail` → `ListingDetail` and `FeedItem.deadline`. Anonymous detail returned 401. Frontend `typecheck`, `lint`, CRLF-tolerant Prettier and `build` exited 0, and `npm test` passed **188/188** in 20 files, including main's Discover tests that read `/details`.
+
+<a id="te-26"></a>
+
+## TE-26 - Issue #22 discovery UI: URL state, deadlines and detail states
+
+- **Date / revisions:** 2026-12-11 (Puerto Rico). Local branch `feat/issue-22-discovery-ui`, based on the #21 merge commit `5ecc8c7` (which includes `origin/main` `7f5a79e`). Not pushed; no PR.
+- **Environment:** Windows 11, Node 24.16.0, Vitest 5.1 with jsdom and axe-core. The page code calls the generated OpenAPI client; tests replace `roleData` with the synthetic mock in `src/test/mockApi.ts`.
+- **Procedure:** from `frontend/`, ran `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run build` and `npx prettier --check --end-of-line crlf .`.
+- **Actual:** typecheck, lint, build and the CRLF-tolerant Prettier check exited 0. Vitest passed **202/202** in 22 files: the 188 earlier tests plus 14 new ones.
+- **New tests in `discoverQuery.test.ts` (3):** every filter and the page round-trip through the URL. Values the backend would reject are dropped instead of failing the page: an unknown category or source, an impossible date, a non-UUID organization, a keyword over 100 characters, and a page outside 1–10000.
+- **New tests in `StudentDiscover.url.test.tsx` (11):**
+  - a deep link loads its filters and page into both the API call and the fields;
+  - hand-edited invalid parameters are ignored;
+  - Apply writes the URL, and browser Back restores both the earlier query and the field values;
+  - a new search resets the page;
+  - keyboard focus stays on Apply filters;
+  - the `role="status"` count reads "Showing 3 opportunities." or "No opportunities found.";
+  - each card shows "Closes Jun 14, 2027" in a `<time datetime>`;
+  - the details toggle names its region with `aria-controls`;
+  - a 404 from `/details` shows "This opportunity is no longer available…" without a retry button;
+  - other errors offer Try again;
+  - axe finds no violations with one card expanded and another in the 404 state.
+- **Result / limits:** **Pass** at component level. jsdom computes no layout, so these axe runs cannot check color contrast or the real browser focus order. That browser-level evidence belongs to #28. Hosted CI has not run, because the branch is local only. Team review is pending.
+
+<a id="te-27"></a>
+
+## TE-27 - Issue #28 axe-core in Playwright and keyboard flows (I15 baseline)
+
+- **Date / revisions:** 2026-12-11 (Puerto Rico). Working tree of local branch `feat/issue-22-discovery-ui` after `9d1b27e` (the #22 commit); the #28 commit follows on the same branch. Not pushed; no PR.
+- **Environment:**
+  - Windows 11, Node 24.16.0.
+  - `@playwright/test` 1.66.0 with Playwright's Chromium (Desktop Chrome device profile, `America/Puerto_Rico` time zone).
+  - `@axe-core/playwright` 4.14.1 and axe-core 4.14.1.
+  - Vite dev server on port 5180, started by Playwright.
+  - Every `/api` request answered by `frontend/e2e/mockBackend.ts` with synthetic data. No backend, database or real account was involved.
+- **Procedure:** from `frontend/`, ran `npm run test:e2e`, plus `typecheck` (which now includes `tsconfig.e2e.json`), `lint`, `npx vitest run`, `build`, and `npx prettier --check --end-of-line crlf .`.
+- **Axe scans:** 17 page states with rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`, color contrast included:
+  - home, sign in, create account, verify, not found;
+  - Discover: default, filters from the URL, empty, load error, details open with Apply, detail 404, report dialog;
+  - student responses and profile;
+  - institution overview, company dashboard, moderation review queue.
+
+  The test fails on any Critical or Serious finding and attaches all findings to the report. It also fails if a page requests an `/api` path the mock does not answer.
+- **Keyboard flows (2):**
+  1. Sign in from a protected page with Tab, typing and Enter. Search with typed keyword, arrow-key category and Enter on Apply, checking the URL, the announced count and that focus stays on Apply. Open details with Enter and close them with Space, checking that focus stays on the toggle. Open the report dialog, close it with Escape and check that focus returns to the opener, then submit a typed report. Check that Back restores the unfiltered feed. On every key step, check for a visible focus indicator.
+  2. Enter on Next page, which announces page 2. Open More filters with Enter, type an invalid organization ID, and check that focus returns to the field with `aria-invalid`.
+- **Actual:** **19/19 passed**, with no retries and none flaky. Axe found **0 violations of any impact** across all 17 states. `typecheck`, `lint`, `build` and the CRLF-tolerant Prettier check exited 0. Vitest still passes **202/202** in 22 files: the `e2e/` folder is outside Vitest's `src/**` include.
+- **Mutation check:** two temporary regressions were made in committed, unmodified files, and those files were then restored with `git checkout`.
+  - `.hint` color set to `#c8c8c8`: 16 of 17 scans failed with Serious `color-contrast`. The report-dialog scan passed, because the open modal makes the page behind it inert.
+  - The Keyword `<label>` replaced by a `<span>`: axe did **not** flag it, because the input's placeholder still gives it an accessible name. The keyboard flow failed at `getByLabel('Keyword')`.
+
+  So the gate catches contrast regressions, and label regressions need the keyboard tests as well.
+- **Dependency audit:** `npm audit` reports 11 findings (10 moderate, 1 critical: `cross-spawn`, through the eslint/typescript-eslint chain). The counts are the same before and after adding the Playwright packages, so the new packages add none.
+- **Result / limits:** **Pass** for the automated baseline. Not yet I15 acceptance:
+  - The manual [keyboard checklist](accessibility/keyboard-checklist.md) has not been run.
+  - Data is mocked, and pages the mock does not serve (company publishing, applicant detail, moderation decisions, restrictions) are not scanned.
+  - Alt+Left is not mapped to history in headless Chromium, so that step calls `page.goBack()`.
+  - CI does not run Playwright yet; wiring the job is coordinated with Gabriel.
+  - Only Chromium was tested.
+
+  The results are recorded in the [per-sprint log](accessibility/results-log.md).

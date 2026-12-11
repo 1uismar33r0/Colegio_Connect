@@ -660,7 +660,13 @@ Sources: [canonical #21](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US6, I2, I3, C4. Proposal mapping: **O1, O2; I1, I2, I3, I7; US6; Figure 2 block B**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** (2026-12-11) for the feed, the detail endpoint and AC1's functional matrix. The paginated feed, indexes and full-text search are on main from PR #127. The local branch `feat/issue-21-discovery-detail` (`fea4ee4`, not pushed) adds:
+
+- `GET /api/listings/{id}/details`, with the feed's eligibility rule and 404 otherwise;
+- `FeedItem.deadline`;
+- the frozen [18-case catalog](../testing/discovery-search-cases.md), with distractors and per-case pagination.
+
+Evidence: [TE-25](../testing/test-evidence.md#te-25). After merging main `7f5a79e`, 275/275 backend tests pass, and the single reconciled `/details` contract keeps every field of the #142 `Detail` record. Remaining: AC2 (I3 p95 load test, which depends on #25); team review; hosted CI.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
@@ -689,9 +695,21 @@ Sources: [canonical #22](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US6, I15. Proposal mapping: **O1, O5; I1, I2, I15; US6; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Acceptance note: AC1/AC2 have automated evidence on the branch: Vitest axe ([TE-26](../testing/test-evidence.md#te-26)), and Chromium axe with 0 findings plus scripted keyboard flows ([TE-27](../testing/test-evidence.md#te-27)). The manual keyboard checklist has not been run, so AC1 is not accepted. Location: local branch `feat/issue-22-discovery-ui` (not pushed, no PR), built on the #21 branch. Main already has the Discover page (feed, filters, inline details, Apply, report) from the #140–#142 stack.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-26](../testing/test-evidence.md#te-26). The branch adds:
+
+- URL-synced filters and page, with Back restoring them;
+- visible deadlines;
+- a live result count;
+- `aria-controls` on the details toggle;
+- a 404 "no longer available" state.
+
+All of it runs on `GET /api/listings/feed` and `/api/listings/{id}/details`. By team decision on 2026-12-11, listing detail stays an **inline expansion** in the card, with the existing Apply form and report entry point, instead of a separate page route. Still to do:
+
+- the manual run of the [keyboard checklist](../testing/accessibility/keyboard-checklist.md);
+- team review and hosted CI;
+- integrating #21 first, which this branch depends on.
 
 Exact source description shared by both issues:
 
@@ -797,9 +815,19 @@ Sources: [canonical #28](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I15, WCAG 2.2 AA. Proposal mapping: **O5; I15; all primary workflows; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Acceptance note: AC1 ("0 unresolved Critical/Serious findings by Week 8") is not accepted. The baseline run has 0 findings, but the manual keyboard checks for Weeks 4, 6 and 8 and CI wiring are still missing. Location: local branch `feat/issue-22-discovery-ui` (not pushed, no PR), in `frontend/e2e/` and `frontend/playwright.config.ts`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-27](../testing/test-evidence.md#te-27). The three source tasks stand as follows:
+
+- **axe-core in Playwright:** done. `npm run test:e2e` covers 17 page states in Chromium and fails on Critical or Serious findings.
+- **Keyboard checklist:** the [checklist](../testing/accessibility/keyboard-checklist.md) is written, two of its flows are scripted, and the manual run is pending.
+- **Results tracked per sprint:** the [results log](../testing/accessibility/results-log.md) holds the baseline row.
+
+Blockers:
+
+- adding the e2e job to CI, coordinated with Gabriel as CI owner;
+- scans of pages the mock does not yet serve (company publishing, applicant detail, moderation decisions);
+- team review.
 
 Exact source description shared by both issues:
 
@@ -1032,7 +1060,7 @@ Sources: [canonical #46](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I17. Proposal mapping: **O5; I17; all role workflows; Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress** (2026-12-11). Location: documentation branch `docs/issue-46-usability-plan`, not merged. The [usability plan](../usability/plan.md), [role task scripts](../usability/task-scripts.md), [consent form](../usability/consent-form.md) and [session record](../usability/session-record.md) are drafted from proposal Table 2, Table 4 (I17), Section 4(e) and Tables 14, 16–18. Remaining: AC1 advisor review, which includes the open CPSHI question in plan §6; team review; volunteer recruitment, which waits for that review. Session results belong to #58.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
