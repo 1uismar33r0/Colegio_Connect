@@ -1,6 +1,6 @@
 # Environment configuration
 
-Docker Compose provides the shared backend, PostgreSQL 18, and Mailpit development environment. Copy `.env.example` to the ignored `.env` file and replace the sample database password before starting it. Never commit `.env`.
+Docker Compose provides the shared Vite frontend, Spring Boot backend, PostgreSQL 18, and Mailpit development environment. Copy `.env.example` to the ignored `.env` file and replace the sample database password before starting it. Never commit `.env`.
 
 ## Team rules
 
@@ -19,6 +19,7 @@ Docker Compose provides the shared backend, PostgreSQL 18, and Mailpit developme
 | `POSTGRES_PASSWORD` | Yes | Local-only database password; replace the example value |
 | `POSTGRES_PORT` | No | Host PostgreSQL port; defaults to `5432` |
 | `BACKEND_PORT` | No | Host backend port; defaults to `8080` |
+| `FRONTEND_PORT` | No | Host Vite development port; defaults to `5173` |
 | `MAILPIT_SMTP_PORT` | No | Host SMTP port; defaults to `1025` |
 | `MAILPIT_UI_PORT` | No | Host Mailpit UI port; defaults to `8025` |
 | `APP_BOOTSTRAP_ADMIN_EMAIL` | No | Email of an already registered and verified `@upr.edu` account that becomes the first moderator at startup. Ignored once any moderator exists. |
@@ -37,6 +38,22 @@ Ports bind to `127.0.0.1` so development services are not exposed to the local n
 - `app.mail.provider` selects the email adapter. The packaged application only contains `smtp` (the default; Mailpit in development). `fake` keeps emails in memory and exists only in test sources (`src/test/.../FakeEmailSender`), so setting it on a deployed app leaves no email sender and startup fails instead of silently discarding mail. Supporting a new vendor only takes a new `EmailSender` implementation in `notifications/`.
 - Verification emails are sent after the registration or resend transaction commits (`VerificationEmailListener`). If delivery fails, the request still succeeds, an `Email delivery FAILURE` line is logged with a masked address, and the user recovers with **Resend code** after the 60 second cooldown. There is no automatic retry.
 
+
+## Frontend
+
+- Docker uses Node 24 and `npm ci` with `frontend/package-lock.json` to build the reproducible development image.
+- The container starts the existing Vite `dev` script on port 5173. This is not a Vite production build or production server.
+- Compose sets `VITE_API_TARGET=http://backend:8080`. Browser requests to relative `/api` paths reach Vite on the frontend origin, and Vite forwards them to the backend service on the Compose network.
+- The default browser URL is `http://localhost:5173`. Set `FRONTEND_PORT` in `.env` to avoid a host-port conflict.
+- Source is copied into the image with no bind mount, so rebuild the frontend image after changing source.
+
+Start or rebuild the complete development stack with:
+
+```powershell
+docker compose up --build
+```
+
+See [Gabriel's frontend Compose record](gabriel/infrastructure/frontend-compose.md) for each configuration section, current verification, and runtime limitations.
 
 ## Verification and related documentation
 

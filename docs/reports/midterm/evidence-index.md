@@ -68,3 +68,7 @@ Before submission, all three members should confirm their contributions, actual 
 ### Issue #2/#27 CI trigger coverage
 
 The [engineering record](../../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) documents the branch change, verification and remaining acceptance criteria.
+
+### Frontend Compose verification
+
+The [engineering record](../../gabriel/infrastructure/frontend-compose.md) documents the branch change, verification and remaining acceptance criteria.
