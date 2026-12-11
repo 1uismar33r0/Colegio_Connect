@@ -36,13 +36,21 @@ public class DashboardAccess {
     }
 
     public Organization requireOffice(UUID actorId, UUID organizationId) {
-        Organization organization = require(actorId, organizationId,
-                AccountType.UPRM_MEMBER, Role.INSTITUTIONAL);
+        requireMembership(actorId, organizationId, AccountType.UPRM_MEMBER, Role.INSTITUTIONAL);
+        Organization organization = organizations.findById(organizationId).orElseThrow(this::denied);
         if (organization.getOrgType() != OrgType.UPRM_OFFICE
                 && organization.getOrgType() != OrgType.UPRM_DEPARTMENT) {
             throw denied();
         }
         return organization;
+    }
+
+    public void requireApprovedCompany(UUID actorId, UUID organizationId) {
+        requireMembership(actorId, organizationId, AccountType.EXTERNAL_ORGANIZATION, Role.COMPANY);
+        if (!organizations.existsByIdAndOrgTypeAndApprovalStatus(
+                organizationId, OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED)) {
+            throw denied();
+        }
     }
 
     public UUID resolveOfficeId(UUID actorId, UUID selectedId) {
@@ -66,7 +74,7 @@ public class DashboardAccess {
                 SELECT owner.organization_id FROM company_application_owners owner
                   JOIN organizations org ON org.id = owner.organization_id
                  WHERE owner.user_id = ? AND org.org_type = 'EXTERNAL_COMPANY'
-                   AND org.approval_status = 'PENDING'
+                   AND org.approval_status IN ('PENDING', 'REJECTED')
                 """, UUID.class, actorId);
         List<UUID> eligible = java.util.stream.Stream.concat(approved.stream(), pending.stream())
                 .distinct().toList();
@@ -109,18 +117,14 @@ public class DashboardAccess {
         return eligible.getFirst();
     }
 
-    private Organization require(UUID actorId, UUID organizationId,
+    private void requireMembership(UUID actorId, UUID organizationId,
                                  AccountType accountType, Role role) {
-        boolean eligible = users.findById(actorId)
-                .filter(user -> user.getStatus() == UserStatus.ACTIVE
-                        && user.isEmailVerified()
-                        && user.getAccountType() == accountType)
-                .isPresent();
+        boolean eligible = users.existsByIdAndStatusAndAccountTypeAndEmailVerifiedTrue(
+                actorId, UserStatus.ACTIVE, accountType);
         if (!eligible || !roles.existsByUserIdAndRoleAndOrganizationId(
                 actorId, role, organizationId)) {
             throw denied();
         }
-        return organizations.findById(organizationId).orElseThrow(this::denied);
     }
 
     private ResponseStatusException denied() {

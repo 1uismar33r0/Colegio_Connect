@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.colegioconnect.roles.RoleAdminStateRepository;
+import com.colegioconnect.accounts.entity.UserStatus;
+import com.colegioconnect.organizations.entity.ApprovalStatus;
 import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
 import com.colegioconnect.accounts.repository.UserRepository;
@@ -31,8 +34,11 @@ public class RoleAssignmentService {
     private final OrganizationRepository organizations;
     private final AuditService auditService;
 
+    private final RoleAdminStateRepository state;
+
     public RoleAssignmentService(RoleAssignmentRepository roles, UserRepository users,
-                                 OrganizationRepository organizations, AuditService auditService) {
+                                 OrganizationRepository organizations, AuditService auditService, RoleAdminStateRepository state) {
+        this.state = state;
         this.roles = roles;
         this.users = users;
         this.organizations = organizations;
@@ -46,11 +52,15 @@ public class RoleAssignmentService {
 
     @Transactional
     public RoleAssignmentResponse assign(UUID actorId, RoleAssignmentRequest request) {
+        lockAndAuthorize(actorId);
         User user = users.findById(request.userId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
         // Proposal: only UPRM_MEMBER accounts can hold faculty or moderator roles
-        if (user.getAccountType() != AccountType.UPRM_MEMBER || !user.isEmailVerified()) {
+        if (user.getStatus() != UserStatus.ACTIVE || !user.isEmailVerified()) {
+            throw badRequest("Only active verified accounts can receive a role.");
+        }
+        if (request.role() != Role.COMPANY && user.getAccountType() != AccountType.UPRM_MEMBER) {
             throw badRequest("Only verified UPRM members can receive this role.");
         }
 
@@ -62,7 +72,8 @@ public class RoleAssignmentService {
                 yield null;
             }
             case INSTITUTIONAL -> uprmOrganization(request.organizationId());
-            default -> throw badRequest("Only INSTITUTIONAL and MODERATOR roles can be assigned here.");
+            case COMPANY -> approvedCompany(user, request.organizationId());
+            default -> throw badRequest("Student roles are managed at registration.");
         };
 
         if (alreadyHasRole(user.getId(), request.role(), organization)) {
@@ -77,11 +88,12 @@ public class RoleAssignmentService {
 
     @Transactional
     public void revoke(UUID actorId, UUID assignmentId) {
+        lockAndAuthorize(actorId);
         RoleAssignment assignment = roles.findById(assignmentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role assignment not found."));
 
-        if (assignment.getRole() != Role.INSTITUTIONAL && assignment.getRole() != Role.MODERATOR) {
-            throw badRequest("Only INSTITUTIONAL and MODERATOR roles can be revoked here.");
+        if (assignment.getRole() == Role.STUDENT) {
+            throw badRequest("Student roles are managed at registration.");
         }
 
         UUID userId = assignment.getUser().getId();
@@ -90,8 +102,35 @@ public class RoleAssignmentService {
             throw badRequest("You cannot remove your own moderator role.");
         }
 
+        if (assignment.getRole() == Role.MODERATOR
+                && roles.hasVerifiedUprmPlatformRole(userId, Role.MODERATOR)
+                && roles.countEligibleGlobalModerators(Role.MODERATOR, UserStatus.ACTIVE, AccountType.UPRM_MEMBER) <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot remove the last active moderator.");
+        }
         roles.delete(assignment);
         auditService.record(actorId, AuditAction.ROLE_REVOKED, AuditTargetType.USER, userId);
+    }
+
+    private void lockAndAuthorize(UUID actorId) {
+        state.lock();
+        if (!roles.hasVerifiedUprmPlatformRole(actorId, Role.MODERATOR)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Moderator authority is no longer current.");
+        }
+    }
+
+    private Organization approvedCompany(User user, UUID organizationId) {
+        if (user.getAccountType() != AccountType.EXTERNAL_ORGANIZATION || organizationId == null) {
+            throw badRequest("Company membership requires an external account and organization.");
+        }
+        Organization company = organizations.findByIdForUpdate(organizationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found."));
+        if (company.getOrgType() != OrgType.EXTERNAL_COMPANY) {
+            throw badRequest("Company membership requires an external company.");
+        }
+        if (company.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The company must be approved.");
+        }
+        return company;
     }
 
     private Organization uprmOrganization(UUID organizationId) {

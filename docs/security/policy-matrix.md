@@ -32,8 +32,8 @@ Defined in `security/AuthorizationPolicy` and used from `@PreAuthorize` as `@aut
 | Organization membership | `hasRoleIn(authentication, role, orgId)` | User has the role inside that organization. |
 | Approval status | `isApproved(orgId)` | An administrator approved the organization. |
 | Moderator actions | `canModerate(authentication)` | In the dashboard branch, account must be active, email verified, and a UPRM member with a current global persisted `MODERATOR` assignment. Used for audit-history reading, pending-company queue access, role administration and company decisions, so revocation denies the next request even with an existing session. |
-| Role management | `canModerate(authentication)` | Only an active moderator can list, assign, or revoke `INSTITUTIONAL` and `MODERATOR` roles (`/api/admin/role-assignments`). Each change writes an audit record. A moderator cannot remove their own moderator role. The first moderator is created at startup from `APP_BOOTSTRAP_ADMIN_EMAIL`, never through the API. |
-| Ownership | Planned for M2 | User owns the listing. Listings do not exist yet. |
+| Role management | `canModerate(authentication)` | A current verified UPRM moderator can grant and revoke institutional, moderator or approved scoped company roles through `/api/admin/role-assignments`. The service rechecks the caller after acquiring the role lock. Self-revocation is blocked. Bootstrap runs once and records an explicit SYSTEM grant. See the [role reconciliation](../roles/reconciliation-123-124-125.md). |
+| Listing lifecycle ownership | `ListingLifecycleService` on the #19 branch | Recorded publisher plus current scope in its organization or team. Company approval and permitted category also apply. See the [transition and actor matrix](../listings/lifecycle.md). |
 
 ## Matrix
 
@@ -68,6 +68,12 @@ that student responds to its listing, or a student team accepts its Express Inte
 | Student activity | Verified UPRM account with current global `STUDENT` assignment | Only the session user's response and saved counts |
 | Office overview | Verified UPRM account with current `INSTITUTIONAL` assignment in the selected office/department | That organization only; omission allowed only for one eligible membership |
 | Company dashboard | Verified external account with current `COMPANY` assignment in an approved company | That company only; a separate pending applicant ownership link allows a read-only pending status, with no listings or responses |
+| Listing decisions and account restrictions | Active verified UPRM moderator with a global assignment. Writes require CSRF. | The [moderation contract](../listings/moderation.md) defines outcomes, account restrictions and audit attribution. |
 | Review queue | Verified UPRM account with current global `MODERATOR` assignment | Pending companies and distinct open reported listings; no reporter identity or report detail |
+| Report intake | Active verified session, CSRF and current listing discovery eligibility on first submission | One report per account per listing. Valid retries preserve the original row. The [report policy](../listings/reporting.md#auto-hide-proposal) defines which reports count toward a SYSTEM hold and which reports a moderator clears. |
 
 The pending applicant ownership link never grants `COMPANY` authority. Current status and assignments are checked on every dashboard request; an ambiguous company or office selection returns 409. External registration does not yet create applicant links. A future listing write service must derive trust labels from server-side role, owner and approval data; V6 CHECK/FK rules and the read query do not by themselves implement publishing review. See [dashboard contract](../roles/dashboard-api-contract.md) and [role reconciliation](../roles/reconciliation-123-124-125.md).
+
+## Render staging public boundary (Issue #4)
+
+The React shell and known browser deep links are anonymous GET resources; they grant no backend role. Business `/api` routes retain the current session/role/organization checks and CSRF protection. The status-only health/readiness routes are public. Mailpit's SMTP and inbox bind inside the container to loopback and are not routed by Spring. With remote mailbox retrieval unavailable, the staging profile disables registration and resend by default; local development remains enabled. No public verification-code inspection or email-verification bypass is approved. Cristian must review the security configuration and this gate before integration.

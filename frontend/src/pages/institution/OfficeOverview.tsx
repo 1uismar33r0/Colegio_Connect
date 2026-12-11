@@ -2,6 +2,7 @@ import { getOfficeOverview, type ListingStatus } from '../../api/roleData'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import {
   EmptyState,
+  ListingSourceLabel,
   PageHeading,
   Panel,
   StatTile,
@@ -65,7 +66,10 @@ export function OfficeOverview() {
                     <tbody>
                       {recent.map((l) => (
                         <tr key={l.id}>
-                          <td>{l.title}</td>
+                          <td>
+                            {l.title}
+                            <ListingSourceLabel label={l.sourceLabel} />
+                          </td>
                           <td>{l.type}</td>
                           <td>{l.newResponses === null ? '—' : `${l.newResponses} new`}</td>
                           <td>

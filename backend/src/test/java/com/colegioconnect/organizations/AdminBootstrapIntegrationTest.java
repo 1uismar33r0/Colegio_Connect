@@ -2,7 +2,9 @@ package com.colegioconnect.organizations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -22,6 +24,13 @@ import com.colegioconnect.security.NegativeAuthorizationTestHarness;
 class AdminBootstrapIntegrationTest extends NegativeAuthorizationTestHarness {
 
     @Autowired private AdminBootstrap adminBootstrap;
+
+    @Autowired private JdbcTemplate jdbc;
+
+    @BeforeEach
+    void clearMarker() {
+        jdbc.update("UPDATE role_admin_state SET bootstrap_completed_at = NULL, bootstrap_user_id = NULL WHERE id = 1");
+    }
 
     @Test
     void configuredVerifiedUserBecomesTheFirstModerator() {

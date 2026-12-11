@@ -8,7 +8,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.springframework.web.server.ResponseStatusException;
+import com.colegioconnect.organizations.service.RoleAssignmentService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +44,7 @@ import com.colegioconnect.security.NegativeAuthorizationTestHarness;
 class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
 
     @Autowired private AdminBootstrap adminBootstrap;
+    @Autowired private RoleAssignmentService roleService;
 
     // ---- Assign ----
 
@@ -209,6 +216,111 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
         adminBootstrap.run(null); // tests run without APP_BOOTSTRAP_ADMIN_EMAIL
 
         assertThat(roleAssignmentRepository.existsByRole(Role.MODERATOR)).isFalse();
+    }
+
+    @Test
+    void approvedCompanyGrantAndRevokeAreScopedToOneOrganization() throws Exception {
+        User mod = activeVerifiedUser("scope.mod@upr.edu", Role.MODERATOR);
+        User companyUser = new User("scope@example.test", passwordEncoder.encode(TEST_PASSWORD),
+                com.colegioconnect.accounts.entity.AccountType.EXTERNAL_ORGANIZATION);
+        companyUser.setEmailVerified(true);
+        userRepository.saveAndFlush(companyUser);
+        Organization first = organization("First", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
+        Organization second = organization("Second", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
+        Organization pending = organization("Pending", OrgType.EXTERNAL_COMPANY, ApprovalStatus.PENDING);
+        MockHttpSession session = login(mod);
+        assign(session, companyUser.getId(), "COMPANY", pending.getId()).andExpect(status().isConflict());
+        assign(session, mod.getId(), "COMPANY", first.getId()).andExpect(status().isBadRequest());
+        assign(session, companyUser.getId(), "COMPANY", first.getId()).andExpect(status().isCreated());
+        assign(session, companyUser.getId(), "COMPANY", second.getId()).andExpect(status().isCreated());
+        UUID id = roleAssignmentRepository.findByUserId(companyUser.getId()).stream()
+                .filter(a -> a.getOrganization().getId().equals(first.getId())).findFirst().orElseThrow().getId();
+        mockMvc.perform(delete("/api/admin/role-assignments/{id}", id).session(session).with(csrf()))
+                .andExpect(status().isNoContent());
+        assertThat(roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationId(
+                companyUser.getId(), Role.COMPANY, first.getId())).isFalse();
+        assertThat(roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationId(
+                companyUser.getId(), Role.COMPANY, second.getId())).isTrue();
+    }
+
+    @Test
+    void revokedModeratorSessionCannotRemoveTheRemainingModerator() throws Exception {
+        User actor = activeVerifiedUser("former@upr.edu", Role.MODERATOR);
+        User remaining = activeVerifiedUser("remaining@upr.edu", Role.MODERATOR);
+        MockHttpSession session = login(actor);
+        roleAssignmentRepository.deleteAll(roleAssignmentRepository.findByUserId(actor.getId()));
+        UUID id = roleAssignmentRepository.findByUserId(remaining.getId()).getFirst().getId();
+        mockMvc.perform(delete("/api/admin/role-assignments/{id}", id).session(session).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(roleAssignmentRepository.existsById(id)).isTrue();
+        mockMvc.perform(get("/api/admin/users").param("email", remaining.getEmail()).session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void moderatorSearchesExactEmailWithMinimalPagedResponse() throws Exception {
+        User moderator = activeVerifiedUser("search.moderator@upr.edu", Role.MODERATOR);
+        User target = activeVerifiedUser("search.target@upr.edu", Role.STUDENT);
+        Organization office = organization("Search office", OrgType.UPRM_OFFICE, ApprovalStatus.APPROVED);
+        assign(target, Role.INSTITUTIONAL, office);
+        MockHttpSession session = login(moderator, status().isOk());
+
+        String body = mockMvc.perform(get("/api/admin/users?email=SEARCH.TARGET@UPR.EDU&page=0&size=1")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(target.getId().toString()))
+                .andExpect(jsonPath("$.items[0].email").value(target.getEmail()))
+                .andExpect(jsonPath("$.items[0].accountType").value("UPRM_MEMBER"))
+                .andExpect(jsonPath("$.items[0].status").value("ACTIVE"))
+                .andExpect(jsonPath("$.items[0].roles[0]").value("INSTITUTIONAL"))
+                .andExpect(jsonPath("$.items[0].roles[1]").value("STUDENT"))
+                .andExpect(jsonPath("$.items[0].roleAssignments.length()").value(2))
+                .andExpect(jsonPath("$.items[0].roleAssignments[0].organizationId")
+                        .value(office.getId().toString()))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("passwordHash", "verificationCode", "session", "emailVerified");
+
+        mockMvc.perform(get("/api/admin/users?email=search.target@upr.edu&page=1&size=1")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(get("/api/admin/users?email=x&size=101").session(session))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/admin/users?email=x").session(session))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void competingRevocationsKeepOneEligibleModerator() throws Exception {
+        User first = activeVerifiedUser("first.concurrent@upr.edu", Role.MODERATOR);
+        User second = activeVerifiedUser("second.concurrent@upr.edu", Role.MODERATOR);
+        UUID firstGrant = roleAssignmentRepository.findByUserId(first.getId()).getFirst().getId();
+        UUID secondGrant = roleAssignmentRepository.findByUserId(second.getId()).getFirst().getId();
+        CountDownLatch start = new CountDownLatch(1);
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var a = workers.submit(() -> revokeAfter(start, first.getId(), secondGrant));
+            var b = workers.submit(() -> revokeAfter(start, second.getId(), firstGrant));
+            start.countDown();
+            assertThat(List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(204, 403);
+        }
+        assertThat(roleAssignmentRepository.count()).isEqualTo(1);
+        assertThat(auditEventRepository.count()).isEqualTo(1);
+    }
+
+    private int revokeAfter(CountDownLatch start, UUID actor, UUID assignment) throws Exception {
+        if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timed out waiting for start");
+        try {
+            roleService.revoke(actor, assignment);
+            return 204;
+        } catch (ResponseStatusException e) {
+            return e.getStatusCode().value();
+        }
     }
 
     // ---- Helpers ----

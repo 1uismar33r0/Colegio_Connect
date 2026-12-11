@@ -45,7 +45,7 @@ public class OfficeOverviewService {
                 rs.getLong("published"), rs.getLong("new_responses"), rs.getLong("drafts")));
         List<OfficeRecentItem> recent = jdbc.query("""
                 WITH recent AS (
-                    SELECT id, title, opportunity_type,
+                    SELECT id, title, opportunity_type, trust_label,
                            CASE WHEN status = 'PUBLISHED' AND closes_at <= CURRENT_TIMESTAMP
                                 THEN 'CLOSED' ELSE status END AS status,
                            created_at
@@ -55,7 +55,7 @@ public class OfficeOverviewService {
                      ORDER BY created_at DESC, id DESC
                      LIMIT 10
                 )
-                SELECT recent.id, recent.title, recent.opportunity_type, recent.status,
+                SELECT recent.id, recent.title, recent.opportunity_type, recent.trust_label, recent.status,
                        CASE WHEN recent.status = 'DRAFT' THEN NULL
                             ELSE (SELECT count(*) FROM listing_responses response
                                    WHERE response.listing_id = recent.id
@@ -67,6 +67,7 @@ public class OfficeOverviewService {
                 """, parameters, (rs, rowNumber) -> new OfficeRecentItem(
                 rs.getObject("id", UUID.class), rs.getString("title"),
                 OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
+                TrustLabel.valueOf(rs.getString("trust_label")).label(),
                 rs.getObject("new_responses") == null ? null : rs.getLong("new_responses"),
                 OfficeListingStatus.valueOf(rs.getString("status"))));
         return new OfficeOverviewResponse(stats, recent);

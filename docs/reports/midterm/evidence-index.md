@@ -1,8 +1,16 @@
 # Midterm report evidence index
 
+**Hosted staging follow-up (2026-11-10 local / 2026-11-11 UTC):** The separate Issue #4 branch is now live on Render at `3852e2a`; see [hosted deployment evidence](render-deployment-evidence.md) and [TE-16](../../testing/test-evidence.md#te-16). A single allowlisted account completed Resend sandbox verification and login, and a built-in first-moderator grant was logged. This is branch-only functional evidence; general signup, performance, recovery and team acceptance remain open. Earlier rows below retain their dated snapshot meaning.
+
 **Updated / evidence observed: 2026-11-10.** Coordinator: Luis; Gabriel and Cristian supply their engineering evidence. This is a preparation index, not the submitted report. Current implementation baseline: [status](../../project/status.md); exact requirements: [traceability](../../project/traceability.md).
 
 ## Confirmed course instructions and provenance
+
+**December 8 end-to-end moderation evidence.** [TE-21](../../testing/test-evidence.md#te-21) records a local Chrome/PostgreSQL run of the #37/#39 listing and account decisions with zero organizations.
+
+**December 8 report moderation evidence.** The local #37/#72 branch exercises the report-to-hide path for I9, including the discovery result and the SYSTEM audit record. [TE-20](../../testing/test-evidence.md#te-20) identifies the tested revision. The end-to-end moderator decision screen belongs to #39.
+
+**December 8 lifecycle evidence.** The local #19/#61 implementation supplies persisted Figure 4 transitions and administrative audit coverage. Use the [verification record](../../testing/test-evidence.md#te-16) for its revision, exercised paths and integration limits.
 
 **November 10 dashboard note:** The main-based Issue #122 backend [contract](../../roles/dashboard-api-contract.md) and [TE-15](../../testing/test-evidence.md#te-15) are branch-local read API evidence. Luis's latest `47f3420` student, office, and company pages still mock data in component tests; his moderator administration pages use the existing typed main endpoints. The database foundations and a green build are not evidence of working publication, student response, or measured performance. Keep the progress report's implementation and result claims bounded to observed runs.
 
@@ -46,14 +54,15 @@ The following is a proposed organization within 15–20 pages; headings/page all
 
 Luis should obtain the actual proposal evaluation/review from Moodle, email or the advisor and retain the source/date. Record each real comment in the following fields: comment ID; exact comment or faithful linked excerpt; source/date; responsible developer; response; changed issue/file/figure; verification; unresolved item; reviewer confirmation. Until obtained, report explicitly that review-response preparation is blocked on receiving the feedback, not that there were no comments.
 
-## Legitimate preliminary measurements to collect
+## Preliminary measurement status
 
-These are planned experiments, not completed tests. Use synthetic data and record date, exact SHA/image, host CPU/RAM/OS, tool/version, procedure, repetitions/sample count, raw result location, and limitations.
+This table contains both planned experiments and completed preliminary measurements. Each row states its current status and limitations. For every future measurement, use synthetic data and record the date, exact SHA/image, host CPU/RAM/OS, tool/version, procedure, repetitions/sample count, evidence location, and limitations.
 
 | Measurement | What it can support | What it cannot establish | Owner / dependency |
 | --- | --- | --- | --- |
 | Java container build time/image size; cold startup to health; idle and peak startup memory/CPU | Infrastructure progress and initial hosting sizing | Discovery latency, production capacity or I3 | Gabriel; working Docker and stable baseline |
 | Fresh PostgreSQL 18 migration duration and JPA startup with controlled DB | Database integration progress when #88 actually runs | Authentication, privacy or representative application load | Cristian + Gabriel; integrated #88/#89 |
+| Three isolated PostgreSQL restart trials with fresh authenticated login and stable data signature | Preliminary local recovery behavior for Issue #44 and I16; [TE-10](../../testing/test-evidence.md#te-10) | Hosted backup restoration, host/storage failure, representative production data, or final I16 acceptance | Gabriel completed local rehearsal; Cristian reviews backend/data method and Luis can use the resulting recovery contract |
 | Small repeatable health/OpenAPI request sample with disclosed latency/error counts | Endpoint smoke baseline and method demonstration | I3's 5,000 listings/1,000 users/50 orgs/25-VU discovery workload | Gabriel; clearly label low-load infrastructure smoke test |
 | CI duration, executed test count and reproducible pass/failure results | Build/test automation evidence | 20-scenario I13 acceptance or negative-authorization I6 coverage | Gabriel; capture run links, SHAs and logs |
 | Wireframe walkthrough / API contract review | Design progress and integration readiness | Usability I17 or WCAG 2.2 AA I15 acceptance | Luis + Cristian; label design review, not user study |
@@ -62,6 +71,20 @@ When discovery exists, collect real k6 results for the full documented workload 
 
 ## Evidence preservation and report gate
 
+**Render staging preparation (November 10 local):** [the deployment evidence record](render-deployment-evidence.md) links the local combined-image, PostgreSQL 18, private Mailpit and HTTP checks in [TE-16](../../testing/test-evidence.md#te-16). It explicitly marks the public URL, hosted HTTPS/browser checks, final PR review and Render provisioning as unavailable. Its suggested Section 8.1 wording is for team review only; it is not a deployed-app claim.
+
 Preserve run URLs, source SHAs and a sanitized summary promptly; downloadable CI artifacts/logs may expire. Store only intentional redacted screenshots/reports with date/SHA and clear captions. Exclude tokens, private student information, credentials and live database URLs. A screenshot must show the actual system/run, not a reconstruction.
 
 Before submission, all three members should confirm their contributions, actual review responses, implemented/proposed diagram labels, indicator limitations, report length/date, working repository/webpage access, and every claimed result's evidence. A1 makes the report assembleable; it does not make the midterm report complete or prove milestone acceptance.
+
+### Issue #2/#27 CI trigger coverage
+
+The [engineering record](../../gabriel/ci-cd/issue-2-ci-trigger-coverage.md) documents the branch change, verification and remaining acceptance criteria.
+
+### Frontend Compose verification
+
+The [engineering record](../../gabriel/infrastructure/frontend-compose.md) documents the branch change, verification and remaining acceptance criteria.
+
+### PostgreSQL recovery rehearsal
+
+The [engineering record](../../gabriel/reliability/issue-44-recovery-rehearsal.md) documents the branch change, verification and remaining acceptance criteria.

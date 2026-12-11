@@ -3,6 +3,7 @@ import { Notice } from '../../components/Notice'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import {
   EmptyState,
+  ListingSourceLabel,
   PageHeading,
   Panel,
   StatTile,
@@ -18,7 +19,7 @@ const APPROVAL_LABEL: Record<ApprovalStatus, string> = {
   REJECTED: 'Not approved',
 }
 
-const PENDING_NOTE_ID = 'company-pending-note'
+import { Publishing } from './Publishing'
 
 export function OrgDashboard() {
   return (
@@ -26,24 +27,20 @@ export function OrgDashboard() {
       <PageHeading
         title="Organization dashboard"
         description="Share opportunities and manage student interest."
-        action={
-          <button type="button" disabled aria-describedby={PENDING_NOTE_ID}>
-            + Post an opportunity
-          </button>
-        }
       />
-      <p id={PENDING_NOTE_ID} className="hint">
-        Posting opportunities opens with the publisher screens (#20) once your organization is
-        approved.
-      </p>
 
       <OrganizationScope
         kind="organization"
         load={getCompanyDashboard}
         loadingLabel="Loading your organization dashboard…"
       >
-        {({ stats, active, attention }) => (
+        {({ stats, active, attention }, refresh) => (
           <>
+            {stats.approvalStatus === 'APPROVED' ? (
+              <Publishing refreshDashboard={refresh} />
+            ) : (
+              <button disabled>+ Post an opportunity</button>
+            )}
             {stats.approvalStatus === 'PENDING' && (
               <Notice>
                 Your organization is waiting for administrator approval. You can view this
@@ -56,6 +53,8 @@ export function OrgDashboard() {
                 think this is a mistake.
               </Notice>
             )}
+
+            {stats.decisionReason && <p>Decision reason: {stats.decisionReason}</p>}
 
             <StatTiles label="Organization summary">
               <StatTile label="Active listings" value={twoDigits(stats.activeListings)} />
@@ -73,6 +72,7 @@ export function OrgDashboard() {
                       <li key={l.id} className="row">
                         <div>
                           <strong>{l.title}</strong>
+                          <ListingSourceLabel label={l.sourceLabel} />
                           <span className="hint">
                             {l.type} · Closes{' '}
                             <time dateTime={l.closesAt}>{shortDate(l.closesAt)}</time>

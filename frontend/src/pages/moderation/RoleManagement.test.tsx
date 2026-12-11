@@ -104,17 +104,18 @@ describe('Accounts: role management (/api/admin/role-assignments)', () => {
     )
   })
 
-  it('assigns an institutional role with an organization', async () => {
+  it.each(['INSTITUTIONAL', 'COMPANY'] as const)('assigns a scoped %s role', async (role) => {
     const api = mockAdminApi({ getRoleAssignments: async () => [] })
     renderAccounts(`?userId=${ADMIN_IDS.member}`)
     const form = await screen.findByRole('form', { name: 'Assign a role' })
 
+    await userEvent.selectOptions(within(form).getByLabelText('Role'), role)
     await userEvent.type(within(form).getByLabelText(/^Organization ID/), ADMIN_IDS.office)
     await userEvent.click(within(form).getByRole('button', { name: 'Assign role' }))
 
     expect(api.assignRole).toHaveBeenCalledWith({
       userId: ADMIN_IDS.member,
-      role: 'INSTITUTIONAL',
+      role,
       organizationId: ADMIN_IDS.office,
     })
     expect(await screen.findByRole('status')).toHaveTextContent('Role assigned.')

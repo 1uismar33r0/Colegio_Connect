@@ -10,6 +10,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { FormField } from '../../components/FormField'
 import { Notice } from '../../components/Notice'
 import { EmptyState, PageHeading, Panel } from '../../components/PagePieces'
+import { AccountRestrictions } from './AccountRestrictions'
 
 const ROLE_LABEL: Record<Role, string> = {
   STUDENT: 'Student',
@@ -21,11 +22,7 @@ const ROLE_LABEL: Record<Role, string> = {
 const isAssignable = (role: Role | undefined): role is AssignableRole =>
   (ASSIGNABLE_ROLES as readonly string[]).includes(role ?? '')
 
-/**
- * Wireframe "Accounts": assign and revoke INSTITUTIONAL and MODERATOR roles through
- * /api/admin/role-assignments (#10). The API has no user search yet, so accounts are looked up by
- * user ID; the audit log links here with ?userId=.
- */
+/** Moderator role administration using the assignment-ID API. */
 export function RoleManagement() {
   const [params, setParams] = useSearchParams()
   const userId = params.get('userId') ?? ''
@@ -35,10 +32,11 @@ export function RoleManagement() {
     <>
       <PageHeading
         title="Accounts"
-        description="Assign and revoke office and administrator roles."
+        description="Manage office, company and moderator role assignments."
       />
       <UserLookup key={userId} initial={userId} onFind={(id) => setParams({ userId: id })} />
       {validUserId && <UserRoles key={validUserId} userId={validUserId} />}
+      {validUserId && <AccountRestrictions key={'restriction-' + validUserId} id={validUserId} />}
     </>
   )
 }
@@ -71,7 +69,7 @@ function UserLookup({ initial, onFind }: { initial: string; onFind: (id: string)
         label="User ID"
         name="userId"
         defaultValue={initial}
-        hint="Copy it from the audit log. Searching by email is not available yet."
+        hint="Enter the account’s user ID from the audit log."
         autoComplete="off"
         spellCheck={false}
         error={error}
@@ -216,14 +214,14 @@ function AssignForm({ userId, onAssigned }: { userId: string; onAssigned: () => 
     const organizationId = String(new FormData(form).get('organizationId') ?? '').trim()
 
     void run(async () => {
-      if (role === 'INSTITUTIONAL') {
+      if (role !== 'MODERATOR') {
         const problem = uuidError(organizationId, 'organization ID')
         if (problem) throw new ValidationFailure({ organizationId: problem })
       }
       await assignRole({
         userId,
         role,
-        organizationId: role === 'INSTITUTIONAL' ? organizationId.toLowerCase() : undefined,
+        organizationId: role !== 'MODERATOR' ? organizationId.toLowerCase() : undefined,
       })
       form.reset()
       onAssigned()
@@ -249,11 +247,15 @@ function AssignForm({ userId, onAssigned }: { userId: string; onAssigned: () => 
             ))}
           </select>
         </div>
-        {role === 'INSTITUTIONAL' && (
+        {role !== 'MODERATOR' && (
           <FormField
             label="Organization ID"
             name="organizationId"
-            hint="The UPRM office or department this role belongs to."
+            hint={
+              role === 'COMPANY'
+                ? 'The approved external company for this membership.'
+                : 'The UPRM office or department this role belongs to.'
+            }
             autoComplete="off"
             spellCheck={false}
             required
@@ -261,8 +263,8 @@ function AssignForm({ userId, onAssigned }: { userId: string; onAssigned: () => 
           />
         )}
         <p className="hint">
-          Only verified @upr.edu accounts can receive these roles. Student and company roles are not
-          assigned here.
+          Institutional and moderator roles require a verified UPRM account. Company membership
+          requires a verified external account and an approved company.
         </p>
         <button type="submit" aria-disabled={busy}>
           {busy ? 'Assigning…' : 'Assign role'}

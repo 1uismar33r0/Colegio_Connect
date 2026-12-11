@@ -6,6 +6,6 @@ import com.colegioconnect.organizations.entity.Role;
 
 import jakarta.validation.constraints.NotNull;
 
-// organizationId is required for INSTITUTIONAL and must be empty for MODERATOR
+// Scoped roles require an organization. MODERATOR is global.
 public record RoleAssignmentRequest(@NotNull UUID userId, @NotNull Role role, UUID organizationId) {
 }

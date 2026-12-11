@@ -86,6 +86,7 @@ class CompanyDashboardIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.stats.responses").value(1))
                 .andExpect(jsonPath("$.active.length()").value(1))
                 .andExpect(jsonPath("$.active[0].id").value(active.toString()))
+                .andExpect(jsonPath("$.active[0].sourceLabel").value("Approved external company"))
                 .andExpect(jsonPath("$.active[0].responses").value(1))
                 .andExpect(jsonPath("$.attention.newResponses").value(1))
                 .andReturn().getResponse().getContentAsString();
@@ -166,7 +167,7 @@ class CompanyDashboardIntegrationTest extends NegativeAuthorizationTestHarness {
         Instant now = Instant.now();
         jdbc.update("INSERT INTO listings (id, publisher_user_id, organization_id, title, "
                         + "summary, opportunity_type, trust_label, status, posted_at, closes_at) "
-                        + "VALUES (?, ?, ?, ?, 'Synthetic summary', 'JOB', 'VERIFIED_UPRM_INSTITUTION', ?, ?, ?)",
+                        + "VALUES (?, ?, ?, ?, 'Synthetic summary', 'JOB', 'APPROVED_EXTERNAL_COMPANY', ?, ?, ?)",
                 id, publisher.getId(), organization.getId(), title, status,
                 "DRAFT".equals(status) ? null : Timestamp.from(now.minusSeconds(60)),
                 Timestamp.from(now.plusSeconds(86400L * closingDays)));
