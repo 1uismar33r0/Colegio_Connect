@@ -82,7 +82,7 @@ Writes that depend on another account take row locks in this order:
 2. **Account and role rows** (`FOR SHARE`). If a suspension or role revocation commits first, the eligibility check sees it and the action is denied. If the action gets its shared lock first, the suspension or revocation waits until the action finishes.
 3. **Application row** (`FOR UPDATE`), when the action changes an application.
 
-Request contact locks the application row before it rechecks the student, but it already holds the listing lock, so no other application write for that listing can run in between. Withdraw changes only the student's own application, so it skips the listing lock and goes straight to steps 2 and 3. It coordinates with contact requests through the application row: both take `FOR UPDATE` on the same application, so a withdrawal and a contact request for that application run one after the other. New writes in this area should follow the same order.
+Request contact locks the application row before it rechecks the student, but it already holds the listing lock, so other operations that lock the same listing must wait. Withdraw changes only the student's own application, so it skips the listing lock and goes straight to steps 2 and 3. It coordinates with contact requests through the application row: both take `FOR UPDATE` on the same application, so a withdrawal and a contact request for that application run one after the other. New writes in this area should follow the same order.
 
 ### Accepted exceptions
 
@@ -91,7 +91,7 @@ Two services repeat a shared check inside their own SQL instead of calling `Auth
 - `ApplicationService` checks the student with the same rules as `canActAsStudent`.
 - `ListingReportService` checks for an active, verified account.
 
-They do this on purpose. The SQL uses `FOR SHARE` row locks in the same transaction (see the lock order above), so a role revocation or suspension that happens at the same time is seen before the write. A plain `@authz` call can't hold that lock. The rules are the same as the shared checks. If a shared rule changes, these two queries must change too.
+They do this on purpose. The eligibility check and the protected write share a transaction. Step 2 above describes how a concurrent suspension or revocation is ordered. A plain `@authz` call can't hold that lock. The rules are the same as the shared checks. If a shared rule changes, these two queries must change too.
 
 ## Matrix
 
