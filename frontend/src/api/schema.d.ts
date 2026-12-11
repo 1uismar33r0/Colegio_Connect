@@ -4,6 +4,86 @@
  */
 
 export interface paths {
+    "/api/student/application-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["profile"];
+        put: operations["profile_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["edit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/applications/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/applications/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/{listing}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/listings/{listingId}/reports": {
         parameters: {
             query?: never;
@@ -18,6 +98,54 @@ export interface paths {
          * @description The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.
          */
         post: operations["reportListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants/{id}/request-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["transition"];
         delete?: never;
         options?: never;
         head?: never;
@@ -152,6 +280,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/student/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/activity": {
         parameters: {
             query?: never;
@@ -161,6 +305,22 @@ export interface paths {
         };
         /** Current student's saved and active response counts */
         get: operations["current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/listings/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["details"];
         put?: never;
         post?: never;
         delete?: never;
@@ -198,6 +358,38 @@ export interface paths {
         };
         /** Institutional overview for a selected authorized organization */
         get: operations["current_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["applicants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/listings/{listing}/applicants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["applicant"];
         put?: never;
         post?: never;
         delete?: never;
@@ -331,8 +523,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Fields: {
+            /** @enum {string} */
+            studyArea?: "ENGINEERING" | "SCIENCE" | "BUSINESS" | "HUMANITIES" | "AGRICULTURE" | "OTHER";
+            /** @enum {string} */
+            studyLevel?: "UNDERGRADUATE" | "GRADUATE";
+        };
+        Draft: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            category: "JOB" | "INTERNSHIP" | "COOP" | "CAPSTONE";
+            categoryDetail: string;
+            /** Format: date-time */
+            deadline: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        Answer: {
+            /** @enum {string} */
+            decision: "ACCEPT" | "DECLINE";
+            email?: string;
+        };
         ReportRequest: {
             reason: string;
+        };
+        Offer: {
+            email: string;
         };
         VerifyRequest: {
             /** Format: email */
@@ -343,10 +560,15 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        Company: {
+            name: string;
+            description: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
             password: string;
+            company?: components["schemas"]["Company"];
         };
         LoginRequest: {
             /** Format: email */
@@ -402,11 +624,36 @@ export interface components {
             status: "ACTIVE" | "SUSPENDED";
             reviewRequired: boolean;
         };
+        Receipt: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            listingId?: string;
+            title?: string;
+            organization?: string;
+            status?: string;
+            studyArea?: string;
+            studyLevel?: string;
+            introduction?: string;
+            companyEmail?: string;
+            studentEmail?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+        };
         StudentActivityResponse: {
             /** Format: int64 */
             activeResponses: number;
             /** Format: int64 */
             saved: number;
+        };
+        Detail: {
+            title?: string;
+            summary?: string;
+            /** @enum {string} */
+            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail?: string;
+            /** Format: date-time */
+            deadline?: string;
         };
         FeedItem: {
             /** Format: uuid */
@@ -443,6 +690,21 @@ export interface components {
             /** Format: int64 */
             drafts: number;
         };
+        Entry: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            summary?: string;
+            /** @enum {string} */
+            category?: "JOB" | "INTERNSHIP" | "COOP" | "RESEARCH_POSITION" | "RESEARCH_PARTICIPATION" | "CAPSTONE";
+            categoryDetail?: string;
+            /** Format: date-time */
+            deadline?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: int64 */
+            version?: number;
+        };
         CompanyActiveItem: {
             /** Format: uuid */
             id: string;
@@ -470,6 +732,7 @@ export interface components {
             responses: number;
             /** @enum {string} */
             approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+            decisionReason?: string | null;
         };
         ReviewQueueItem: {
             /** Format: uuid */
@@ -485,6 +748,7 @@ export interface components {
              * @description Unknown for legacy organization records without a UUIDv7 timestamp
              */
             receivedAt: string | null;
+            description?: string | null;
         };
         ReviewQueueResponse: {
             stats: components["schemas"]["ReviewQueueStats"];
@@ -581,6 +845,142 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Fields"];
+                };
+            };
+        };
+    };
+    profile_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fields"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answer"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fields"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     reportListing: {
         parameters: {
             query?: never;
@@ -602,6 +1002,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    mine: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: {
+                organizationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Offer"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    transition: {
+        parameters: {
+            query?: {
+                deadline?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                action: "SUBMIT" | "REOPEN" | "CLOSE" | "RENEW";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+                };
             };
         };
     };
@@ -861,6 +1359,26 @@ export interface operations {
             };
         };
     };
+    mine_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
     current: {
         parameters: {
             query?: never;
@@ -877,6 +1395,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StudentActivityResponse"];
+                };
+            };
+        };
+    };
+    details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Detail"];
                 };
             };
         };
@@ -933,6 +1473,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OfficeOverviewResponse"];
+                };
+            };
+        };
+    };
+    applicants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
+    applicant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };

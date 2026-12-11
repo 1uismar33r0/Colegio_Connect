@@ -13,7 +13,7 @@ type Props<T> = {
   kind: string
   load: (organizationId?: string) => Promise<T>
   loadingLabel: string
-  children: (data: T) => ReactNode
+  children: (data: T, refresh: () => void) => ReactNode
 }
 
 /**
@@ -83,7 +83,7 @@ function ScopedData<T>({
         </p>
       )}
       <AsyncContent result={result} loadingLabel={loadingLabel}>
-        {children}
+        {(data) => children(data, result.reload)}
       </AsyncContent>
     </>
   )

@@ -107,6 +107,8 @@ describe('Register', () => {
     const user = userEvent.setup()
 
     await user.tab()
+    expect(screen.getByRole('combobox', { name: 'Account type' })).toHaveFocus()
+    await user.tab()
     expect(screen.getByLabelText(/^Email/)).toHaveFocus()
     await user.keyboard('kb@upr.edu')
     await user.tab()

@@ -526,9 +526,7 @@ Sources: [canonical #16](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US3, US4, I6. Proposal mapping: **O2, O3; I6, I8; US3–US4; Figures 2–3**.
 
-Engineering state: **Verified on branch for the approval backend slice**. Acceptance note: a synthetic pending-company queue and atomic approval/rejection with an audit row are locally verified; registration, real applicant data, moderator UI, decision notifications, publishing denial, teammate review, and merge remain pending. Location: [PR #119](https://github.com/1uismar33r0/Colegio_Connect/pull/119) branch after local consolidation of former stacked [PR #120](https://github.com/1uismar33r0/Colegio_Connect/pull/120), code commits `d43afff`, `a8981f9`, and `fcd9224`.
-
-Evidence / blockers (apply to every AC below): [TE-12](../testing/test-evidence.md#te-12) and Gabriel's [Issue #16 engineering record](../gabriel/security/issue-16-company-decision.md). V5 follows audit V4; the November 10 combined branch passed 64 backend tests and an isolated V1–V3-to-V5 preservation test. AC2 is locally demonstrated for this decision operation but not yet accepted; AC1 cannot pass without publishing and its authorization tests.
+Engineering state: **Verified on branch** for registration, organization decisions and server-side publishing denial. Location: local `gabriel/issue-16-company-registration`, building on merged PR #119 and the unified moderation queue at `dab2ced`. AC2 was exercised in Chrome and PostgreSQL. AC1 still needs #18/#20 for creation and publication through the website. See [TE-22](../testing/test-evidence.md#te-22) for revision, handoff, dependencies and pending teammate review.
 
 Exact source description shared by both issues:
 
@@ -582,9 +580,7 @@ Sources: [canonical #18](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5, I1, Figure 2 block B. Proposal mapping: **O1; I1; US5; Figure 2 block B**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
@@ -639,9 +635,7 @@ Sources: [canonical #20](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5. Proposal mapping: **O1; I1; US5; Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for company authoring. Location: local `gabriel/company-publishing` at `dbb802d`. See [TE-23](../testing/test-evidence.md#te-23) for the tested company categories, server authorization, browser rehearsal, and outstanding non-company acceptance and review.
 
 Exact source description shared by both issues:
 
@@ -829,9 +823,7 @@ Sources: [canonical #31](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US8, I7, I10. Proposal mapping: **O2, O4; I7, I10; US8; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 
@@ -856,9 +848,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 

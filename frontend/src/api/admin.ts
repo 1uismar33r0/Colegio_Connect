@@ -52,3 +52,6 @@ export const assignRole = (body: RoleAssignmentRequest) =>
 
 export const revokeRole = (id: string) =>
   unwrap(api.DELETE('/api/admin/role-assignments/{id}', { params: { path: { id } } }))
+
+export const decideCompany = (id: string, body: Schemas['CompanyDecisionRequest']) =>
+  unwrap(api.POST('/api/admin/organizations/{id}/decision', { params: { path: { id } }, body }))

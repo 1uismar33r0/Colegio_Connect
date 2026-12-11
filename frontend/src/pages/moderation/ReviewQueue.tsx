@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { getReviewQueue } from '../../api/admin'
+import { decideCompany, getReviewQueue } from '../../api/admin'
 import { useApiData } from '../../api/useApiData'
 import { AsyncContent } from '../../components/AsyncContent'
 import {
@@ -15,10 +15,16 @@ import { twoDigits } from '../format'
 import { ListingReview } from './ListingReview'
 import { Notice } from '../../components/Notice'
 
-const PENDING_NOTE_ID = 'review-pending-note'
-
 export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }) {
   const [page, setPage] = useState(0)
+  const [company, setCompany] = useState<{
+    id: string
+    name: string
+    email: string
+    description?: string | null
+  }>()
+  const [busy, setBusy] = useState(false)
+  const [reason, setReason] = useState('')
   const [selected, setSelected] = useState<string>()
   const [notice, setNotice] = useState<string>()
   const opener = useRef<HTMLButtonElement>(null)
@@ -31,9 +37,43 @@ export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }
         title={reportedOnly ? 'Reports' : 'Review queue'}
         description="Triage submissions and keep the community safe."
       />
-      <p id={PENDING_NOTE_ID} className="hint">
-        Company applications are handled by the company approval screens (#16).
-      </p>
+      {company && (
+        <Panel title={company.name} headingId="company-review-title">
+          <p>{company.email}</p>
+          <p>{company.description}</p>
+          <label>
+            Decision reason (required for rejection)
+            <textarea maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          {(['APPROVED', 'REJECTED'] as const).map((decision) => (
+            <button
+              key={decision}
+              disabled={busy || (decision === 'REJECTED' && !reason.trim())}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await decideCompany(company.id, { decision, reason: reason.trim() })
+                  setNotice(company.name + (decision === 'APPROVED' ? ' approved.' : ' rejected.'))
+                  setCompany(undefined)
+                  setPage(0)
+                  queue.reload()
+                } catch {
+                  setNotice(
+                    'Company decision could not be recorded. Reload to check its current status.',
+                  )
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              {decision === 'APPROVED' ? 'Approve company' : 'Reject company'}
+            </button>
+          ))}
+          <button disabled={busy} onClick={() => setCompany(undefined)}>
+            Cancel
+          </button>
+        </Panel>
+      )}
       {notice && <Notice>{notice}</Notice>}
       {selected && (
         <ListingReview
@@ -97,14 +137,23 @@ export function ReviewQueue({ reportedOnly = false }: { reportedOnly?: boolean }
                             <button
                               type="button"
                               className="secondary small"
-                              disabled={item.reason === 'NEW_ORGANIZATION'}
-                              aria-describedby={
-                                item.reason === 'NEW_ORGANIZATION' ? PENDING_NOTE_ID : undefined
-                              }
+                              disabled={busy}
                               onClick={(event) => {
                                 opener.current = event.currentTarget
                                 setNotice(undefined)
-                                setSelected(item.id)
+                                if (item.reason === 'NEW_ORGANIZATION') {
+                                  setSelected(undefined)
+                                  setReason('')
+                                  setCompany({
+                                    id: item.id,
+                                    name: item.submission,
+                                    email: item.submittedBy,
+                                    description: item.description,
+                                  })
+                                } else {
+                                  setCompany(undefined)
+                                  setSelected(item.id)
+                                }
                               }}
                               aria-label={`Review ${item.submission}`}
                             >

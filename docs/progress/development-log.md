@@ -37,6 +37,12 @@ Reconstructed and last updated **2026-11-10** using the [status checkpoint](../p
 | 2026-12-08 | Gabriel’s local #37/#72 branch, assisted by Codex | Implemented the [report threshold and clearance rule](../listings/reporting.md#auto-hide-proposal). | [TE-20](../testing/test-evidence.md#te-20) covers the third report, competing writes, transaction rollback and discovery. | Teammate review of policy v1, #39 decision UI and packaging. |
 | 2026-12-08 | Gabriel's #39/#73 branch, assisted by Codex | Connected the [moderation workflow](../listings/moderation.md) to #37 and ran the zero-office Chrome journey. | [TE-21](../testing/test-evidence.md#te-21) | Team review of combined change, LIMITED permissions and hosted CI. |
 
+| 2026-12-09 | Gabriel?s local #16/#55 branch, assisted by Codex | Connected company registration, verified ownership, moderator decisions and decision notifications on the shared moderation stack. | [TE-22](../testing/test-evidence.md#te-22) | Authorization review, CI and publisher screens. |
+
+| 2026-12-09 | Local company publishing branch, assisted by Codex | Connected the #16 company dashboard to drafts, lifecycle submission and discoverable listing details (#18/#59, #20/#62). | [TE-23](../testing/test-evidence.md#te-23) | Cristian and Luis review category fields and authorization; faculty/office and research authoring remain open. |
+
+| 2026-12-09 | Local application prototype, assisted by Codex | Implemented and rehearsed selected-field internship applications, publisher review and ordinary contact decisions (#31/#69 and #33/#70). | [TE-24](../testing/test-evidence.md#te-24) | Product decision and human authorization/contact-release review unassigned. |
+
 ## Adding an entry
 
 Add one material event with its actual date (or explicitly labeled observation date), contributor, canonical issue/alias when useful, PR/commit, change, linked verification, and remaining work. Link to an existing test/incident/decision record instead of copying it. Record failures and unresolved dependencies as carefully as successes. Never infer effort from commit count or backdate reconstructed notes.

@@ -116,6 +116,17 @@ public class DiscoveryFeedService {
                         rs.getString("summary"), tags(rs.getArray("tags"))));
     }
 
+    public record Detail(String title, String summary, OpportunityType category, String categoryDetail, Instant deadline) {}
+
+    public Detail details(UUID id) {
+        return jdbc.query("SELECT l.title,l.summary,l.opportunity_type,l.category_detail,l.closes_at " + DISCOVERABLE + " AND l.id=:id",
+                new MapSqlParameterSource("id",id).addValue("now",java.sql.Timestamp.from(clock.instant())),
+                (r,n) -> new Detail(r.getString("title"), r.getString("summary"),
+                    OpportunityType.valueOf(r.getString("opportunity_type")), r.getString("category_detail"),
+                    r.getTimestamp("closes_at").toInstant())).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     boolean isDiscoverable(UUID listingId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 " + DISCOVERABLE + " AND l.id = :id)",

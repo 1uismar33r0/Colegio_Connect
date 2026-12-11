@@ -18,14 +18,18 @@ import com.colegioconnect.listings.ReviewQueueResponse.*;
 public class ReviewQueueService {
     private static final String QUEUE = """
             WITH queue AS (
-                SELECT id, name AS submission, name AS submitted_by, NULL AS trust_label,
-                       'NEW_ORGANIZATION' AS reason, review_received_at AS received_at
-                  FROM organizations WHERE org_type = 'EXTERNAL_COMPANY' AND approval_status = 'PENDING'
+                SELECT org.id, org.name AS submission, coalesce(u.email, org.name) AS submitted_by, NULL AS trust_label,
+                       'NEW_ORGANIZATION' AS reason, review_received_at AS received_at, details.description
+                  FROM organizations org
+                  LEFT JOIN company_application_owners owner ON owner.organization_id = org.id
+                  LEFT JOIN users u ON u.id = owner.user_id
+                  LEFT JOIN company_registration_details details ON details.organization_id = org.id
+                  WHERE org_type = 'EXTERNAL_COMPANY' AND approval_status = 'PENDING'
                 UNION ALL
                 SELECT l.id, l.title, coalesce(o.name, t.name), l.trust_label,
                        CASE WHEN reports.latest IS NOT NULL THEN 'REPORTED_LISTING'
                             WHEN l.status = 'HIDDEN' THEN 'HELD_LISTING' ELSE 'PENDING_LISTING' END,
-                       coalesce(reports.latest, l.created_at)
+                       coalesce(reports.latest, l.created_at), NULL
                   FROM listings l
                   LEFT JOIN organizations o ON o.id=l.organization_id
                   LEFT JOIN capstone_teams t ON t.id=l.capstone_team_id
@@ -57,7 +61,7 @@ public class ReviewQueueService {
                     var received = rs.getObject("received_at", OffsetDateTime.class);
                     return new ReviewQueueItem(rs.getObject("id", UUID.class), rs.getString("submission"),
                             rs.getString("submitted_by"), label == null ? null : TrustLabel.valueOf(label).label(),
-                            ReviewReason.valueOf(rs.getString("reason")), received == null ? null : received.toInstant());
+                            ReviewReason.valueOf(rs.getString("reason")), received == null ? null : received.toInstant(), rs.getString("description"));
                 });
         return new ReviewQueueResponse(stats, items);
     }

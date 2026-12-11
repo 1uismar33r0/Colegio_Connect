@@ -1,5 +1,6 @@
 package com.colegioconnect.notifications;
 
+import org.springframework.transaction.event.TransactionalEventListener;
 import java.time.Duration;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,6 +27,27 @@ public class NotificationService {
 
     public void sendVerificationCode(String email, String code, Duration lifetime) {
         deliver("verification-code", EmailTemplates.verificationCode(email, code, lifetime));
+    }
+
+    @TransactionalEventListener
+    public void companyDecision(CompanyDecisionNotice notice) {
+        String body = notice.organization() + " registration: " + notice.decision()
+                + (notice.reason() == null ? "" : "\nReason: " + notice.reason());
+        try {
+            deliver("company-decision", new EmailMessage(notice.email(), "Colegio Connect company decision", body));
+        } catch (EmailDeliveryException ignored) {
+            // Delivery was logged. The owner can also read the decision on the dashboard.
+        }
+    }
+
+    @TransactionalEventListener
+    public void applicationChanged(ApplicationNotice notice) {
+        try {
+            deliver("application-update", new EmailMessage(notice.recipient(), "Colegio Connect application update",
+                    "Sign in to Colegio Connect to view your application updates."));
+        } catch (EmailDeliveryException ignored) {
+            // The dashboard is authoritative. The delivery adapter logs a masked failure.
+        }
     }
 
     private void deliver(String template, EmailMessage message) {

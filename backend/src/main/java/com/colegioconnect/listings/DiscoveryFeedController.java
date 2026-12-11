@@ -24,6 +24,11 @@ public class DiscoveryFeedController {
         this.feed = feed;
     }
 
+    @GetMapping("/{id}/details")
+    public DiscoveryFeedService.Detail details(@org.springframework.web.bind.annotation.PathVariable UUID id) {
+        return feed.details(id);
+    }
+
     @GetMapping("/feed")
     @Operation(summary = "Discover published opportunities",
             description = "Filters currently eligible, published, unexpired listings. "

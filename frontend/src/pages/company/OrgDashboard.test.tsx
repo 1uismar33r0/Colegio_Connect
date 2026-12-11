@@ -74,11 +74,10 @@ describe('External organization Dashboard', () => {
     expect(tiles).toHaveTextContent('Not approved')
   })
 
-  it('disables posting until the publisher screens exist', () => {
+  it('opens a draft form for an approved company', async () => {
     renderDashboard()
-    const post = screen.getByRole('button', { name: '+ Post an opportunity' })
-    expect(post).toBeDisabled()
-    expect(post).toHaveAccessibleDescription(/publisher screens \(#20\)/)
+    await userEvent.click(await screen.findByRole('button', { name: '+ Post an opportunity' }))
+    expect(screen.getByRole('heading', { name: 'New opportunity' })).toBeVisible()
   })
 
   it('shows the loading state', () => {
