@@ -1,8 +1,9 @@
+import { RoleShell, type RoleSection } from '../../components/RoleShell'
 import { useAuth } from '../../auth/useAuth'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { companyCategories } from '../company/companyCategories'
 import { Apply } from './Applications'
-import { Link, useSearchParams } from 'react-router'
+import { Link, matchPath, Navigate, useLocation, useSearchParams } from 'react-router'
 import { uuidError } from '../../api/ids'
 import { FEED_PAGE_SIZE, OPPORTUNITY_CATEGORIES, SOURCE_LABELS } from '../../api/listingOptions'
 import { ApiError } from '../../api/problem'
@@ -28,6 +29,15 @@ import { FILTER_NAMES, readDiscoverQuery, writeDiscoverQuery } from './discoverQ
 import { ReportListingDialog } from './ReportListingDialog'
 
 const PENDING_NOTE_ID = 'discover-pending-note'
+
+export function StudentAreaShell({ label, sections }: { label: string; sections: RoleSection[] }) {
+  const { roles } = useAuth()
+  const { pathname } = useLocation()
+  if (roles.includes('STUDENT')) return <RoleShell label={label} sections={sections} />
+  const personalPage = sections.slice(1).some((section) => matchPath(section.to, pathname))
+  if (personalPage) return <Navigate to="/student" replace />
+  return <RoleShell label={label} sections={sections.slice(0, 1)} />
+}
 
 export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
   const { roles } = useAuth()

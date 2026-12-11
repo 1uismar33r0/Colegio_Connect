@@ -1232,6 +1232,85 @@
         }
       }
     },
+    "/api/admin/companies": {
+      "get": {
+        "tags": [
+          "company-oversight-controller"
+        ],
+        "operationId": "companies",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanySummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/companies/{id}/listings": {
+      "get": {
+        "tags": [
+          "company-oversight-controller"
+        ],
+        "operationId": "listings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyListingSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/audit-events": {
       "get": {
         "tags": [
@@ -2383,6 +2462,50 @@
           "contributedToHold",
           "receivedAt",
           "text"
+        ]
+      },
+      "CompanySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status"
+        ]
+      },
+      "CompanyListingSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reviewable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "reviewable",
+          "status",
+          "title"
         ]
       },
       "AuditEventResponse": {

@@ -42,6 +42,26 @@ class CompanyDashboardIntegrationTest extends NegativeAuthorizationTestHarness {
     }
 
     @Test
+    void moderatorSeesCompanyListingSummariesWithoutRepresentativeAccess() throws Exception {
+        var company = organization("Oversight company", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
+        var member = user(UserStatus.ACTIVE);
+        assign(member, Role.COMPANY, company);
+        var moderator = user(UserStatus.ACTIVE);
+        assign(moderator, Role.MODERATOR, null);
+        listing(member, company, "Submitted", "IN_REVIEW", 7);
+        listing(member, company, "Private draft", "DRAFT", 7);
+        var session = login(moderator, status().isOk());
+        mockMvc.perform(get("/api/admin/companies").session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].name").value("Oversight company"));
+        var route = "/api/admin/companies/" + company.getId() + "/listings";
+        mockMvc.perform(get(route).session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].title").value("Submitted"))
+                .andExpect(jsonPath("$[0].reviewable").value(true));
+        mockMvc.perform(get(route).session(login(member, status().isOk()))).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/company/dashboard").session(session)).andExpect(status().isForbidden());
+    }
+
+    @Test
     void authorizedCompanyGetsEmptyPersistedDashboard() throws Exception {
         var company = organization("Approved company", OrgType.EXTERNAL_COMPANY,
                 ApprovalStatus.APPROVED);
