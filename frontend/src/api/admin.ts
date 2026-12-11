@@ -55,3 +55,11 @@ export const revokeRole = (id: string) =>
 
 export const decideCompany = (id: string, body: Schemas['CompanyDecisionRequest']) =>
   unwrap(api.POST('/api/admin/organizations/{id}/decision', { params: { path: { id } }, body }))
+
+export const getCompanySummaries = (page: number) =>
+  unwrap(api.GET('/api/admin/companies', { params: { query: { page } } }))
+
+export const getCompanyListingSummaries = (id: string, page: number) =>
+  unwrap(
+    api.GET('/api/admin/companies/{id}/listings', { params: { path: { id }, query: { page } } }),
+  )
