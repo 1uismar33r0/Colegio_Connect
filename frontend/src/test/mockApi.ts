@@ -129,6 +129,27 @@ export const ADMIN_IDS = {
 } as const
 
 export const adminFixtures = {
+  reviewQueue: {
+    stats: { awaitingReview: 2, pendingVerification: 1, reportedListings: 1 },
+    items: [
+      {
+        id: ADMIN_IDS.pendingCompany,
+        submission: 'Green Block Network',
+        submittedBy: 'Green Block Network',
+        sourceLabel: null,
+        reason: 'NEW_ORGANIZATION',
+        receivedAt: null,
+      },
+      {
+        id: fixtures.feed[2].id,
+        submission: fixtures.feed[2].title,
+        submittedBy: fixtures.feed[2].source,
+        sourceLabel: fixtures.feed[2].sourceLabel,
+        reason: 'REPORTED_LISTING',
+        receivedAt: '2026-12-08T15:00:00Z',
+      },
+    ],
+  } satisfies Awaited<ReturnType<typeof adminApi.getReviewQueue>>,
   pendingCompanies: {
     items: [
       { id: ADMIN_IDS.pendingCompany, name: 'Green Block Network', approvalStatus: 'PENDING' },
@@ -186,7 +207,13 @@ export const adminFixtures = {
 
 type AdminApi = Pick<
   typeof adminApi,
-  'getPendingCompanies' | 'getAuditEvents' | 'getRoleAssignments' | 'assignRole' | 'revokeRole'
+  | 'getReviewQueue'
+  | 'getRestrictions'
+  | 'getPendingCompanies'
+  | 'getAuditEvents'
+  | 'getRoleAssignments'
+  | 'assignRole'
+  | 'revokeRole'
 >
 type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 
@@ -194,6 +221,13 @@ type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 export function mockAdminApi(overrides: AdminOverrides = {}) {
   const defaults: Required<AdminOverrides> = {
     getPendingCompanies: async () => adminFixtures.pendingCompanies,
+    getRestrictions: async () => ({ status: 'ACTIVE', reviewRequired: false }),
+    getReviewQueue: async (_page, reportedOnly) => ({
+      ...adminFixtures.reviewQueue,
+      items: adminFixtures.reviewQueue.items.filter(
+        (item) => !reportedOnly || item.reason === 'REPORTED_LISTING',
+      ),
+    }),
     getAuditEvents: async () => adminFixtures.auditEvents,
     getRoleAssignments: async () => adminFixtures.memberRoles,
     assignRole: async (body) => ({ id: '0190dddd-0000-7000-8000-0000000000ff', ...body }),
@@ -226,6 +260,7 @@ export const pending = (): Promise<never> => new Promise(() => {})
 export function mockRoleApi(overrides: Overrides = {}) {
   const defaults: Required<Overrides> = {
     getStudentFeed: async () => fixtures.feed,
+    reportListing: async () => undefined,
     getStudentActivity: async () => fixtures.activity,
     getOfficeOverview: async () => fixtures.officeOverview,
     getCompanyDashboard: async () => fixtures.companyDashboard,

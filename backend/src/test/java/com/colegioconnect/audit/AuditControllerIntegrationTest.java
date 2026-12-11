@@ -76,6 +76,8 @@ class AuditControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].actorId").value(moderator.getId().toString()))
+                .andExpect(jsonPath("$.items[0].actorKind").value("USER"))
+                .andExpect(jsonPath("$.items[0].reportCause").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.items[0].action").value("ROLE_ASSIGNED"))
                 .andExpect(jsonPath("$.items[0].targetType").value("USER"))
                 .andExpect(jsonPath("$.items[0].targetId").value(targetId.toString()))

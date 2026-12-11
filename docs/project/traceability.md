@@ -905,13 +905,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #37 / alias #72: Reporting: users report suspicious listings
 
-Sources: [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) and [alias #72](https://github.com/1uismar33r0/Colegio_Connect/issues/72); both open. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+On December 8, 2026, [canonical #37](https://github.com/1uismar33r0/Colegio_Connect/issues/37) was open and unassigned. Historical alias #72 returned HTTP 410. Gabriel leads, with Luis supporting end-to-end tests and Cristian supporting role checks per Table 17.
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US10, Figure 2 block B. Proposal mapping: **O3; I8, I9; US10; Figure 2 block B, Figure 4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for #37 intake, report-driven hiding, audit and service-level clearance. Code location: local `gabriel/issue-37-report-intake`, based on PR #140 head `c5250f4`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 has local HTTP, PostgreSQL and audit evidence in [TE-20](../testing/test-evidence.md#te-20), following the [intake and queue evidence](../testing/test-evidence.md#te-19). The [v1 threshold and attribution](../listings/reporting.md#auto-hide-proposal) require teammate review. The [#39 Chrome journey](../testing/test-evidence.md#te-21) exercises the moderator UI on the combined local branch. Hosted CI and integration remain pending.
 
 Exact source description shared by both issues:
 
@@ -931,13 +931,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #39 / alias #73: Moderation tools: review queue, hide/remove/clear, account restrictions
 
-Sources: [canonical #39](https://github.com/1uismar33r0/Colegio_Connect/issues/39) and [alias #73](https://github.com/1uismar33r0/Colegio_Connect/issues/73); both open. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources: [canonical #39](https://github.com/1uismar33r0/Colegio_Connect/issues/39) and [alias #73](https://github.com/1uismar33r0/Colegio_Connect/issues/73); canonical issue open on December 8, 2026. Historical #73 was unavailable in the live GitHub lookup. Lead: **Gabriel**. Support: Luis (end-to-end tests), Cristian (role checks), per Table 17 moderation/audit/recovery group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US11, I8, I9. Proposal mapping: **O3; I8, I9; US11; Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for the [defined moderator actions](../listings/moderation.md). Code location: local `gabriel/issue-39-moderation`, based on #37 head `7b5e310`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+[TE-21](../testing/test-evidence.md#te-21) exercises AC1 with zero organizations and checks AC2 for every action taken. Project-wide I8 acceptance, the LIMITED capability matrix, teammate review and hosted CI remain pending.
 
 Exact source description shared by both issues:
 

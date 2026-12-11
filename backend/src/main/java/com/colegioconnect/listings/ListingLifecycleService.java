@@ -4,17 +4,20 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.colegioconnect.audit.AuditService;
 import com.colegioconnect.audit.AuditAction;
 import com.colegioconnect.audit.AuditTargetType;
+import com.colegioconnect.audit.ReportThresholdCause;
 import com.colegioconnect.security.AuthorizationPolicy;
 
 @Service
@@ -73,13 +76,35 @@ public class ListingLifecycleService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a moderation action.");
         }
         ListingStatus result = apply(listing, action.transition, listing.deadline());
+        if (action == ListingModeration.CLEAR) {
+            jdbc.update("""
+                    UPDATE listing_reports SET status = 'CLEARED'
+                     WHERE listing_id = ? AND status = 'OPEN' AND hold_event_id IS NOT NULL
+                    """, listingId);
+        }
         if (affectsCompany && action == ListingModeration.APPROVE) trust.creditApproval(listing);
         if (action == ListingModeration.REMOVE) {
+            jdbc.update("UPDATE listing_reports SET status = 'RESOLVED' WHERE listing_id = ? AND status = 'OPEN'", listingId);
             if (affectsCompany) trust.resetCompany(listing.organizationId());
             trust.flagForConfirmedViolation(listing.publisherId());
         }
-        audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
+        UUID eventId = audit.record(actorId, action.auditAction, AuditTargetType.LISTING, listingId);
+        if (action == ListingModeration.HIDE) {
+            jdbc.update("UPDATE listing_reports SET hold_event_id = ? WHERE listing_id = ? AND status = 'OPEN'",
+                    eventId, listingId);
+        }
         return result;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    Optional<LifecycleListing> lockForDecision(UUID listingId) {
+        return findAndLock(listingId, null);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    UUID hideForReports(LifecycleListing listing, ReportThresholdCause cause) {
+        apply(listing, ListingTransition.HIDE, listing.deadline());
+        return audit.recordAutomaticHide(listing.id(), cause);
     }
 
     public void clearPosterFlag(UUID actorId, UUID posterId) {
@@ -145,6 +170,12 @@ public class ListingLifecycleService {
     }
 
     private LifecycleListing lock(UUID listingId, UUID requiredPublisher) {
+        return findAndLock(listingId, requiredPublisher)
+                .orElseThrow(() -> requiredPublisher != null ? denied()
+                        : new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found."));
+    }
+
+    private Optional<LifecycleListing> findAndLock(UUID listingId, UUID requiredPublisher) {
         return jdbc.query("""
                 SELECT id, publisher_user_id, organization_id, capstone_team_id, trust_label,
                        opportunity_type, status, closes_at FROM listings
@@ -157,9 +188,7 @@ public class ListingLifecycleService {
                             OpportunityType.valueOf(rs.getString("opportunity_type")),
                             ListingStatus.valueOf(rs.getString("status")),
                             closesAt == null ? null : closesAt.toInstant());
-                }, listingId, requiredPublisher, requiredPublisher).stream().findFirst()
-                .orElseThrow(() -> requiredPublisher != null ? denied()
-                        : new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found."));
+                }, listingId, requiredPublisher, requiredPublisher).stream().findFirst();
     }
 
     private void requireEligiblePublisher(LifecycleListing listing) {

@@ -31,6 +31,24 @@ import com.colegioconnect.organizations.entity.Role;
 @Import({TestcontainersConfiguration.class, ListingLifecycleFixtures.FixedTime.class})
 class ListingLifecycleConcurrencyIntegrationTest extends ListingLifecycleFixtures {
     @Autowired TransactionTemplate transactions;
+    @Autowired ListingReportService reports;
+
+    @Test
+    void manualHideWaitingForThresholdDecisionCannotCreateASecondHide() {
+        UUID id = listing(student(), "PUBLISHED", "CAPSTONE", FUTURE);
+        UUID moderator = activeVerifiedUser("mod@upr.edu", Role.MODERATOR).getId();
+        UUID third = activeVerifiedUser("three@upr.edu").getId();
+        reports.receive(activeVerifiedUser("one@upr.edu").getId(), id, "One");
+        reports.receive(activeVerifiedUser("two@upr.edu").getId(), id, "Two");
+        assertThatThrownBy(() -> whileLocked(() -> reports.receive(third, id, "Three"),
+                () -> lifecycle.moderate(moderator, id, ListingModeration.HIDE), () -> {}))
+                .isInstanceOfSatisfying(ExecutionException.class, error ->
+                        assertThat(error.getCause()).isInstanceOfSatisfying(ResponseStatusException.class,
+                                conflict -> assertThat(conflict.getStatusCode()).isEqualTo(HttpStatus.CONFLICT)));
+        assertThat(jdbc.queryForList("SELECT action FROM audit_log WHERE target_id=?", String.class, id))
+                .containsExactly("LISTING_AUTO_HIDDEN");
+        assertThat(state(id)).isEqualTo("HIDDEN");
+    }
 
     @Test
     void waitingExpirySweepRechecksDeadlineAfterOwnerRenews() throws Exception {

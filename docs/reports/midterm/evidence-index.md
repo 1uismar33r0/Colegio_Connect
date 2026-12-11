@@ -4,6 +4,10 @@
 
 ## Confirmed course instructions and provenance
 
+**December 8 end-to-end moderation evidence.** [TE-21](../../testing/test-evidence.md#te-21) records a local Chrome/PostgreSQL run of the #37/#39 listing and account decisions with zero organizations.
+
+**December 8 report moderation evidence.** The local #37/#72 branch exercises the report-to-hide path for I9, including the discovery result and the SYSTEM audit record. [TE-20](../../testing/test-evidence.md#te-20) identifies the tested revision. The end-to-end moderator decision screen belongs to #39.
+
 **December 8 lifecycle evidence.** The local #19/#61 implementation supplies persisted Figure 4 transitions and administrative audit coverage. Use the [verification record](../../testing/test-evidence.md#te-16) for its revision, exercised paths and integration limits.
 
 **November 10 dashboard note:** The main-based Issue #122 backend [contract](../../roles/dashboard-api-contract.md) and [TE-15](../../testing/test-evidence.md#te-15) are branch-local read API evidence. Luis's latest `47f3420` student, office, and company pages still mock data in component tests; his moderator administration pages use the existing typed main endpoints. The database foundations and a green build are not evidence of working publication, student response, or measured performance. Keep the progress report's implementation and result claims bounded to observed runs.

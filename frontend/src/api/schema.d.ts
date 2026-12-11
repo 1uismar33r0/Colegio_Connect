@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/listings/{listingId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a discoverable listing
+         * @description The signed-in verified account may report a listing once. A valid retry acknowledges the original report without changing its reason or reopening it.
+         */
+        post: operations["reportListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/verify": {
         parameters: {
             query?: never;
@@ -94,6 +114,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/listings/{id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewListing"];
+        put?: never;
+        post: operations["decideListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountRestrictions"];
+        put?: never;
+        post: operations["changeRestriction"];
         delete?: never;
         options?: never;
         head?: never;
@@ -211,7 +263,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Review pending companies and reported listings
+         * Review pending companies, submissions, holds and reported listings
          * @description Pending verification counts pending company profile checks in the existing approval queue. Results are paged and ordered by persisted receipt time and ID.
          */
         get: operations["find_1"];
@@ -279,6 +331,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ReportRequest: {
+            reason: string;
+        };
         VerifyRequest: {
             /** Format: email */
             email: string;
@@ -328,6 +383,24 @@ export interface components {
             /** @enum {string} */
             decision: "PENDING" | "APPROVED" | "REJECTED";
             reason?: string;
+        };
+        ListingDecision: {
+            /** @enum {string} */
+            action: "APPROVE" | "REJECT" | "HIDE" | "CLEAR" | "REMOVE";
+            revision: string;
+        };
+        DecisionResult: {
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+        };
+        RestrictionRequest: {
+            /** @enum {string} */
+            action: "SUSPEND" | "CLEAR_POSTER_FLAG";
+        };
+        AccountRestrictions: {
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+            reviewRequired: boolean;
         };
         StudentActivityResponse: {
             /** Format: int64 */
@@ -406,7 +479,7 @@ export interface components {
             /** @description Listing source label, null for company applications */
             sourceLabel: string | null;
             /** @enum {string} */
-            reason: "NEW_ORGANIZATION" | "REPORTED_LISTING";
+            reason: "NEW_ORGANIZATION" | "REPORTED_LISTING" | "PENDING_LISTING" | "HELD_LISTING";
             /**
              * Format: date-time
              * @description Unknown for legacy organization records without a UUIDv7 timestamp
@@ -443,19 +516,40 @@ export interface components {
             /** @enum {string} */
             approvalStatus?: "PENDING" | "APPROVED" | "REJECTED";
         };
+        ModerationCase: {
+            title: string;
+            summary: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: uuid */
+            publisherId: string;
+            /** Format: date-time */
+            closesAt?: string | null;
+            reports: components["schemas"]["ReportReason"][];
+            revision: string;
+        };
+        ReportReason: {
+            text: string;
+            /** Format: date-time */
+            receivedAt: string;
+            contributedToHold: boolean;
+        };
         AuditEventResponse: {
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
-            actorId?: string;
+            actorId?: string | null;
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            actorKind?: "USER" | "SYSTEM";
+            /** @enum {string} */
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
             targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */
             targetId?: string;
             /** Format: date-time */
             occurredAt?: string;
+            reportCause?: components["schemas"]["ReportThresholdCause"];
         };
         AuditPageResponse: {
             items?: components["schemas"]["AuditEventResponse"][];
@@ -468,6 +562,16 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        ReportThresholdCause: {
+            /** Format: uuid */
+            triggeringReportId?: string;
+            /** Format: int32 */
+            qualifyingCount?: number;
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            policyVersion?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -477,6 +581,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    reportListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     verify: {
         parameters: {
             query?: never;
@@ -637,6 +765,102 @@ export interface operations {
             };
         };
     };
+    reviewListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModerationCase"];
+                };
+            };
+        };
+    };
+    decideListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DecisionResult"];
+                };
+            };
+        };
+    };
+    accountRestrictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
+            };
+        };
+    };
+    changeRestriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AccountRestrictions"];
+                };
+            };
+        };
+    };
     current: {
         parameters: {
             query?: never;
@@ -778,6 +1002,7 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
+                reportedOnly?: boolean;
             };
             header?: never;
             path?: never;

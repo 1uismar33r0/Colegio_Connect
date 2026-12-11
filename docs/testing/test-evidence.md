@@ -6,6 +6,72 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-21"></a>
+
+### TE-21 — Moderator decisions in Chrome with zero offices (#37/#72 and #39/#73)
+
+December 8, 2026. Local implementation `274fcc743616d7475caa221bd14b195ab51c03ff` on `gabriel/issue-39-moderation` starts at verified #37 head `7b5e310`. Live #39 was open with no comments or assignee. PR #140 was open at `c5250f4` with no submitted reviews. Fetched main was `0397d98`. The [moderation contract](../listings/moderation.md) records the defined restrictions and outstanding LIMITED decision.
+
+| Directory | Procedure on Windows | Result on tested code |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ModerationCaseIntegrationTest,ReviewQueueIntegrationTest,ListingReportIntegrationTest,ListingLifecycle*Test,Audit*IntegrationTest,FlywayUpgradeIntegrationTest,DiscoveryFeedIntegrationTest' package` | 130/130 passed. Covers stale decisions, authorization, CSRF, duplicate suspension, forced audit rollback, V13 upgrade, report concurrency, expired clearance and company/poster trust. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 223/223 passed with Java 25.0.5.1+2 and PostgreSQL 18.6 Testcontainers. Zero errors, failures or skips. |
+| frontend | `npm.cmd test -- src/pages/moderation/ReviewQueue.test.tsx src/pages/moderation/RoleManagement.test.tsx src/pages/moderation/AuditLog.test.tsx src/pages/student/StudentDiscover.test.tsx` | 52/52 passed across four files. The case UI asks for fresh confirmation after a 409 and displays the returned CLOSED state. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | Passed on Node 24.16.0/npm 11.13.0. Full suite 186/186 across 20 files. Strict `prettier --check .` also passed on the frontend bytes committed to Git. |
+| frontend | `npm.cmd run api:fetch` from the verified JAR, then `npm.cmd run api:gen` | OpenAPI 3.1.0 contains 19 paths. Preserved the localhost:8080 example after fetching on an ephemeral port. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed. |
+| repository root | `.\scripts\testing\moderation-chrome.ps1` | Headless Google Chrome 158.0.8127.108, real backend and PostgreSQL 18.6, zero organizations before and after the run. Ten expected audit records matched ten actual events. |
+
+**Reproduction.** Build the JAR with the Maven command above and install the frontend dependencies (`npm.cmd ci` from `frontend`). Set JAVA_HOME to Java 25, CHROME_PATH to the Chrome executable, and PLAYWRIGHT_CORE to an installed Playwright Core module (1.64.1 in this run). The [launcher](../../scripts/testing/moderation-chrome.ps1) creates a disposable database and loopback servers. The [browser test](../../scripts/testing/moderation-chrome.mjs) seeds five synthetic accounts, one student team and three listings. It moves one hidden listing’s deadline into the past to exercise expiry. Reports, listing decisions and account changes go through the UI.
+
+**Observed outcomes.** Approve returned PUBLISHED for one listing and reject returned REJECTED for another. Two reports left a published listing visible and the third hid it. Clearing the first hold returned PUBLISHED, restored discovery and resolved exactly three reports. The original poster’s separate report stayed open. Clearing the expired hold returned CLOSED and kept it out of discovery. The moderator then manually hid and removed the first listing. Removal resolved its remaining report and flagged the poster. The moderator cleared that flag and separately suspended the account. An established session received HTTP 403 and a new login returned ACCOUNT_SUSPENDED.
+
+Both automatic holds had one SYSTEM event each, with the correct triggering report, count, threshold, policy version and time. All eight human decisions had the expected moderator UUID, target, action and time. Audit counts describe the exercised workflow. Team review, hosted CI and project-wide I8 acceptance are pending.
+
+On the starting revision, the new backend tests found the missing pending queue item and missing moderator endpoints. The frontend test found the listing Review button disabled. The first Chrome run exposed an ambiguous test locator when two listing dialogs were mounted. Scoping it to the open dialog fixed the driver; the final run used a fresh database.
+
+<a id="te-20"></a>
+
+### TE-20 — Third report, automatic hide and moderator clearance (#37/#72)
+
+December 8, 2026. Tested implementation `442cf6abfac228ff133e0590dde1e3519e85e6d5` on local `gabriel/issue-37-report-intake` follows the intake baseline `f110c3f`. The [v1 rule for teammate review](../listings/reporting.md#auto-hide-proposal) defines qualifying reports, clearance and audit attribution. The [earlier browser run](#te-19) covers the intake dialog and queue on its recorded revision.
+
+| Directory | Command | Result |
+| --- | --- | --- |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ListingLifecycle*Test,AuditControllerIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,DashboardOpenApiIntegrationTest,FlywayUpgradeIntegrationTest' package` | 124/124 passed. Includes the #17 trust and #19 expired-clearance regressions, lock contention and the V12 upgrade. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 219/219 passed, zero failures, errors or skips. Windows, Java 25.0.5.1+2, PostgreSQL 18.6 via Testcontainers. |
+| frontend | `npm.cmd run api:fetch`, `npm.cmd run api:gen` | Exported OpenAPI 3.1.0 (17 paths) from the verified JAR against a disposable database. Normalized the temporary port to the existing localhost:8080 example. Regeneration matched the committed types. |
+| frontend | `npm.cmd test -- src/pages/moderation/AuditLog.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/student/StudentDiscover.test.tsx` | 37/37 passed across three files, including the System attribution in the existing audit view. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed on Node 24.16.0 and npm 11.13.0. Full suite 185/185 across 20 files. |
+
+Before implementation, three new backend cases failed on the intake baseline. The listing stayed published after the third report, both competing reporters succeeded, and the forced audit failure never triggered. The new audit-view test also failed to find the automatic action label.
+
+With two qualifying reports the feed still returned the listing. The third hid it immediately. A retry retained the original report. Competing third and fourth submissions returned 204 and 404 with one automatic audit event. Manual hide waiting behind an automatic hide returned 409. The audit API exposed the listing, SYSTEM actor, triggering report, count, threshold, policy version and timestamp.
+
+A database constraint forced the automatic audit insert to fail. The third report and status change rolled back, the listing stayed discoverable, and a retry succeeded. A forced clearance audit failure also rolled back report resolution. Successful clearance restored visibility on a current listing and resolved only the participating reports. Three fresh reporters could trigger a later hold. The trusted company still published directly during the hold. A separate confirmed removal reset its credit and flagged the poster.
+
+Verification is local. The #39 moderator decision UI, teammate review and hosted CI remain pending.
+
+<a id="te-19"></a>
+
+### TE-19 — Report intake, retries and moderator delivery (#37/#72)
+
+December 8, 2026. Local implementation `1c9d022d10f6d1aadbc18e62b041b8240b739f03` on `gabriel/issue-37-report-intake`. From the live [PR #140](https://github.com/1uismar33r0/Colegio_Connect/pull/140) head `c5250f472aed9a4c9d71ac638514407f9128efb9`, its four checks were successful and it remained open. Fetched main was `0397d98`. The [#37 contract](../listings/reporting.md) records the policy search and approval question.
+
+| Directory | Procedure on Windows | Result |
+| --- | --- | --- |
+| backend | On the prior implementation, `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest' test` | All three report tests failed on the missing endpoint. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress '-Dtest=ListingReportIntegrationTest,ReviewQueueIntegrationTest,DiscoveryFeedIntegrationTest,ListingLifecycle*Test,DashboardOpenApiIntegrationTest' test` | 109/109 passed on Temurin 25.0.5.1+2 with PostgreSQL 18.6 Testcontainers. |
+| backend | `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify` | 215/215 passed, zero failures, errors or skips. |
+| frontend | `npm.cmd test -- src/pages/student/StudentDiscover.test.tsx src/pages/moderation/ReviewQueue.test.tsx src/pages/roleAccess.test.tsx src/api/roleData.test.ts` | 58/58 passed. Initial dialog and general-user navigation tests failed before implementation. jsdom tests emulate native dialog opening and closing. Chrome results are below. |
+| frontend | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run format:check -- --end-of-line auto` | All passed with Node 24.16.0 and npm 11.13.0. Full suite 184/184 across 20 files. |
+| frontend | `npm.cmd run api:fetch` against the packaged backend and a disposable PostgreSQL database, then `npm.cmd run api:gen` | OpenAPI 3.1.0, 17 paths. Normalized the ephemeral server address to the existing localhost:8080 snapshot example. Repeated generation and `git diff --exit-code -- src/api/schema.d.ts` passed against the implementation commit. |
+
+Concurrent HTTP requests from the same verified user and another user produced two distinct report rows and one moderator queue item. Valid retries preserved the original reason, including after a listing was hidden and its report marked CLEARED. Coverage includes CSRF, anonymous, suspended and unverified accounts, invalid reasons, unknown listings, expiry, drafts and publisher-role loss. Tests assert that open reports leave listings discoverable and preserve reporter privacy in the queue.
+
+**Browser verification.** Playwright Core 1.64.1 drove headless Chrome 158.0.8127.108 against Vite, the packaged backend and an isolated PostgreSQL 18.6 database with a student-team listing and zero offices. A verified account with no role followed **Browse listings**, opened the native modal, and pressed Escape. Focus returned to the report button. Submitting, refreshing and submitting a different reason produced two HTTP 204 responses. SQL verified exactly one OPEN row with the first reason. A separate moderator session saw the listing and its verified team label on both queue routes. The browser driver was installed under Temp. The backend, frontend and database were stopped after the run.
+
+Automatic hiding, its cause-bearing audit event, post-hide discovery exclusion, and the full I9 moderation journey await the [team decision](../listings/reporting.md#auto-hide-proposal) and #39. This branch has local verification only.
+
 <a id="te-18"></a>
 
 ### TE-18 — Approved company trust and combined lifecycle verification
