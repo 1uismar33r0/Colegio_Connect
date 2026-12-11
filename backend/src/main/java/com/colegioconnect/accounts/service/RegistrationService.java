@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,21 +44,30 @@ public class RegistrationService {
     private final ApplicationEventPublisher events;
     private final JdbcTemplate jdbc;
     private final SecureRandom random = new SecureRandom();
+    private final boolean registrationEnabled;
+    private final String allowedEmail;
 
     public RegistrationService(UserRepository userRepository,
                                EmailCodeRepository emailCodeRepository,
                                PasswordEncoder passwordEncoder,
-                               ApplicationEventPublisher events, JdbcTemplate jdbc) {
+                               ApplicationEventPublisher events, JdbcTemplate jdbc,
+                               @Value("${app.registration.enabled:true}") boolean registrationEnabled,
+                               @Value("${app.registration.allowed-email:}") String allowedEmail) {
         this.jdbc = jdbc;
         this.userRepository = userRepository;
         this.emailCodeRepository = emailCodeRepository;
         this.passwordEncoder = passwordEncoder;
         this.events = events;
+        this.registrationEnabled = registrationEnabled;
+        this.allowedEmail = allowedEmail.trim().toLowerCase();
     }
 
     @Transactional
     public void register(RegisterRequest request) {
+        requireRegistrationEnabled();
         String email = normalize(request.email());
+
+        requireAllowedEmail(email);
 
         if (request.company() == null && !email.endsWith(UPRM_DOMAIN)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -133,7 +143,10 @@ public class RegistrationService {
 
     @Transactional
     public void resend(ResendRequest request) {
-        User user = userRepository.findByEmail(normalize(request.email())).orElse(null);
+        requireRegistrationEnabled();
+        String email = normalize(request.email());
+        requireAllowedEmail(email);
+        User user = userRepository.findByEmail(email).orElse(null);
 
         // Do nothing for unknown or verified emails, so nobody can find out which emails exist
         if (user == null || user.isEmailVerified()) {
@@ -156,6 +169,20 @@ public class RegistrationService {
         }
 
         sendNewCode(user);
+    }
+
+    private void requireRegistrationEnabled() {
+        if (!registrationEnabled) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Registration is unavailable in this staging environment.");
+        }
+    }
+
+    private void requireAllowedEmail(String email) {
+        if (!allowedEmail.isEmpty() && !allowedEmail.equals(email)) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Registration is unavailable in this staging environment.");
+        }
     }
 
     private void sendNewCode(User user) {

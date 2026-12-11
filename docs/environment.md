@@ -35,7 +35,7 @@ Ports bind to `127.0.0.1` so development services are not exposed to the local n
 - Compose also supplies `SPRING_MAIL_HOST=mailpit` and `SPRING_MAIL_PORT=1025`. Outside Docker, the backend uses `localhost:1025` (Mailpit on the host).
 - Flyway is enabled and applies the versioned migrations in `backend/src/main/resources/db/migration`. The merged identity baseline begins with `V1__identity_baseline.sql`; do not modify an applied migration. Add a new versioned migration for later schema changes.
 - `app.mail.from` sets the sender address for emails (default `no-reply@colegioconnect.local`).
-- `app.mail.provider` selects the email adapter. The packaged application only contains `smtp` (the default; Mailpit in development). `fake` keeps emails in memory and exists only in test sources (`src/test/.../FakeEmailSender`), so setting it on a deployed app leaves no email sender and startup fails instead of silently discarding mail. Supporting a new vendor only takes a new `EmailSender` implementation in `notifications/`.
+- `app.mail.provider` selects the email adapter. Local Compose defaults to `smtp` (Mailpit). Render staging can select `resend` for HTTPS delivery with `APP_MAIL_PROVIDER=resend`, `APP_MAIL_FROM` on a verified domain, and `RESEND_API_KEY` stored only in Render. Missing key or sender prevents startup. `fake` exists only in test sources (`src/test/.../FakeEmailSender`) and must never be used for a deployed app.
 - Verification emails are sent after the registration or resend transaction commits (`VerificationEmailListener`). If delivery fails, the request still succeeds, an `Email delivery FAILURE` line is logged with a masked address, and the user recovers with **Resend code** after the 60 second cooldown. There is no automatic retry.
 
 
@@ -62,3 +62,7 @@ The following setup facts were rechecked against GitHub on November 4, 2026. PR 
 The local host must actually select Java 25; changing the Maven project version does not install a JDK. Docker's Java 25 build is an alternative when the engine is available. Port overrides documented above can avoid conflicts with existing services. Choose the local database password before first initialization; changing `.env` later does not reset an existing PostgreSQL volume's credentials.
 
 The October 26 baseline observations remain historical records in [test evidence](testing/test-evidence.md) and [project status](project/status.md); they are not evidence that the current branch has been retested. Hosted configuration, private networking, secrets, and recovery remain prerequisites in [deployment.md](deployment.md). Follow [AGENTS.md](../AGENTS.md) when changing setup or recording new verification.
+
+## Render staging profile (Issue #4)
+
+The isolated deployment branch adds `application-render-staging.properties`; set `SPRING_PROFILES_ACTIVE=render-staging` only in the staging image. This profile binds Spring to `PORT`, trusts the Render reverse-proxy forwarding convention, limits the database pool, disables public OpenAPI, and defaults `APP_REGISTRATION_ENABLED` to false until hosted email delivery has been verified. The existing `.env`/Compose path remains local development. See [Render staging runbook](deployment/render-staging.md) for the exact variable inventory and limits. Do not put database passwords, API keys, or populated Render values in `.env.example`.

@@ -1,5 +1,7 @@
 # Midterm report evidence index
 
+**Hosted staging follow-up (2026-11-10 local / 2026-11-11 UTC):** The separate Issue #4 branch is now live on Render at `3852e2a`; see [hosted deployment evidence](render-deployment-evidence.md) and [TE-16](../../testing/test-evidence.md#te-16). A single allowlisted account completed Resend sandbox verification and login, and a built-in first-moderator grant was logged. This is branch-only functional evidence; general signup, performance, recovery and team acceptance remain open. Earlier rows below retain their dated snapshot meaning.
+
 **Updated / evidence observed: 2026-11-10.** Coordinator: Luis; Gabriel and Cristian supply their engineering evidence. This is a preparation index, not the submitted report. Current implementation baseline: [status](../../project/status.md); exact requirements: [traceability](../../project/traceability.md).
 
 ## Confirmed course instructions and provenance
@@ -67,6 +69,8 @@ This table contains both planned experiments and completed preliminary measureme
 When discovery exists, collect real k6 results for the full documented workload and report p95 latency, server error rate, duration, dataset and environment. Until then, state the missing results and dependency honestly. Do not replace the required performance discussion with a green health endpoint.
 
 ## Evidence preservation and report gate
+
+**Render staging preparation (November 10 local):** [the deployment evidence record](render-deployment-evidence.md) links the local combined-image, PostgreSQL 18, private Mailpit and HTTP checks in [TE-16](../../testing/test-evidence.md#te-16). It explicitly marks the public URL, hosted HTTPS/browser checks, final PR review and Render provisioning as unavailable. Its suggested Section 8.1 wording is for team review only; it is not a deployed-app claim.
 
 Preserve run URLs, source SHAs and a sanitized summary promptly; downloadable CI artifacts/logs may expire. Store only intentional redacted screenshots/reports with date/SHA and clear captions. Exclude tokens, private student information, credentials and live database URLs. A screenshot must show the actual system/run, not a reconstruction.
 
