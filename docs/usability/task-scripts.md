@@ -54,6 +54,7 @@ Every task uses the synthetic seed data and the synthetic account prepared for t
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | US4 | #16 | "A company is waiting for approval. Check its request and approve it." | Signed in as the synthetic moderator; seeded pending company | Company approved; participant can find the decision afterwards | 4 min |
 | M2 | US11 | #39 | "A listing has been reported several times. Review it and hide it from students." | Seeded reported listing | Listing hidden; participant confirms the action is recorded | 4 min |
+| M3 | US2 | #10/#43 | "Give the designated test staff member the institutional role for the sample office, then check what access you granted." | Authorized moderator in an isolated session, one verified synthetic account and one named test office; facilitator records initial assignments | Correct role appears for that account and office after refresh; no other account or organization changes. Facilitator restores the initial assignment before the next session. | 4 min |
 
 ## Wrap-up questions (all participants)
 
