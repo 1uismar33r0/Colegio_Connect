@@ -1,7 +1,7 @@
 # Usability test plan (I17)
 
 **Issue:** [#46](https://github.com/1uismar33r0/Colegio_Connect/issues/46) (alias [#77](https://github.com/1uismar33r0/Colegio_Connect/issues/77)). **Sessions and results:** [#58](https://github.com/1uismar33r0/Colegio_Connect/issues/58). **Lead:** Luis. **Support:** Cristian (API), Gabriel (privacy tests), per proposal Table 17.
-**Status:** Draft, 2026-12-11. It has **not yet been reviewed with the advisor**. Luis proposed a separate peer review on December 11. No peer feedback or advisor sign-off has been recorded on this revision. Advisor review is the acceptance criterion of #46 (`TC-46-AC1`).
+**Status:** Draft, 2026-12-11. It has **not yet been reviewed with the advisor**. Before it goes to the advisor, a team member who did not write it peer-reviews it against the items in Section 6. That peer review doesn't close #46 (decision by Luis, #46 lead, 2026-12-11). No peer feedback or advisor sign-off has been recorded on this revision. Advisor review is the acceptance criterion of #46 (`TC-46-AC1`).
 
 Companion documents: [task scripts](task-scripts.md), [consent form](consent-form.md), [session record](session-record.md).
 
@@ -79,7 +79,7 @@ If a role's core tasks cannot run, postpone that role's sessions. Don't drop the
 
 ## 6. Open items for advisor review
 
-These are the decisions this plan needs from the advisor. Recording the review closes `TC-46-AC1`.
+These are the decisions this plan needs from the advisor. The peer reviewer checks the same list first. Recording the advisor review closes `TC-46-AC1`.
 
 1. **CPSHI.** Is a CPSHI determination needed for these course usability sessions before recruiting starts? Sessions use synthetic data and collect no identifying data in the repository. The course professor or UPRM CPSHI office must confirm whether a determination is required. Record the answer and source before recruiting.
 2. **Participant mix.** Is the role mix in Section 2 representative enough, including the fallback if no company representative is available?
@@ -88,7 +88,7 @@ These are the decisions this plan needs from the advisor. Recording the review c
 
 ## 7. Evidence to keep
 
-For #58, keep these: the advisor review record (date, reviewer, decision), the final scripts and consent text used, the build commit for each session, an anonymized session record per participant ([template](session-record.md)), the aggregate and per-task tables, and the issues opened from findings. Signed consent forms are kept privately by the facilitator, not in this repository.
+For #58, keep these: the peer review record (date, reviewer, changes made) and the advisor review record (date, reviewer, decision), the final scripts and consent text used, the build commit for each session, an anonymized session record per participant ([template](session-record.md)), the aggregate and per-task tables, and the issues opened from findings. Signed consent forms are kept privately by the facilitator, not in this repository.
 
 ## 8. Invitation text (draft)
 
