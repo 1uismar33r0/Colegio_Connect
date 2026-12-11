@@ -722,3 +722,26 @@ Number note: TE-13 is used on main for #11 and by open PR #123, and TE-15 by ope
   - Only Chromium was tested.
 
   The results are recorded in the [per-sprint log](accessibility/results-log.md).
+
+## Hosted discovery release on Render
+
+On December 11, 2026, Codex checked the hosted staging app at `b1231ac809f275fb1e4e6eff6eb4f4acf80eabce`. [Deployment and CI record](../deployment/render-staging.md#hosted-discovery-release-december-11-2026)
+
+| Hosted check | Observed result |
+| --- | --- |
+| HTTPS readiness | HTTP 200, `UP`. |
+| Direct navigation | Both `/listings` and `/moderation/organizations` served the SPA over HTTPS. A fresh Edge window in the moderator profile opened the Organizations URL and rendered the Colegio Connect sign-in page. |
+| Released frontend | Both routes referenced `index-D_6MpdtA.js`. SHA-256 of the downloaded script and the rehearsed local artifact matched at `f42b2147a7d89efe17b662bedcbd3174fcf94a8217eae8d2aac8a4512b6fe1eb`. |
+| Signed-out API boundary | Both `/api/auth/me` and `/api/admin/companies` returned HTTP 401. |
+| Moderator oversight | After signing in, **Moderation → Organizations** displayed **Company oversight** and “No external companies are registered.” Refresh preserved the result. **Company** displayed the same oversight screen. |
+| Moderator discovery | **Student → Discover** displayed the search form, **Open moderation queue**, and “There are no open opportunities right now.” Direct navigation to `/listings?keyword=hosted-demo&category=INTERNSHIP` selected Internship, filled in the keyword and displayed “No opportunities match these filters.” |
+| Browser Back | From the filtered listings URL, the browser opened the review queue, which showed “Nothing is waiting for review.” Back restored the exact listings URL, the keyword and the Internship selection. |
+| Company responses screen | Direct navigation to `/company/responses` under the moderator account returned company oversight and displayed no applicant information. There was no private synthetic application against which to verify record-level denial. |
+
+The hosted rehearsal stopped before submission. No external companies were registered, discovery had no published opportunities, and only a moderator account was available. An approved synthetic company representative and a synthetic student able to submit two distinct applications are needed to verify posting, approval persistence, matching student and moderator listing details, profile-field selection, both contact decisions and denial on a populated private application. The requested populated oversight and published student screenshots could not be captured on this deployment. Earlier screenshots and populated browser checks used disposable local fixtures.
+
+### Presentation account fixture verification
+
+Gabriel selected a staging-only fixture because a single registration recipient cannot create the two separate accounts. Codex verified the fixture locally with PostgreSQL 18.6 and the release migrations through V17. All four database checks passed, covering account types and login hashes, role and pending ownership, repeat execution, an identity collision, password separation and rollback after a late ownership-insert failure.
+
+A separate disposable database was migrated by the Java 25 release backend. Through its real HTTP API, both synthetic accounts signed in. The student could open the application profile. The pending representative had no roles and received 403 on the student profile. A disposable moderator approved the company with HTTP 204. At the next sign-in the representative had the Company role. The moderator received 403 on the student applications endpoint. Codex performed these checks locally. The team has yet to run the fixture on Render, so there are no hosted fixture records, demo listings, application receipts or screenshots for these steps. The [operator procedure and presentation script](../deployment/render-staging.md#preparing-the-two-presentation-accounts) document the remaining hosted work.
