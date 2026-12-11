@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.colegioconnect.TestcontainersConfiguration;
 import com.colegioconnect.accounts.entity.AccountType;
 import com.colegioconnect.accounts.entity.User;
@@ -105,7 +105,7 @@ class DiscoveryFeedIntegrationTest extends NegativeAuthorizationTestHarness {
             String body=mockMvc.perform(get("/api/listings/feed?"+test.query()).session(session))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
             List<String> actual=StreamSupport.stream(JSON.readTree(body).spliterator(),false)
-                    .map(item->item.path("id").asText()).toList();
+                    .map(item->item.path("id").asString()).toList();
             List<String> expected=Arrays.stream(test.expected()).mapToObj(n->id[n].toString()).toList();
             assertThat(actual).as(test.query()).containsExactlyElementsOf(expected);
         }
@@ -119,7 +119,7 @@ class DiscoveryFeedIntegrationTest extends NegativeAuthorizationTestHarness {
                 String body=mockMvc.perform(get("/api/listings/feed?deadlineOnOrBefore=2026-11-10").session(session))
                         .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
                 List<String> result=StreamSupport.stream(JSON.readTree(body).spliterator(),false)
-                        .map(item->item.path("id").asText()).toList();
+                        .map(item->item.path("id").asString()).toList();
                 assertThat(result).contains(id[1].toString()).doesNotContain(id[2].toString());
             } finally { TimeZone.setDefault(previous); }
         }
