@@ -79,10 +79,10 @@ Applications work only for company **internships** (`opportunity_type = 'INTERNS
 Writes that depend on another account take row locks in this order:
 
 1. **Listing row** (`FOR UPDATE`). Apply, request contact, accept/decline and report intake lock the listing first, so all of these writes for the same listing happen one at a time.
-2. **Account and role rows** (`FOR SHARE`). This makes a suspension or role revocation that commits at the same time either wait for the write or be seen by it.
+2. **Account and role rows** (`FOR SHARE`). If a suspension or role revocation commits first, the eligibility check sees it and the action is denied. If the action gets its shared lock first, the suspension or revocation waits until the action finishes.
 3. **Application row** (`FOR UPDATE`), when the action changes an application.
 
-Request contact locks the application row before it rechecks the student, but it already holds the listing lock, so no other application write for that listing can run in between. Withdraw changes only the student's own application, so it skips the listing lock and goes straight to steps 2 and 3. New writes in this area should follow the same order.
+Request contact locks the application row before it rechecks the student, but it already holds the listing lock, so no other application write for that listing can run in between. Withdraw changes only the student's own application, so it skips the listing lock and goes straight to steps 2 and 3. It coordinates with contact requests through the application row: both take `FOR UPDATE` on the same application, so a withdrawal and a contact request for that application run one after the other. New writes in this area should follow the same order.
 
 ### Accepted exceptions
 
