@@ -1,6 +1,6 @@
 # Consent to take part in a Colegio Connect usability session
 
-**Draft for advisor review (#46).** Don't use this form with participants until the advisor has reviewed it and the CPSHI question in [plan §6](plan.md#6-open-items-for-advisor-review) has been answered. The facilitator keeps signed copies privately. They are never committed to this repository.
+**Draft for peer review (#46).** Don't use this form with participants until it has been peer reviewed and the CPSHI question in [plan §6](plan.md#6-open-items-for-peer-review) has been answered. The facilitator keeps signed copies privately. They are never committed to this repository.
 
 ---
 

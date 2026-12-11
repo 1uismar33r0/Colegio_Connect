@@ -1,7 +1,7 @@
 # Usability test plan (I17)
 
 **Issue:** [#46](https://github.com/1uismar33r0/Colegio_Connect/issues/46) (alias [#77](https://github.com/1uismar33r0/Colegio_Connect/issues/77)). **Sessions and results:** [#58](https://github.com/1uismar33r0/Colegio_Connect/issues/58). **Lead:** Luis. **Support:** Cristian (API), Gabriel (privacy tests), per proposal Table 17.
-**Status:** Draft, 2026-12-11. It has **not yet been reviewed with the advisor**. That review is the only acceptance criterion of #46 (`TC-46-AC1`).
+**Status:** Draft, 2026-12-11. It has **not yet been peer reviewed**. That review, by a team member who did not write the plan, is the only acceptance criterion of #46 (`TC-46-AC1`). It replaces the advisor review named in the issue text (decision by Luis, #46 lead, 2026-12-11).
 
 Companion documents: [task scripts](task-scripts.md), [consent form](consent-form.md), [session record](session-record.md).
 
@@ -64,7 +64,7 @@ Secondary measures, recorded but not part of the I17 target: time on task, numbe
 | People | One facilitator, who reads the scripts and stays neutral, and one note-taker. |
 | Build | The deployed staging build if one exists by then (#4 hosting is still undecided). Otherwise a local Compose stack on a team laptop. The build commit is recorded for each session. |
 | Data | Synthetic only. Each participant receives a pre-created synthetic account for their role, so nobody types their own email or personal details. Synthetic listings, organizations and teams are seeded before every session and reset afterwards. Verification emails go to the synthetic mail catcher (Mailpit), never to a real inbox. |
-| Recording | No audio, video or screen recording by default. Notes are written against the participant code. If the team later wants screen recording, the consent form and this plan must change first, and the advisor must review the change. |
+| Recording | No audio, video or screen recording by default. Notes are written against the participant code. If the team later wants screen recording, the consent form and this plan must change first, and a peer must review the change. |
 | Order | Each role's tasks run in the order of its script, because later tasks depend on earlier ones. A second participant in the same role may run independent tasks in a different order to reduce learning effects. |
 
 ## 5. Readiness and pilot
@@ -77,18 +77,18 @@ Every task depends on its feature being merged and deployed. The [task scripts](
 
 If a role's core tasks cannot run, postpone that role's sessions. Don't drop the tasks from the denominator.
 
-## 6. Open items for advisor review
+## 6. Open items for peer review
 
-These are the decisions this plan needs from the advisor. Recording the review closes `TC-46-AC1`.
+These are the decisions this plan needs from the peer reviewer. Recording the review closes `TC-46-AC1`.
 
-1. **CPSHI.** Is a CPSHI determination needed for these course usability sessions before recruiting starts? Sessions use synthetic data and collect no identifying data in the repository. The team will not recruit until the advisor answers.
+1. **CPSHI.** Is a CPSHI determination needed for these course usability sessions before recruiting starts? Sessions use synthetic data and collect no identifying data in the repository. A peer reviewer can't decide this, so the team asks the course professor or the UPRM CPSHI office and records the answer and its source with the review. The team will not recruit until that answer is recorded.
 2. **Participant mix.** Is the role mix in Section 2 representative enough, including the fallback if no company representative is available?
 3. **Success definition.** Are the success rules in Section 3 acceptable, especially that facilitator help counts as failure and that not-attempted tasks are reported but left out of the denominator?
 4. **Language.** Should participants get a Spanish version of the scripts and consent form? The English text stays the reviewed source, and any translation is reviewed against it.
 
 ## 7. Evidence to keep
 
-For #58, keep these: the advisor review record (date, reviewer, decision), the final scripts and consent text used, the build commit for each session, an anonymized session record per participant ([template](session-record.md)), the aggregate and per-task tables, and the issues opened from findings. Signed consent forms are kept privately by the facilitator, not in this repository.
+For #58, keep these: the peer review record (date, reviewer, decision), the CPSHI answer and its source, the final scripts and consent text used, the build commit for each session, an anonymized session record per participant ([template](session-record.md)), the aggregate and per-task tables, and the issues opened from findings. Signed consent forms are kept privately by the facilitator, not in this repository.
 
 ## 8. Invitation text (draft)
 
