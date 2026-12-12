@@ -61,36 +61,36 @@ class ApplicationPrivacyIntegrationTest extends ListingLifecycleFixtures {
     @Test void sameOrganizationColleagueCannotReadCountOrRequestAndRevocationRemovesContact(){
         var colleague=companyMember("colleague@example.test",owner.org());
         UUID id=apps.apply(student,listing,SHARED);
-        expectStatus(NOT_FOUND,()->apps.applicants(colleague.id(),listing));
-        expectStatus(NOT_FOUND,()->apps.applicant(colleague.id(),listing,id));
-        expectStatus(NOT_FOUND,()->apps.request(colleague.id(),listing,id,colleague.user().getEmail()));
+        expectStatus(NOT_FOUND,()->apps.applicants(colleague.id(),listing, TrustLabel.APPROVED_EXTERNAL_COMPANY));
+        expectStatus(NOT_FOUND,()->apps.applicant(colleague.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY));
+        expectStatus(NOT_FOUND,()->apps.request(colleague.id(),listing,id,colleague.user().getEmail(), TrustLabel.APPROVED_EXTERNAL_COMPANY));
         assertThat(dashboard.forOrganization(colleague.id(),null).stats().responses()).isZero();
-        apps.request(owner.id(),listing,id,owner.user().getEmail());
-        assertThat(apps.applicant(owner.id(),listing,id).studentEmail()).isNull();
+        apps.request(owner.id(),listing,id,owner.user().getEmail(), TrustLabel.APPROVED_EXTERNAL_COMPANY);
+        assertThat(apps.applicant(owner.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY).studentEmail()).isNull();
         assertThat(apps.mine(student).getFirst().companyEmail()).isNull();
         var stranger=activeVerifiedUser("other@upr.edu",Role.STUDENT);
         expectStatus(NOT_FOUND,()->apps.decide(stranger.getId(),id,Decision.ACCEPT,stranger.getEmail()));
         expectStatus(CONFLICT,()->apps.decide(student,id,Decision.ACCEPT,"different@example.test"));
         apps.decide(student,id,Decision.ACCEPT,EMAIL);
         assertThat(apps.mine(student).getFirst().companyEmail()).isEqualTo(owner.user().getEmail());
-        assertThat(apps.applicant(owner.id(),listing,id).studentEmail()).isEqualTo(EMAIL);
+        assertThat(apps.applicant(owner.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY).studentEmail()).isEqualTo(EMAIL);
         jdbc.update("DELETE FROM role_assignments WHERE role='COMPANY' AND user_id=?",owner.id());
-        expectStatus(FORBIDDEN,()->apps.applicant(owner.id(),listing,id));
+        expectStatus(FORBIDDEN,()->apps.applicant(owner.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY));
         assertThat(apps.mine(student).getFirst().companyEmail()).isNull();
         assertThat(mail.getSentMessages()).allSatisfy(m->assertThat(m.body()).doesNotContain("@","SCIENCE","GRADUATE"));
     }
 
     @Test void declineIsFinalAndWithdrawalRemovesCompanyAccess() {
         UUID id=apps.apply(student,listing,SHARED);
-        apps.request(owner.id(),listing,id,owner.user().getEmail());
+        apps.request(owner.id(),listing,id,owner.user().getEmail(), TrustLabel.APPROVED_EXTERNAL_COMPANY);
         apps.decide(student,id,Decision.DECLINE,null);
         expectStatus(CONFLICT,()->apps.decide(student,id,Decision.ACCEPT,EMAIL));
-        var response=apps.applicant(owner.id(),listing,id);
+        var response=apps.applicant(owner.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY);
         assertThat(response.companyEmail()).isNull();
         assertThat(response.studentEmail()).isNull();
         apps.withdraw(student,id);
-        assertThat(apps.applicants(owner.id(),listing)).isEmpty();
-        expectStatus(NOT_FOUND,()->apps.applicant(owner.id(),listing,id));
+        assertThat(apps.applicants(owner.id(),listing, TrustLabel.APPROVED_EXTERNAL_COMPANY)).isEmpty();
+        expectStatus(NOT_FOUND,()->apps.applicant(owner.id(),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY));
         assertThat(apps.mine(student).getFirst().status()).isEqualTo("WITHDRAWN");
     }
 }

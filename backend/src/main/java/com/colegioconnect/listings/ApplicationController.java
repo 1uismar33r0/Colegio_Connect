@@ -33,28 +33,28 @@ public class ApplicationController {
     public void withdraw(Authentication auth,@PathVariable UUID id) { applications.withdraw(user(auth),id); }
     @GetMapping("/company/listings/{listing}/applicants")
     public List<Receipt> applicants(Authentication auth,@PathVariable UUID listing) {
-        return applications.applicants(user(auth),listing);
+        return applications.applicants(user(auth),listing, TrustLabel.APPROVED_EXTERNAL_COMPANY);
     }
     @GetMapping("/company/listings/{listing}/applicants/{id}")
     public Receipt applicant(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id) {
-        return applications.applicant(user(auth),listing,id);
+        return applications.applicant(user(auth),listing,id, TrustLabel.APPROVED_EXTERNAL_COMPANY);
     }
     @PostMapping("/company/listings/{listing}/applicants/{id}/request-contact") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void request(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id,@Valid @RequestBody Offer offer) {
-        applications.request(user(auth),listing,id,offer.email());
+        applications.request(user(auth),listing,id,offer.email(), TrustLabel.APPROVED_EXTERNAL_COMPANY);
     }
     // Office and department publishers (#33). Same checks: original poster with a current office role.
     @GetMapping("/institution/listings/{listing}/applicants")
     public List<Receipt> officeApplicants(Authentication auth,@PathVariable UUID listing) {
-        return applications.applicants(user(auth),listing);
+        return applications.applicants(user(auth),listing, TrustLabel.VERIFIED_UPRM_INSTITUTION);
     }
     @GetMapping("/institution/listings/{listing}/applicants/{id}")
     public Receipt officeApplicant(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id) {
-        return applications.applicant(user(auth),listing,id);
+        return applications.applicant(user(auth),listing,id, TrustLabel.VERIFIED_UPRM_INSTITUTION);
     }
     @PostMapping("/institution/listings/{listing}/applicants/{id}/request-contact") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void officeRequestContact(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id,@Valid @RequestBody Offer offer) {
-        applications.request(user(auth),listing,id,offer.email());
+        applications.request(user(auth),listing,id,offer.email(), TrustLabel.VERIFIED_UPRM_INSTITUTION);
     }
     @PostMapping("/student/applications/{id}/decision") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void decision(Authentication auth,@PathVariable UUID id,@Valid @RequestBody Answer answer) {

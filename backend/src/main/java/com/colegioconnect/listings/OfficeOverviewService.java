@@ -27,7 +27,7 @@ public class OfficeOverviewService {
     public OfficeOverviewResponse forOrganization(UUID actorId, UUID organizationId) {
         organizationId = access.resolveOfficeId(actorId, organizationId);
         access.requireOffice(actorId, organizationId);
-        Map<String, ?> parameters = Map.of("organizationId", organizationId);
+        Map<String, ?> parameters = Map.of("organizationId", organizationId, "actorId", actorId);
         OfficeStats stats = jdbc.queryForObject("""
                 SELECT (SELECT count(*) FROM listings
                          WHERE organization_id = :organizationId
@@ -39,13 +39,14 @@ public class OfficeOverviewService {
                        (SELECT count(*) FROM listing_responses response
                          JOIN listings listing ON listing.id = response.listing_id
                          WHERE listing.organization_id = :organizationId
+                           AND listing.publisher_user_id = :actorId
                            AND response.status = 'ACTIVE'
                            AND response.seen_at IS NULL) AS new_responses
                 """, parameters, (rs, rowNumber) -> new OfficeStats(
                 rs.getLong("published"), rs.getLong("new_responses"), rs.getLong("drafts")));
         List<OfficeRecentItem> recent = jdbc.query("""
                 WITH recent AS (
-                    SELECT id, title, opportunity_type, trust_label,
+                    SELECT id, publisher_user_id, title, opportunity_type, trust_label,
                            CASE WHEN status = 'PUBLISHED' AND closes_at <= CURRENT_TIMESTAMP
                                 THEN 'CLOSED' ELSE status END AS status,
                            created_at
@@ -56,7 +57,7 @@ public class OfficeOverviewService {
                      LIMIT 10
                 )
                 SELECT recent.id, recent.title, recent.opportunity_type, recent.trust_label, recent.status,
-                       CASE WHEN recent.status = 'DRAFT' THEN NULL
+                       CASE WHEN recent.publisher_user_id <> :actorId OR recent.status = 'DRAFT' THEN NULL
                             ELSE (SELECT count(*) FROM listing_responses response
                                    WHERE response.listing_id = recent.id
                                      AND response.status = 'ACTIVE'
