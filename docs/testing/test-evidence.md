@@ -1,5 +1,7 @@
 # Test and verification evidence
 
+**December 11, 2026 - #25/#66.** The [discovery performance record](../results/2026-12-11-discovery.md) gives the exact source revision, dataset integrity checks, workload, raw k6 results and CPU/memory samples.
+
 The original documentation baseline dates to October 26. Each subsequent test record identifies the revision, environment and limits of its verification.
 
 Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only to the stated procedure and expected result. It does not accept the corresponding feature or proposal indicator. Engineering/acceptance states and all 67 exact issue criteria are maintained in [traceability.md](../project/traceability.md). There is no evidence that any complete I1–I17 target has been accepted.

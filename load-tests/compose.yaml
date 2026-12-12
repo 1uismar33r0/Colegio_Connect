@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:18.6
+    cpus: 1
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: colegio_discovery_fixture
+      POSTGRES_PASSWORD: ${FIXTURE_PASSWORD:?}
+    command: [postgres, -c, colegio.fixture=disposable-local]
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "colegio_discovery_fixture"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  api:
+    image: eclipse-temurin:25-jdk-alpine
+    cpus: 1
+    mem_limit: 768m
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../backend/target/colegio-connect-0.0.1-SNAPSHOT.jar:/work/app.jar:ro
+    command: [java, -jar, /work/app.jar]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/colegio_discovery_fixture
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${FIXTURE_PASSWORD:?}
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db
+      APP_LISTINGS_CLOSE_CRON: "-"
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 3s
+      timeout: 3s
+      retries: 80
+  k6:
+    image: grafana/k6:1.4.2
+    profiles: [benchmark]
+    environment:
+      FIXTURE_PASSWORD: ${FIXTURE_PASSWORD:?}
+    volumes:
+      - ./discovery.js:/work/discovery.js:ro
+    command: [run, /work/discovery.js]
+networks:
+  default:
+    internal: true
