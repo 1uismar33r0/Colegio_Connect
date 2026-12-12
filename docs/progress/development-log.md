@@ -1,5 +1,7 @@
 # Development log
 
+**December 11, 2026 · #35/#71.** The [privacy verification record](../testing/test-evidence.md#te-31) covers the #151/#152 dependency stack, automated review findings and test commit `d071d52`. The [open issue audit](../project/2026-12-11-open-issue-audit.md) reconciles all 32 live issues against main and identifies the independent workload task.
+
 Reconstructed and last updated **2026-11-10** using the [status checkpoint](../project/status.md), live GitHub PRs/comments/reviews, fetched commits, the approved proposal, and specifically labeled local historical records. Event dates below are UTC where GitHub supplies them; an observation date is not a development date. No hours or unobserved work are inferred.
 
 | Event date | Developer / Issue | Change and reference | Verification evidence | Remaining work |

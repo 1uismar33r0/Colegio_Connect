@@ -1,5 +1,7 @@
 # Project status
 
+**December 11, 2026 · Open backlog.** The [32-issue audit](2026-12-11-open-issue-audit.md) uses main `ee34ea5`. The #35/#71 response suite is **Verified on branch**, located at `test/issue-35-response-privacy` on the unmerged #151/#152 stack. [TE-31](../testing/test-evidence.md#te-31) records the executed coverage and remaining gates.
+
 ## CI trigger reconciliation on December 10, 2026
 
 At main `0397d98`, automatic verification runs on pushes and pull requests targeting main. [PR #107](https://github.com/1uismar33r0/Colegio_Connect/pull/107) adds every-branch pushes, every pull request and manual runs. Its push and pull-request checks passed on `19fa66f`. The jobs, permissions, concurrency settings and main-only image publication condition match main. GitHub reports that main is unprotected. Issue #2/#27 still needs teammate review and evidence of an enforced check. The overlapping [draft #121](https://github.com/1uismar33r0/Colegio_Connect/pull/121) remains open until the default branch contains manual dispatch.
