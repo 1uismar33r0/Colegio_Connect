@@ -28,10 +28,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/colegio_discovery_fixture
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${FIXTURE_PASSWORD:?}
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db
       APP_LISTINGS_CLOSE_CRON: "-"
       SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
       interval: 3s
       timeout: 3s
       retries: 80
