@@ -1,5 +1,7 @@
 # Development log
 
+**December 11, 2026 - #25/#66.** Gabriel's assigned workload now seeds disposable PostgreSQL data and measures authenticated discovery with 25 VUs. See the [measurement and verification record](../results/2026-12-11-discovery.md).
+
 Reconstructed and last updated **2026-11-10** using the [status checkpoint](../project/status.md), live GitHub PRs/comments/reviews, fetched commits, the approved proposal, and specifically labeled local historical records. Event dates below are UTC where GitHub supplies them; an observation date is not a development date. No hours or unobserved work are inferred.
 
 | Event date | Developer / Issue | Change and reference | Verification evidence | Remaining work |
