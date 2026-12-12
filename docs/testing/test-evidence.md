@@ -6,6 +6,30 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-31"></a>
+
+### TE-31 — Serialized privacy responses and stacked PR review
+
+**December 11, 2026.** Fetched main `ee34ea5feb15210dac0ca6d394163e4b6dd7d0b1` includes #144 (merge `f83b3d462bfe0ee076a25f979ef63b5727df663e`) and #150. PR #151 head `304e2d4211e6599d990679b67fc53e1817d10b85` is the sole parent of #152 head `9ceb49ef944a4cd37b5eb0d8c053987b79bd0961`. Both had four successful hosted jobs and zero submitted teammate reviews at inspection. The tests are on `test/issue-35-response-privacy` at `d071d527bddc273ae9e2704a1fb5c59b0837391d`. The new [hosted run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48922361531) passed Backend, Frontend, Container and CI Gate.
+
+| Procedure | Observed result |
+| --- | --- |
+| Windows, Java 25, Maven wrapper, disposable PostgreSQL 18.6, MockMvc and fake mail. Run `-Dtest=PrivacyResponseIntegrationTest test` and `clean verify`. | 4/4 focused cases and 291/291 full suite passed, zero failures, errors or skips. |
+| Real registration, code verification and login; dashboard activity; office draft and publish; applications from current student sessions | Each publisher type exercised both decisions. Only the selected study area appeared. Receipt keys excluded both email addresses before acceptance and after decline. Accepted receipt values matched the consenting actors. Withdrawal removed publisher access. |
+| Feed, keyword results, listing detail, saved activity and restricted applicant APIs | Public projection allowlists rejected unexpected keys and nested objects. Synthetic private markers were absent. Seeded saved count was one. For an active application, anonymous detail returned 401, colleague and other-organization reads and requests returned 404, suspension and role revocation denied detail with 403 and hid both addresses from the student's receipt. |
+| Node 24.16.0, npm lockfile, typecheck, lint, Vitest, Playwright, API generation and production build | 216/216 unit tests and 20/20 mock-backed Chromium scenarios passed. Typecheck, lint and build succeeded. Generated API types matched Git. Standard formatting flagged CRLF on Windows. The same file set passed Prettier with automatic line endings. |
+| Live local Spring OpenAPI compared with frontend/openapi/openapi.json | All 40 path contracts and all components matched. #151 adds three institutional applicant routes. #152 changes no endpoint schema. |
+
+**Real-browser rehearsal.** A separate loopback Chromium run used the production frontend served by Spring, disposable PostgreSQL and private Mailpit. The driver adapted the existing company application rehearsal to the institutional area. Four synthetic UPRM accounts registered through the UI, retrieved their emailed codes, verified and signed in. Two received separate institutional memberships as database fixtures. Both students opened the actual student dashboard. The office created and published an internship. Each student selected only study area, applied and revisited the receipt. The original poster read each response and requested contact. One student accepted and the other declined. Both decisions persisted after reload, the accepted pair saw their agreed addresses, the declined pair did not, and the other office received 404 on both records. The browser driver exited 0. The first Vite-proxy attempt received 403 at registration; a same-origin attempt with an 8-second navigation timeout also ended early. The completed run waited for session bootstrap and used a 30-second navigation timeout. These results are local.
+
+Codex submitted the [#151 review](https://github.com/1uismar33r0/Colegio_Connect/pull/151#pullrequestreview-6310070716) and [#152 review](https://github.com/1uismar33r0/Colegio_Connect/pull/152#pullrequestreview-6310070891) as explicitly automated COMMENT reviews against the exact heads.
+
+**Code review.** The transactional application service locks the listing and checks the original publisher's active account and organization-scoped role. Companies must retain approval. The projection uses selected fields and checks current eligibility of both parties before releasing the accepted addresses. Reads of a specific receipt and requests are scoped to the listing. The UI chooses the matching publisher area and excludes student-team listings from Apply. Two details need teammate disposition: both URL prefixes dispatch by the listing's actual source, so the route prefix itself does not enforce the publisher type specified in the policy matrix. The office overview also shows office-wide counts of unseen responses, including per-listing counts; the respondent rows themselves are poster-only. A human reviewer should confirm which aggregate scope is intended.
+
+Verification locks the user row and writes the initial global STUDENT role in the verification transaction. V19 backfills every verified UPRM member, including office staff and suspended members. Application authorization still requires an active account. Existing roles survive conflict handling, and login does not repeat the grant. #129's later audited moderator overrides remain work for the role service. GitHub's closing references for #151 now contain only #31. #33 stays open for I7.
+
+**Coverage limits.** Only the saved count exists at these revisions. Save/unsave/revisit record scanning depends on #23/#65. Finish the remaining listing/user endpoint inventory and human review before accepting #35 or #33. Organization application introductions exercise a different workflow from the team consent and pair-programming criteria in #52/#80. Integration requires a human teammate's review before #151 and a refreshed base/diff and CI check for #152 afterward.
+
 <a id="te-30"></a>
 
 ### TE-30 - Student role on UPRM email verification (#7/#36, US1)
