@@ -60,20 +60,21 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `POST /api/listings/{id}/applications` | Student check + application rules below |
 | `POST /api/student/applications/{id}/withdraw`, `POST /api/student/applications/{id}/decision` | Student check + the caller must own the application |
 | `GET /api/company/listings/{id}/applicants`, `GET /api/company/listings/{id}/applicants/{applicantId}`, `POST .../request-contact` | Original publisher of the listing, still a `COMPANY` member of an approved company (`CompanyPublishing.lock`) |
+| `GET /api/institution/listings/{id}/applicants`, `GET /api/institution/listings/{id}/applicants/{applicantId}`, `POST .../request-contact` | Original publisher of the listing, still an `INSTITUTIONAL` member of the office or department (`OfficePublishing.lock`) |
 | All `/api/admin/**` (audit events, review queue, listing moderation, account restrictions, pending companies, company decisions, role assignments, user lookup) | `@PreAuthorize("@authz.canModerate(authentication)")` |
 
 ### Applications and contact release
 
-Applications work only for company **internships** (`opportunity_type = 'INTERNSHIP'` with the `APPROVED_EXTERNAL_COMPANY` label). Other categories and office listings can't receive applications yet.
+Students can apply to any discoverable **organization** listing: company listings and office/department listings, in every category they publish (#31/#33). This includes company capstone calls (I10). Student team projects don't take applications; companies reach them through Express Interest (#50). `ApplicationService.lockPublisher` picks the check from the listing's source label: `CompanyPublishing.lock` for company listings and `OfficePublishing.lock` for office listings. The company and institution endpoint families call the same service, so access always depends on the listing's source and on the caller being its original poster.
 
 | Action | Who | Checks |
 | --- | --- | --- |
-| Apply | Current student | The listing is a discoverable company internship. The publisher can't apply to their own listing. One application per student per listing (a retry returns the same one). The shared fields must match the student's current profile, so the student shares only what they saw in the preview. |
+| Apply | Current student | The listing is a discoverable company or office listing. The publisher can't apply to their own listing. One application per student per listing (a retry returns the same one). The shared fields must match the student's current profile, so the student shares only what they saw in the preview. |
 | See own applications, withdraw | The student who owns the application | Student check. Withdraw works only on an `ACTIVE` application. |
-| See applicants | Original publisher only | Must still be a `COMPANY` member of the approved company. Colleagues in the same company and moderators can't see applicants (they get 404). Only `ACTIVE` applications, and only the allowlisted fields (study area and level). |
+| See applicants | Original publisher only | Must still be a `COMPANY` member of the approved company, or an `INSTITUTIONAL` member of the office or department. Colleagues in the same organization, other organizations and moderators can't see applicants (they get 404). Only `ACTIVE` applications, and only the allowlisted fields (study area and level). |
 | Request contact | Original publisher only | The application is `ACTIVE` and the student is still eligible. The publisher confirms the email shown in the preview. One request per application. |
 | Accept or decline | The student who owns the application | Only a pending request from the current publisher, who must still be eligible. To accept, the student confirms their own email. |
-| Contact release | — | Both emails are returned only when the request is `ACCEPTED`, the application is `ACTIVE`, the company is approved, and both the publisher and the student still have active, verified accounts with their roles. If any of this changes later, the emails stop showing. |
+| Contact release | — | Both emails are returned only when the request is `ACCEPTED`, the application is `ACTIVE`, the publisher still holds their role (`COMPANY` in an approved company, or `INSTITUTIONAL` in the office or department), and both the publisher and the student still have active, verified accounts. If any of this changes later, the emails stop showing. |
 
 ### Row-lock order
 
@@ -102,12 +103,12 @@ Every action requires `isActive`.
 | --- | --- | --- | --- |
 | Browse, search and open listings | Any signed-in role | — | Done |
 | Save listings | `STUDENT` | — | Not built (#23) |
-| Respond to a listing | `STUDENT` | Student picks which fields to share | Done for company internships only (#31) |
+| Respond to a listing | `STUDENT` | Student picks which fields to share | Done for company and office listings in every category; not for student team projects (#31) |
 | Report a listing | Any active, verified account (US10: "As a user") | One report per account per listing | Done (#37) |
 | Publish institutional listings | `INSTITUTIONAL` | Membership in the office or department; original publisher for edits | Drafts and submission done for all six categories (#18, #20) |
-| Publish jobs, internships, COOP, capstone calls | `COMPANY` | Membership + organization approved | Drafts and submission done for these four categories (#18, #20). Applications work only on internships. |
-| View respondents | `INSTITUTIONAL`, `COMPANY` | Original publisher of the listing | Done for company internships; offices not built (#33) |
-| Request contact, accept or decline | `COMPANY` publisher / `STUDENT` owner | See applications and contact release | Done for company internships |
+| Publish jobs, internships, COOP, capstone calls | `COMPANY` | Membership + organization approved | Drafts and submission done for these four categories (#18, #20). |
+| View respondents | `INSTITUTIONAL`, `COMPANY` | Original publisher of the listing | Done for company and office listings (#33) |
+| Request contact, accept or decline | Original publisher / `STUDENT` owner | See applications and contact release | Done for company and office listings |
 | Publish a student capstone project | `STUDENT` | Team membership | Not built (#48) |
 | Send Express Interest | `COMPANY` | Membership + organization approved | Not built (#50) |
 | Accept or decline Express Interest | `STUDENT` | Team membership | Not built (#52) |

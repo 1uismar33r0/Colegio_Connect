@@ -35,6 +35,29 @@ describe('Office publishing (#20)', () => {
     expect(screen.queryByLabelText(/External form link/)).toBeNull()
   })
 
+  it('opens the applicants of a published listing from the office endpoint (#33)', async () => {
+    vi.spyOn(api, 'GET').mockImplementation(((path: string) =>
+      reply(
+        path === '/api/institution/listings'
+          ? [
+              {
+                id: 'listing-1',
+                title: 'Lab assistant',
+                category: 'RESEARCH_POSITION',
+                status: 'PUBLISHED',
+              },
+            ]
+          : [],
+      )) as never)
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Applicants' }))
+    expect(await screen.findByText('No active applications.')).toBeVisible()
+    expect(api.GET).toHaveBeenCalledWith(
+      '/api/institution/listings/{listing}/applicants',
+      expect.objectContaining({ params: { path: { listing: 'listing-1' } } }),
+    )
+  })
+
   it('saves a draft with the chosen category', async () => {
     renderPage()
     await userEvent.click(await screen.findByRole('button', { name: '+ Post an opportunity' }))
