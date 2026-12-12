@@ -4,6 +4,7 @@ import { api, unwrap } from '../../api/client'
 import type { components } from '../../api/schema'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import { PageHeading } from '../../components/PagePieces'
+import { Applicants } from '../student/Applications'
 
 type Draft = components['schemas']['OfficeDraft']
 type Entry = components['schemas']['OfficeEntry']
@@ -144,7 +145,7 @@ function OfficeListings({
   refresh: () => void
   setMessage: (text: string) => void
 }) {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const organizationId = params.get('organizationId') ?? undefined
   // undefined = no form, 'new' = new draft, otherwise the ID of the draft being edited.
   const [editing, setEditing] = useState<string>()
@@ -209,6 +210,10 @@ function OfficeListings({
         />
       )}
 
+      {params.get('applicants') && (
+        <Applicants listing={params.get('applicants')!} area="institution" />
+      )}
+
       <h2>My opportunities</h2>
       {entries.length === 0 && <p>No opportunities yet.</p>}
       <ul className="rows">
@@ -229,6 +234,18 @@ function OfficeListings({
             {e.status === 'REJECTED' && (
               <button disabled={busy} onClick={() => act(e.id!, 'REOPEN')}>
                 Reopen draft
+              </button>
+            )}
+            {e.status !== 'DRAFT' && (
+              <button
+                onClick={() => {
+                  const next = new URLSearchParams(params)
+                  next.set('applicants', e.id!)
+                  next.delete('applicant')
+                  setParams(next)
+                }}
+              >
+                Applicants
               </button>
             )}
             {e.status === 'PUBLISHED' && (

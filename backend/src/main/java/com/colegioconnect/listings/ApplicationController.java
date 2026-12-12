@@ -43,6 +43,19 @@ public class ApplicationController {
     public void request(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id,@Valid @RequestBody Offer offer) {
         applications.request(user(auth),listing,id,offer.email());
     }
+    // Office and department publishers (#33). Same checks: original poster with a current office role.
+    @GetMapping("/institution/listings/{listing}/applicants")
+    public List<Receipt> officeApplicants(Authentication auth,@PathVariable UUID listing) {
+        return applications.applicants(user(auth),listing);
+    }
+    @GetMapping("/institution/listings/{listing}/applicants/{id}")
+    public Receipt officeApplicant(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id) {
+        return applications.applicant(user(auth),listing,id);
+    }
+    @PostMapping("/institution/listings/{listing}/applicants/{id}/request-contact") @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void officeRequestContact(Authentication auth,@PathVariable UUID listing,@PathVariable UUID id,@Valid @RequestBody Offer offer) {
+        applications.request(user(auth),listing,id,offer.email());
+    }
     @PostMapping("/student/applications/{id}/decision") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void decision(Authentication auth,@PathVariable UUID id,@Valid @RequestBody Answer answer) {
         applications.decide(user(auth),id,answer.decision(),answer.email());

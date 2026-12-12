@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:18091",
+      "url": "http://localhost:8080",
       "description": "Generated server url"
     }
   ],
@@ -326,6 +326,49 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/institution/listings/{listing}/applicants/{id}/request-contact": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "officeRequestContact",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Offer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1109,6 +1152,80 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/OfficeOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/institution/listings/{listing}/applicants": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "officeApplicants",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/institution/listings/{listing}/applicants/{id}": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "operationId": "officeApplicant",
+        "parameters": [
+          {
+            "name": "listing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
                 }
               }
             }

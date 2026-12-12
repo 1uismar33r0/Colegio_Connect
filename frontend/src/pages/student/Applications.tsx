@@ -160,7 +160,7 @@ function ApplyForm({
             ))}
           <h4>What {organization} will receive</h4>
           <p>
-            An application receipt for this internship with the following profile snapshot. Contact
+            An application receipt for this opportunity with the following profile snapshot. Contact
             email stays private.
           </p>
           <Shared fields={fields} />
@@ -192,7 +192,7 @@ function Contact({ receipt }: { receipt: Receipt }) {
     <dl aria-label="Agreed contact details">
       <dt>Student email</dt>
       <dd>{receipt.studentEmail}</dd>
-      <dt>Representative email</dt>
+      <dt>Publisher email</dt>
       <dd>{receipt.companyEmail}</dd>
     </dl>
   ) : null
@@ -223,10 +223,9 @@ export function StudentApplications() {
                     {r.introduction === 'REQUESTED' && (
                       <>
                         <p>
-                          Accept to share your verified email ({user?.email}) with the original
-                          representative of {r.organization} for {r.title}. You will receive that
-                          representative's verified business email. Declining shares neither
-                          address.
+                          Accept to share your verified email ({user?.email}) with the person who
+                          posted {r.title} at {r.organization}. You will receive their verified
+                          email. Declining shares neither address.
                         </p>
                         {(['ACCEPT', 'DECLINE'] as const).map((decision) => (
                           <button
@@ -279,16 +278,42 @@ export function StudentApplications() {
   )
 }
 
-export function Applicants({ listing }: { listing: string }) {
+/** Which publisher area the applicant screens call: company or office/department (#33). */
+type PublisherArea = 'company' | 'institution'
+
+function listApplicants(area: PublisherArea, listing: string) {
+  const options = { params: { path: { listing } } }
+  return area === 'institution'
+    ? unwrap(api.GET('/api/institution/listings/{listing}/applicants', options))
+    : unwrap(api.GET('/api/company/listings/{listing}/applicants', options))
+}
+
+function getApplicant(area: PublisherArea, listing: string, id: string) {
+  const options = { params: { path: { listing, id } } }
+  return area === 'institution'
+    ? unwrap(api.GET('/api/institution/listings/{listing}/applicants/{id}', options))
+    : unwrap(api.GET('/api/company/listings/{listing}/applicants/{id}', options))
+}
+
+function requestContact(area: PublisherArea, listing: string, id: string, email: string) {
+  const options = { params: { path: { listing, id } }, body: { email } }
+  return area === 'institution'
+    ? unwrap(
+        api.POST('/api/institution/listings/{listing}/applicants/{id}/request-contact', options),
+      )
+    : unwrap(api.POST('/api/company/listings/{listing}/applicants/{id}/request-contact', options))
+}
+
+export function Applicants({
+  listing,
+  area = 'company',
+}: {
+  listing: string
+  area?: PublisherArea
+}) {
   const [params, setParams] = useSearchParams()
   const selected = params.get('applicant')
-  const load = useCallback(
-    () =>
-      unwrap(
-        api.GET('/api/company/listings/{listing}/applicants', { params: { path: { listing } } }),
-      ),
-    [listing],
-  )
+  const load = useCallback(() => listApplicants(area, listing), [area, listing])
   const data = useApiData(load)
   function select(id?: string) {
     const next = new URLSearchParams(params)
@@ -312,24 +337,16 @@ export function Applicants({ listing }: { listing: string }) {
                 Review application {r.id}
               </button>
             ))}
-            {selected && <Applicant key={selected} id={selected} listing={listing} />}
+            {selected && <Applicant key={selected} id={selected} listing={listing} area={area} />}
           </>
         )}
       </AsyncContent>
     </section>
   )
 }
-function Applicant({ id, listing }: { id: string; listing: string }) {
+function Applicant({ id, listing, area }: { id: string; listing: string; area: PublisherArea }) {
   const { user } = useAuth()
-  const load = useCallback(
-    () =>
-      unwrap(
-        api.GET('/api/company/listings/{listing}/applicants/{id}', {
-          params: { path: { listing, id } },
-        }),
-      ),
-    [listing, id],
-  )
+  const load = useCallback(() => getApplicant(area, listing, id), [area, listing, id])
   const data = useApiData(load)
   const action = useAction()
   return (
@@ -344,20 +361,14 @@ function Applicant({ id, listing }: { id: string; listing: string }) {
           {r.introduction === 'NONE' && (
             <>
               <p>
-                If this applicant accepts, they receive your verified business email ({user?.email})
-                and you receive their verified email for this application. Declining shares neither
-                address.
+                If this applicant accepts, they receive your verified email ({user?.email}) and you
+                receive their verified email for this application. Declining shares neither address.
               </p>
               <button
                 disabled={action.busy}
                 onClick={() =>
                   action.run(async () => {
-                    await unwrap(
-                      api.POST('/api/company/listings/{listing}/applicants/{id}/request-contact', {
-                        params: { path: { listing, id } },
-                        body: { email: user!.email! },
-                      }),
-                    )
+                    await requestContact(area, listing, id, user!.email!)
                     data.reload()
                   })
                 }
