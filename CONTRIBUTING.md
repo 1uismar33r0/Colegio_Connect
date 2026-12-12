@@ -22,13 +22,18 @@ Follow the shared [development and documentation policy](AGENTS.md): inspect, al
 
 ## Continuous integration
 
-Every pull request targeting `main` runs the backend Maven verification with Java 25, validates the Docker Compose configuration, and builds the backend Docker image before merge. The workflow runs again after integration on pushes to `main`; ordinary feature-branch pushes do not create a duplicate run alongside the pull request check. When a pull request receives a newer commit, its obsolete in-progress run is canceled, while `main` runs are not canceled. Maven's standard `verify` lifecycle discovers the existing backend tests and any compatible tests added later.
+The CI workflow runs on every push and pull request and supports manual dispatch. Backend runs Java 25 Maven verification. Frontend runs lint, formatting, type checks, unit and Chromium tests, generated API type checks and the production build. Container validates Compose and builds the backend image. The aggregate `CI Gate` succeeds only when all three jobs succeed. Main pushes also archive the image.
 
-Open the pull request's **Checks** tab or the repository's **Actions** tab to see each run and its job logs. A failed check means a build, test, Compose validation, or image build needs investigation; open the failed job to find the failing step before updating the branch.
+### Owner setup for #1/#24 and #2/#27
 
-The stable `CI Gate` check succeeds only when both the backend and container jobs succeed. A push to `main` also stores the built Docker image TAR as a downloadable GitHub Actions artifact for seven days using the upload action's default compression; CI does not publish images to a registry.
+On December 11, 2026 the public repository's main branch at `ee34ea5feb15210dac0ca6d394163e4b6dd7d0b1` returned `protected: false`. Both the ruleset list and the effective branch rules were empty. Green CI and existing CODEOWNERS entries alone leave the merge controls unenforced.
 
-Frontend checks and npm Dependabot updates will be added after Issue #13 establishes the frontend package manager, lockfile, and scripts. The OpenAPI artifact requested by Issue #5 also remains separate work. Branch protection is intentionally not configured yet: the team will select `CI Gate` as the required check after this workflow has been reviewed and verified on GitHub.
+1. With repository administration permission, open **Settings ? Rules ? Rulesets ? New branch ruleset**. Name the rule, choose **Active**, target the default branch (`main`), and leave the bypass list empty.
+2. Enable **Require a pull request before merging**, set **Required approvals** to **1**, and dismiss stale approvals when new reviewable commits are pushed. Require code-owner review for owned paths. Confirm the owners in `.github/CODEOWNERS` have write access and eligible teammate coverage, including for changes authored by a listed owner. Team security pairing and named human review still need evidence in the PR.
+3. Enable **Require status checks to pass**. Select **CI Gate** from **GitHub Actions**, and require branches to be up to date before merging. Preserve merge commits for stacked PRs. Keep force-push and branch-deletion protection enabled.
+4. After authorized activation, read back the effective rules with `gh api repos/1uismar33r0/Colegio_Connect/rules/branches/main`. Check the required count, source and context. On a reviewable PR, verify GitHub blocks merge before teammate approval and while CI is failing or pending. Record the PR, exact head, check, review and enforcement result under #1 and #2. A direct-push denial test requires a separately authorized controlled procedure.
+
+The configured frontend and backend owners are currently single individuals. Confirm a second eligible code owner for self-authored changes before switching on mandatory code-owner approval. [GitHub ruleset reference](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 
 ## Working across areas
 
