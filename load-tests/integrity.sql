@@ -14,7 +14,7 @@ SELECT json_build_object(
     'users',(SELECT count(*) FROM users), 'organizations',(SELECT count(*) FROM organizations),
     'teams',(SELECT count(*) FROM capstone_teams), 'listings',count(*),
     'ineligiblePublishers',count(*) FILTER (WHERE eligible IS NOT TRUE),
-    'discoverable',count(*) FILTER (WHERE eligible AND status='PUBLISHED' AND closes_at>CURRENT_TIMESTAMP),
+    'discoverable',count(*) FILTER (WHERE eligible AND status='PUBLISHED' AND closes_at>:'anchor'::date::timestamptz),
     'categories',(SELECT json_object_agg(opportunity_type,n) FROM (SELECT opportunity_type,count(*) n FROM records GROUP BY 1) d),
     'states',(SELECT json_object_agg(status,n) FROM (SELECT status,count(*) n FROM records GROUP BY 1) d),
     'sources',(SELECT json_object_agg(trust_label,n) FROM (SELECT trust_label,count(*) n FROM records GROUP BY 1) d),

@@ -1,5 +1,6 @@
 import http from 'k6/http'
 import exec from 'k6/execution'
+import crypto from 'k6/crypto'
 import { fail, sleep } from 'k6'
 import { Counter, Rate, Trend } from 'k6/metrics'
 
@@ -9,6 +10,10 @@ const latency = new Trend('discovery_ms', true)
 const failures = new Rate('discovery_errors')
 const requests = new Counter('discovery_requests')
 const serverErrors = new Counter('discovery_5xx')
+const counts = {
+  feed: new Counter('feed_requests'), search: new Counter('search_requests'),
+  filter: new Counter('filter_requests'), page: new Counter('page_requests'),
+}
 const warmupSeconds = 30
 const measuredSeconds = 120
 export const options = {
@@ -45,12 +50,43 @@ export default function (sessions) {
   const slot = index % 10
   let path = '?size=20'
   let operation = 'feed'
+  let matches = () => true
   if (slot >= 4 && slot < 7) {
     operation = 'search'
-    path += '&keyword=' + topics[index % topics.length]
+    const topic = topics[index % topics.length]
+    path += '&keyword=' + topic
+    matches = row => row.title.startsWith(topic + ' ')
   } else if (slot >= 7 && slot < 9) {
     operation = 'filter'
-    path += '&category=' + categories[index % categories.length]
+    const turn = Math.floor(index / 10)
+    switch ((turn + slot) % 4) {
+      case 0: {
+        const category = (Math.floor(turn / 4) + slot) % categories.length
+        const labels = ['Job','Internship','Co-op','Research position','Research participation','Capstone sponsorship']
+        path += '&category=' + categories[category]
+        matches = row => row.type === labels[category]
+        break
+      }
+      case 1: {
+        const source = ['Verified UPRM institution','Approved external company','Verified student project'][turn % 3]
+        path += '&sourceLabel=' + encodeURIComponent(source)
+        matches = row => row.sourceLabel === source
+        break
+      }
+      case 2: {
+        const org = 1 + (turn % 50)
+        const id = crypto.md5('org:' + org, 'hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
+        path += '&organizationId=' + id
+        matches = row => row.source === 'Synthetic partner ' + org
+        break
+      }
+      case 3: {
+        const date = new Date(exec.scenario.startTime + 45 * 86400000).toISOString().slice(0,10)
+        path += '&deadlineOnOrBefore=' + date
+        const exclusiveEnd = Date.parse(date + 'T00:00:00-04:00') + 86400000
+        matches = row => Date.parse(row.deadline) < exclusiveEnd
+      }
+    }
   } else if (slot === 9) {
     operation = 'page'
     path += '&page=' + (1 + (Math.floor(index / 10) % 40))
@@ -61,14 +97,17 @@ export default function (sessions) {
   if (response.status === 200) {
     try {
       const rows = response.json()
-      valid = Array.isArray(rows) && rows.length === 20 && rows.every(row => row.id && row.title && row.sourceLabel)
+      valid = Array.isArray(rows) && rows.length > 0 && rows.length <= 20 &&
+        (operation === 'filter' || rows.length === 20) &&
+        rows.every(row => row.id && row.title && row.sourceLabel && matches(row))
     } catch (_) { /* Invalid JSON counts as an application failure. */ }
   }
   if (measured) {
     latency.add(response.timings.duration)
     failures.add(!valid)
     serverErrors.add(response.status >= 500 ? 1 : 0)
-    requests.add(1, {operation})
+    requests.add(1)
+    counts[operation].add(1)
   }
   sleep(0.25)
 }
@@ -79,6 +118,8 @@ export function handleSummary(data) {
   const count = metrics.discovery_requests.values.count
   return {stdout: 'DISCOVERY_RESULT ' + JSON.stringify({
     vus:25, warmupSeconds, measuredSeconds, requests:count, requestsPerSecond:count/measuredSeconds,
+    operations:Object.fromEntries(Object.keys(counts).map(op => [op, metrics[op + '_requests'].values.count])),
+    runDurationSeconds:data.state.testRunDurationMs / 1000,
     milliseconds:metrics.discovery_ms.values, errorRate:metrics.discovery_errors.values.rate,
     errors:metrics.discovery_errors.values.passes, serverErrors:metrics.discovery_5xx.values.count,
     anonymousPreflightStatus:401,

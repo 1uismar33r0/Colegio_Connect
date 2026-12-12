@@ -44,6 +44,7 @@ def main():
                           "-U", "postgres", "-d", "colegio_discovery_fixture"]
         seed = "\\getenv password POSTGRES_PASSWORD\n" + (HERE / "seed.sql").read_text()
         output(psql + ["-v", "anchor=" + args.anchor.isoformat()], input=seed, env=env)
+        psql += ["-v", "anchor=" + args.anchor.isoformat()]
         counts = json.loads(output(psql, input=(HERE / "integrity.sql").read_text(), env=env))
         if ([counts[k] for k in ("users","organizations","listings","ineligiblePublishers")] != [1000,50,5000,0]
                 or counts["discoverable"] < 1000 or len(counts["categories"]) != 6
@@ -51,6 +52,10 @@ def main():
             raise RuntimeError("Dataset integrity failed: " + json.dumps(counts))
         print(json.dumps(counts), flush=True)
         if args.seed_only:
+            repeat = subprocess.run(psql, input=seed, env=env, capture_output=True, text=True)
+            if repeat.returncode == 0 or "empty, explicitly marked disposable" not in repeat.stderr:
+                raise RuntimeError("Populated database guard did not reject a second seed")
+            print("Verified populated fixture refusal")
             return
 
         containers = {output(compose + ["ps","-q",service], env=env)[:12]: service for service in ("api","db")}
