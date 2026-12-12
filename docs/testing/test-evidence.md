@@ -6,6 +6,8 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+**December 11, 2026, #33/#70 correction.** On Windows with Java 25 and PostgreSQL Testcontainers, the implementation at `459164f84bc59c9778886b2e370a0c73c49a6570` passed 13/13 focused tests (`OfficeApplicationsIntegrationTest,OfficeOverviewIntegrationTest,ApplicationPrivacyIntegrationTest`) and 288/288 tests under Maven clean verify. Both opposite route families denied list, detail and contact actions. Office colleagues retained published/draft totals and listing metadata while their response total was zero and other posters' per-listing counts were null. [PR #154](https://github.com/1uismar33r0/Colegio_Connect/pull/154) targets the exact #151 branch for teammate security review. No new API fields or types.
+
 <a id="te-29"></a>
 
 ### TE-29 - Applications on all organization listings and office respondents (#31/#69, #33/#70)
