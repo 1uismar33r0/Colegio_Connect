@@ -256,7 +256,7 @@ Sources: [canonical #7](https://github.com/1uismar33r0/Colegio_Connect/issues/7)
 
 Milestone: **M1 - Access foundation**. Original issue references: US1, I5, I12, NIST 800-63B-4. Proposal mapping: **O2, O4; I5, I12; US1; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Merged; acceptance pending** for registration, email-code verification, non-UPRM rejection and resend limits (`RegistrationService`, `RegistrationIntegrationTest` on main). Verification did not grant any role, so a newly verified student could not use the student area. On branch `fix/student-role-on-verify`, verifying a UPRM email now grants the global Student role (US1) and V19 grants it to UPRM accounts verified earlier ([TE-30](../testing/test-evidence.md#te-30)). Team review and hosted CI remain.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
@@ -851,7 +851,7 @@ Sources: [canonical #31](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US8, I7, I10. Proposal mapping: **O2, O4; I7, I10; US8; Figures 2–3**.
 
-Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
+Engineering state: **Verified on branch** for responses to every company and office listing category, including company capstone calls. The company-internship journey is merged ([TE-24](../testing/test-evidence.md#te-24)); the wider rollout is on branch `feat/issue-33-office-responses` ([TE-29](../testing/test-evidence.md#te-29)). The [application policy](../listings/applications.md) describes field selection, ownership and contact consent. Human pair review of the authorization and contact-release changes and hosted CI remain open.
 
 Exact source description shared by both issues:
 
@@ -876,7 +876,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for the company internship journey. Location: local `gabriel/company-applications`. The [application policy and prototype scope](../listings/applications.md) describe field selection, ownership, contact consent and unresolved team decisions. See [TE-24](../testing/test-evidence.md#te-24) for browser, PostgreSQL and access-control evidence. Issue-wide acceptance, human pair review and hosted CI remain open.
+Engineering state: **Verified on branch** for company and office publishers: only the original poster sees respondents and only the shared fields; same-organization colleagues and other organizations get 404 (AC1). Company internships are merged ([TE-24](../testing/test-evidence.md#te-24)); office respondents are on branch `feat/issue-33-office-responses` ([TE-29](../testing/test-evidence.md#te-29)). AC2 (issue-wide I7 scan) belongs with #35. Human pair review and hosted CI remain open.
 
 Exact source description shared by both issues:
 

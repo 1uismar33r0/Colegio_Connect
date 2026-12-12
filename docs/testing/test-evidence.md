@@ -6,6 +6,30 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-30"></a>
+
+### TE-30 - Student role on UPRM email verification (#7/#36, US1)
+
+**Revision and scope.** December 11, 2026, branch `fix/student-role-on-verify`, stacked on `feat/issue-33-office-responses` (TE-29). A browser check found that a newly verified `@upr.edu` account had no role: `RegistrationService.verify()` marked the email verified but never assigned `STUDENT`, while the role service refuses to assign `STUDENT` because "student roles are managed at registration". The team chose to give every verified UPRM account the Student role. `verify()` now inserts the global `STUDENT` assignment for `UPRM_MEMBER` accounts in the same transaction (`ON CONFLICT DO NOTHING`); company accounts get no role. V19 gives the role to UPRM accounts that were verified before the change. Office staff also register with `@upr.edu`, so they also hold `STUDENT`; their office role still comes from a moderator.
+
+**Results.** Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **287 tests** (BUILD SUCCESS). `correctCodeVerifiesEmail` now checks the Student role. The new `verifiedCompanyAccountDoesNotGetTheStudentRole` checks that a verified company account has no role. `FlywayUpgradeIntegrationTest` expects V19 and checks that the backfill gives the role only to verified UPRM accounts (not unverified UPRM or company accounts) and does not restore a revoked moderator role. A first run failed in test cleanup: verifying a company creates `company_application_owners` and registration rows that reference the organization, so `cleanDatabase` now deletes those first. No API change, so OpenAPI was not regenerated.
+
+**Limits.** No hosted CI result yet; teammate review pending. Existing sessions keep their old roles until the user signs in again.
+
+<a id="te-29"></a>
+
+### TE-29 - Applications on all organization listings and office respondents (#31/#69, #33/#70)
+
+**Revision and scope.** December 11, 2026, branch `feat/issue-33-office-responses`, based on main `ee34ea5`. Before this change, applications worked only on company internships (TE-24). Now `ApplicationService` accepts applications on any discoverable organization listing (company or office/department, every category), including company capstone calls (I10). `lockPublisher` picks the publisher check from the listing's source label (`CompanyPublishing.lock` or `OfficePublishing.lock`), so reads, contact requests and student decisions always require the original poster with a current role. Contact visibility now accepts a current `INSTITUTIONAL` office poster as well as a current `COMPANY` poster. New endpoints: `/api/institution/listings/{id}/applicants`, `/{applicantId}` and `/{applicantId}/request-contact`. Frontend: Apply appears on every organization listing (not on student team projects), the office **My opportunities** page has **Applicants**, the company page shows **Applicants** for every published listing, and the apply and decision texts no longer say "internship" or "business email".
+
+**Results.**
+
+- Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **286 tests**, zero failures, errors and skips. The four new `OfficeApplicationsIntegrationTest` cases cover: an office listing takes an application and its poster sees only the chosen field; a same-office colleague and another organization get 404 for reads and contact requests; contact is shared only after acceptance and disappears for both sides when the office role is removed; a student can respond to a company capstone call but not to a student team project; and the office endpoint serves the original poster and returns 404 to a colleague.
+- OpenAPI: `npm run api:fetch` against the local Compose backend saved **40 paths**. Compared with main, it adds only the three office applicant paths (`officeApplicants`, `officeApplicant`, `officeRequestContact`). No schema, existing path or operation ID changed. The example server URL is back to the documented `http://localhost:8080` default.
+- Frontend, Linux, Node 22.23.5 (CI uses Node 24), clean `npm ci` copy: `api:gen` comparison, typecheck, lint, `prettier --check .` and build passed. `vitest run` passed **216 tests in 24 files**, including three Apply cases (office listing, company listing, student project without Apply) and the office Applicants test.
+
+**Limits.** No browser run or hosted CI result is recorded here yet. The proposal requires another member to review authorization and contact-release code; that review is pending. The office overview still counts responses for the whole office, while the company dashboard counts only the poster's own listings; the counts carry no student data. AC2 of #33 (issue-wide I7 scan) is part of #35.
+
 <a id="te-28"></a>
 
 ### TE-28 - Office and department publishing (#18/#59, #20/#62)

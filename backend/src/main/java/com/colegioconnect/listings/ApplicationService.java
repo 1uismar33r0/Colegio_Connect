@@ -26,14 +26,31 @@ public class ApplicationService {
     private final JdbcTemplate jdbc;
     private final DiscoveryFeedService discovery;
     private final CompanyPublishing publishing;
+    private final OfficePublishing offices;
     private final ApplicationEventPublisher events;
 
     public ApplicationService(JdbcTemplate jdbc, DiscoveryFeedService discovery, CompanyPublishing publishing,
-                              ApplicationEventPublisher events) {
+                              OfficePublishing offices, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.discovery = discovery;
         this.publishing = publishing;
+        this.offices = offices;
         this.events = events;
+    }
+
+    /**
+     * Locks the listing and checks that {@code owner} is its original poster with a current publisher role:
+     * an approved company member for company listings, an office member for office listings (#33).
+     * Student-project listings never take applications.
+     */
+    private void lockPublisher(UUID owner, UUID listing) {
+        String source = jdbc.queryForList("SELECT trust_label FROM listings WHERE id=? AND organization_id IS NOT NULL",
+                String.class, listing).stream().findFirst().orElseThrow(this::missing);
+        switch (source) {
+            case "APPROVED_EXTERNAL_COMPANY" -> publishing.lock(owner, listing);
+            case "VERIFIED_UPRM_INSTITUTION" -> offices.lock(owner, listing);
+            default -> throw missing();
+        }
     }
 
     private static final String STUDENT = """
@@ -66,15 +83,15 @@ public class ApplicationService {
     private String name(Enum<?> value) { return value==null ? null : value.name(); }
 
     public UUID apply(UUID user, UUID listing, Fields selected) {
-        // Serialize with company edits, lifecycle transitions and concurrent retries.
+        // Serialize with publisher edits, lifecycle transitions and concurrent retries.
         var owner = jdbc.queryForList("""
-                SELECT publisher_user_id FROM listings WHERE id=? AND opportunity_type='INTERNSHIP'
-                AND trust_label='APPROVED_EXTERNAL_COMPANY' FOR UPDATE
+                SELECT publisher_user_id FROM listings WHERE id=? AND organization_id IS NOT NULL
+                AND trust_label IN ('APPROVED_EXTERNAL_COMPANY','VERIFIED_UPRM_INSTITUTION') FOR UPDATE
                 """,UUID.class,listing).stream().findFirst().orElseThrow(this::missing);
         student(user);
         var existing = jdbc.queryForList("SELECT id FROM listing_responses WHERE listing_id=? AND user_id=?",UUID.class,listing,user);
         if (!existing.isEmpty()) return existing.getFirst();
-        publishing.lock(owner,listing);
+        lockPublisher(owner,listing);
         if (owner.equals(user) || !discovery.isDiscoverable(listing)) throw missing();
         Fields current = profile(user);
         if ((selected.studyArea()!=null && selected.studyArea()!=current.studyArea())
@@ -99,10 +116,15 @@ public class ApplicationService {
             FROM listing_responses r JOIN listings l ON l.id=r.listing_id JOIN organizations o ON o.id=l.organization_id
             LEFT JOIN application_introductions i ON i.response_id=r.id
             CROSS JOIN LATERAL (SELECT i.decision='ACCEPTED' AND r.status='ACTIVE'
-                AND i.requested_by=l.publisher_user_id AND o.org_type='EXTERNAL_COMPANY' AND o.approval_status='APPROVED'
-                AND EXISTS (SELECT 1 FROM users u JOIN role_assignments a ON a.user_id=u.id
-                   WHERE u.id=i.requested_by AND u.account_type='EXTERNAL_ORGANIZATION' AND u.status='ACTIVE'
-                   AND u.email_verified AND a.role='COMPANY' AND a.organization_id=o.id)
+                AND i.requested_by=l.publisher_user_id
+                AND ((o.org_type='EXTERNAL_COMPANY' AND o.approval_status='APPROVED'
+                      AND EXISTS (SELECT 1 FROM users u JOIN role_assignments a ON a.user_id=u.id
+                         WHERE u.id=i.requested_by AND u.account_type='EXTERNAL_ORGANIZATION' AND u.status='ACTIVE'
+                         AND u.email_verified AND a.role='COMPANY' AND a.organization_id=o.id))
+                  OR (o.org_type IN ('UPRM_OFFICE','UPRM_DEPARTMENT')
+                      AND EXISTS (SELECT 1 FROM users u JOIN role_assignments a ON a.user_id=u.id
+                         WHERE u.id=i.requested_by AND u.account_type='UPRM_MEMBER' AND u.status='ACTIVE'
+                         AND u.email_verified AND a.role='INSTITUTIONAL' AND a.organization_id=o.id)))
                 AND EXISTS (SELECT 1 FROM users u JOIN role_assignments a ON a.user_id=u.id
                    WHERE u.id=r.user_id AND u.account_type='UPRM_MEMBER' AND u.status='ACTIVE'
                    AND u.email_verified AND a.role='STUDENT' AND a.organization_id IS NULL) AS visible) consent
@@ -121,12 +143,12 @@ public class ApplicationService {
     }
 
     public List<Receipt> applicants(UUID owner, UUID listing) {
-        publishing.lock(owner,listing);
+        lockPublisher(owner,listing);
         return read("r.consent_version=1 AND r.listing_id=? AND r.status='ACTIVE'",listing);
     }
 
     public Receipt applicant(UUID owner, UUID listing, UUID id) {
-        publishing.lock(owner,listing);
+        lockPublisher(owner,listing);
         var result=read("r.consent_version=1 AND r.listing_id=? AND r.id=? AND r.status='ACTIVE'",listing,id).stream()
                 .findFirst().orElseThrow(this::missing);
         jdbc.update("UPDATE listing_responses SET seen_at=coalesce(seen_at,CURRENT_TIMESTAMP) WHERE id=?",id);
@@ -134,7 +156,7 @@ public class ApplicationService {
     }
 
     public void request(UUID owner,UUID listing,UUID id,String confirmedEmail) {
-        publishing.lock(owner,listing);
+        lockPublisher(owner,listing);
         UUID studentId=jdbc.queryForList("""
                 SELECT user_id FROM listing_responses WHERE id=? AND listing_id=? AND consent_version=1
                 AND status='ACTIVE' FOR UPDATE
@@ -155,7 +177,7 @@ public class ApplicationService {
         if(listings.isEmpty()) throw missing();
         UUID listing=listings.getFirst();
         UUID owner=jdbc.queryForObject("SELECT publisher_user_id FROM listings WHERE id=?",UUID.class,listing);
-        publishing.lock(owner,listing);
+        lockPublisher(owner,listing);
         String address=student(user);
         if(decision==Decision.ACCEPT && !address.equals(confirmedEmail))
             throw new ResponseStatusException(CONFLICT,"Refresh your contact preview.");
