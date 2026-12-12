@@ -256,7 +256,7 @@ Sources: [canonical #7](https://github.com/1uismar33r0/Colegio_Connect/issues/7)
 
 Milestone: **M1 - Access foundation**. Original issue references: US1, I5, I12, NIST 800-63B-4. Proposal mapping: **O2, O4; I5, I12; US1; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Merged; acceptance pending** for registration, email-code verification, non-UPRM rejection and resend limits (`RegistrationService`, `RegistrationIntegrationTest` on main). Verification did not grant any role, so a newly verified student could not use the student area. On branch `fix/student-role-on-verify`, verifying a UPRM email now grants the global Student role (US1) and V19 grants it to UPRM accounts verified earlier ([TE-30](../testing/test-evidence.md#te-30)). Team review and hosted CI remain.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 

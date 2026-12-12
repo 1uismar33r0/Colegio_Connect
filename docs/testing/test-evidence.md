@@ -6,6 +6,16 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-30"></a>
+
+### TE-30 - Student role on UPRM email verification (#7/#36, US1)
+
+**Revision and scope.** December 11, 2026, branch `fix/student-role-on-verify`, stacked on `feat/issue-33-office-responses` (TE-29). A browser check found that a newly verified `@upr.edu` account had no role: `RegistrationService.verify()` marked the email verified but never assigned `STUDENT`, while the role service refuses to assign `STUDENT` because "student roles are managed at registration". The team chose to give every verified UPRM account the Student role. `verify()` now inserts the global `STUDENT` assignment for `UPRM_MEMBER` accounts in the same transaction (`ON CONFLICT DO NOTHING`); company accounts get no role. V19 gives the role to UPRM accounts that were verified before the change. Office staff also register with `@upr.edu`, so they also hold `STUDENT`; their office role still comes from a moderator.
+
+**Results.** Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **287 tests** (BUILD SUCCESS). `correctCodeVerifiesEmail` now checks the Student role. The new `verifiedCompanyAccountDoesNotGetTheStudentRole` checks that a verified company account has no role. `FlywayUpgradeIntegrationTest` expects V19 and checks that the backfill gives the role only to verified UPRM accounts (not unverified UPRM or company accounts) and does not restore a revoked moderator role. A first run failed in test cleanup: verifying a company creates `company_application_owners` and registration rows that reference the organization, so `cleanDatabase` now deletes those first. No API change, so OpenAPI was not regenerated.
+
+**Limits.** No hosted CI result yet; teammate review pending. Existing sessions keep their old roles until the user signs in again.
+
 <a id="te-29"></a>
 
 ### TE-29 - Applications on all organization listings and office respondents (#31/#69, #33/#70)

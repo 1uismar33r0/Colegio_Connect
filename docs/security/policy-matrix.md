@@ -15,6 +15,8 @@ The database uses the names agreed in V1. They map to the proposal like this:
 
 Issue #9 lists the names `FACULTY_OFFICE_DEPT`, `EXTERNAL_COMPANY` and `ADMIN_MODERATOR`. The team kept the V1 names above instead, and this table is the mapping.
 
+Verifying a UPRM email gives the account the global `STUDENT` role (US1); V19 gives it to UPRM accounts verified before that change. Company accounts get `COMPANY` only when a moderator approves their organization. `INSTITUTIONAL` and `MODERATOR` are granted by a moderator.
+
 A user can hold more than one role. Roles are loaded as `ROLE_*` authorities at login and returned as `roles` by `POST /api/auth/login` and `GET /api/auth/me`, for the UI only. The server never trusts the session roles for a decision. It always rechecks the current role in the database.
 
 Login 403 responses include a stable `code` so the frontend does not depend on the message text:
