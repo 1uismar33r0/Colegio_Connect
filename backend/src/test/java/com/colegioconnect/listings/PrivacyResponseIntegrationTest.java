@@ -15,7 +15,9 @@ import com.colegioconnect.notifications.FakeEmailSender;
 import com.colegioconnect.organizations.entity.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -59,7 +61,12 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         var code = Pattern.compile("\\d{6}").matcher(mail.getSentMessages().getLast().body());
         assertThat(code.find()).isTrue();
         postJson("/api/auth/verify", null, JSON.writeValueAsString(java.util.Map.of("email", EMAIL, "code", code.group())), 204);
-        return login(EMAIL, TEST_PASSWORD, status().isOk());
+        var result = mockMvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                        .content(loginJson(EMAIL, TEST_PASSWORD))).andExpect(status().isOk()).andReturn();
+        var identity = JSON.readTree(result.getResponse().getContentAsString());
+        assertThat(identity.propertyNames()).containsExactlyInAnyOrder("id", "email", "accountType", "roles");
+        assertThat(identity.get("email").asString()).isEqualTo(EMAIL);
+        return (MockHttpSession) result.getRequest().getSession(false);
     }
 
     // This contract permits only scalar fields and a string array of public tags.
@@ -135,7 +142,7 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         } else {
             listing = listing(owner, "PUBLISHED", "INTERNSHIP", FUTURE).toString();
         }
-        jdbc.update("INSERT INTO saved_listings(user_id,listing_id) VALUES (?,?)", studentId, UUID.fromString(listing));
+        assertThat(perform(put(SAVED + "/" + listing).with(csrf()), student, 204)).isEmpty();
         var activity = JSON.readTree(perform(get("/api/me/activity"), student, 200));
         assertThat(activity.propertyNames()).containsExactlyInAnyOrder("activeResponses", "saved");
         assertThat(activity.get("saved").asInt()).isOne();
@@ -185,6 +192,113 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         jdbc.update("DELETE FROM role_assignments WHERE user_id=? AND organization_id=?", owner.id(), owner.org().getId());
         denied(perform(get(detail), publisher, 403), privateValues);
         scan(onlyRow(perform(get("/api/student/applications"), student, 200)), RECEIPT, EMAIL, publisherEmail);
+    }
+
+    private static final String SAVED = "/api/me/saved-listings";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"HIDDEN", "CLOSED", "REMOVED"})
+    void savedResponsesRespectOwnershipAndVisibility(String state) throws Exception {
+        var owner = company(ApprovalStatus.APPROVED);
+        var publisher = login(owner.user(), status().isOk());
+        var student = registerStudent();
+        var other = login(activeVerifiedUser("second@upr.edu", Role.STUDENT), status().isOk());
+        var id = listing(owner, "PUBLISHED", "INTERNSHIP", FUTURE);
+        String path = SAVED + "/" + id;
+        String[] secrets = {EMAIL, "second@upr.edu", owner.user().getEmail(), owner.id().toString(),
+                userRepository.findByEmail(EMAIL).orElseThrow().getId().toString()};
+        assertThat(perform(put(path).with(csrf()), student, 204)).isEmpty();
+        for (var session : new MockHttpSession[]{null, publisher}) {
+            for (var request : java.util.List.of(get(SAVED), get(path), put(path).with(csrf()), delete(path).with(csrf()))) {
+                denied(perform(request, session, session == null ? 401 : 403), secrets);
+            }
+        }
+        denied(perform(put(path), student, 403), secrets);
+        denied(perform(delete(path), student, 403), secrets);
+        String spoof = "?userId=" + secrets[4];
+        assertThat(perform(get(SAVED + spoof), other, 200)).isEqualTo("[]");
+        assertThat(JSON.readTree(perform(get(path + spoof), other, 200))).isEqualTo(JSON.readTree("{\"saved\":false}"));
+        assertThat(perform(delete(path + spoof).with(csrf()), other, 204)).isEmpty();
+        assertThat(JSON.readTree(perform(get(path), student, 200))).isEqualTo(JSON.readTree("{\"saved\":true}"));
+
+        var row = onlyRow(perform(get(SAVED), student, 200));
+        assertThat(row.propertyNames()).containsExactlyInAnyOrder("listingId", "savedAt", "available", "listing");
+        assertThat(row.get("available").asBoolean()).isTrue();
+        assertThat(row.get("listingId").asString()).isEqualTo(id.toString());
+        java.time.Instant.parse(row.get("savedAt").asString());
+        scan(row.get("listing"), FEED, secrets);
+        assertThat(row.get("listing").get("id").asString()).isEqualTo(id.toString());
+
+        jdbc.update("UPDATE listings SET status=? WHERE id=?", state, id);
+        var unavailable = onlyRow(perform(get(SAVED), student, 200));
+        assertThat(unavailable).isEqualTo(JSON.readTree("""
+                {"listingId":"%s","savedAt":"%s","available":false}
+                """.formatted(id, row.get("savedAt").asString())));
+        for (var session : java.util.List.of(student, other)) {
+            for (var request : java.util.List.of(put(path).with(csrf()), get("/api/listings/" + id + "/details"))) {
+                String body = perform(request, session, 404);
+                denied(body, secrets);
+                assertThat(body).doesNotContain("Synthetic listing", "Synthetic summary");
+            }
+        }
+        assertThat(perform(delete(path).with(csrf()), student, 204)).isEmpty();
+        assertThat(perform(get(SAVED), student, 200)).isEqualTo("[]");
+    }
+
+    @Test
+    void scanPublisherAndModeratorReadsWithUnrelatedStudent() throws Exception {
+        var institution = office();
+        var business = company(ApprovalStatus.APPROVED);
+        var mod = login(activeVerifiedUser("reviewer@upr.edu", Role.MODERATOR), status().isOk());
+        var student = registerStudent();
+        String studentId = userRepository.findByEmail(EMAIL).orElseThrow().getId().toString();
+        var officeId = listing(institution, "PUBLISHED", "JOB", FUTURE);
+        // Dashboard SQL compares against the database clock, while discovery uses the fixture clock.
+        var deadline = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP + INTERVAL '1 day'", java.sql.Timestamp.class).toInstant();
+        if (deadline.isBefore(FUTURE)) deadline = FUTURE;
+        var companyId = listing(business, "PUBLISHED", "INTERNSHIP", deadline);
+        var inReview = listing(business, "IN_REVIEW", "INTERNSHIP", FUTURE);
+        String[] markers = {EMAIL, studentId, "GRADUATE"};
+        for (var owner : java.util.List.of(institution, business)) {
+            boolean isOffice = owner == institution;
+            var publisher = login(owner.user(), status().isOk());
+            String area = isOffice ? "/api/institution" : "/api/company";
+            for (String path : java.util.List.of(area + "/listings", area + (isOffice ? "/overview" : "/dashboard"))) {
+                String body = perform(get(path), publisher, 200);
+                assertThat(body).contains((isOffice ? officeId : companyId).toString()).doesNotContain(markers);
+                denied(perform(get(path), null, 401), markers);
+                denied(perform(get(path), student, 403), markers);
+            }
+        }
+        for (String suffix : java.util.List.of("companies", "companies/" + business.org().getId() + "/listings",
+                "listings/" + inReview + "/moderation", "review-queue", "organizations/pending",
+                "users?email=" + business.user().getEmail(), "role-assignments?userId=" + business.id(),
+                "accounts/" + institution.id() + "/restrictions", "audit-events")) {
+            String path = "/api/admin/" + suffix;
+            denied(perform(get(path), null, 401), markers);
+            denied(perform(get(path), student, 403), markers);
+            // Audit actors/targets may legitimately include the student's ID.
+            String body = perform(get(path), mod, 200);
+            assertThat(body).doesNotContain(EMAIL, "GRADUATE", "passwordHash", "verificationCode");
+            if (!suffix.equals("audit-events")) assertThat(body).doesNotContain(studentId);
+        }
+    }
+
+    @Test
+    void ownIdentityAndProfileNeverIncludeAnotherStudent() throws Exception {
+        var student = registerStudent();
+        var other = login(activeVerifiedUser("second@upr.edu", Role.STUDENT), status().isOk());
+        String profile = "/api/student/application-profile";
+        perform(put(profile).with(csrf()).contentType("application/json")
+                .content("{\"studyArea\":\"SCIENCE\",\"studyLevel\":\"GRADUATE\"}"), student, 204);
+        scan(JSON.readTree(perform(get(profile), student, 200)), Set.of("studyArea", "studyLevel"), EMAIL);
+        assertThat(perform(get(profile), other, 200)).doesNotContain("SCIENCE", "GRADUATE", EMAIL);
+        denied(perform(get(profile), null, 401), EMAIL, "GRADUATE");
+        var user = JSON.readTree(perform(get("/api/auth/me"), student, 200));
+        assertThat(user.propertyNames()).containsExactlyInAnyOrder("id", "email", "accountType", "roles");
+        assertThat(user.get("email").asString()).isEqualTo(EMAIL);
+        assertThat(perform(get("/api/auth/me"), other, 200)).doesNotContain(EMAIL, user.get("id").asString());
+        denied(perform(get("/api/auth/me"), null, 401), EMAIL);
     }
 
     private static void denied(String body, String... privateValues) {
