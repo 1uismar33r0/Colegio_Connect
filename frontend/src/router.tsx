@@ -18,6 +18,7 @@ import { ReviewQueue } from './pages/moderation/ReviewQueue'
 import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
+import { Teams } from './pages/student/Teams'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
 import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
 import { Register } from './pages/Register'
@@ -72,6 +73,7 @@ export const roleRoutes: RouteObject[] = [
     'Student sections',
     { label: 'Discover', element: <StudentDiscover /> },
     [
+      { path: 'teams', label: 'Capstone teams', element: <Teams /> },
       { path: 'responses', label: 'My responses', element: <StudentApplications /> },
       { path: 'saved', label: 'Saved opportunities', issue: 23 },
       { path: 'profile', label: 'Profile', element: <ApplicationProfile /> },

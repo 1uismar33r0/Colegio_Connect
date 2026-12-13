@@ -68,6 +68,11 @@ public class ListingLifecycleService {
     public ListingStatus moderate(UUID actorId, UUID listingId, ListingModeration action) {
         if (actorId == null || !authorization.canModerateUser(actorId)) throw denied();
         LifecycleListing listing = lock(listingId, null);
+        if (listing.teamId() != null && (actorId.equals(listing.publisherId()) || Boolean.TRUE.equals(
+                jdbc.queryForObject("""
+                        SELECT EXISTS (SELECT 1 FROM capstone_team_members
+                         WHERE team_id=? AND user_id=? AND alias IS NOT NULL)
+                        """, Boolean.class, listing.teamId(), actorId)))) throw denied();
         boolean affectsCompany = (action == ListingModeration.APPROVE || action == ListingModeration.REMOVE)
                 && trust.lockCompanyForModeration(listing.organizationId());
         // Revocation or suspension may have committed while this command waited for the row.

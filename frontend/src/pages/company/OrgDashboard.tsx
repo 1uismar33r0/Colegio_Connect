@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { getCompanyDashboard, type ApprovalStatus } from '../../api/roleData'
 import { Notice } from '../../components/Notice'
 import { OrganizationScope } from '../../components/OrganizationScope'
@@ -26,6 +27,14 @@ export function OrgDashboard() {
     <>
       <PageHeading
         title="Organization dashboard"
+        action={
+          <Link
+            className="button-link secondary"
+            to="/listings?sourceLabel=VERIFIED_STUDENT_PROJECT"
+          >
+            Find student projects
+          </Link>
+        }
         description="Share opportunities and manage student interest."
       />
 
