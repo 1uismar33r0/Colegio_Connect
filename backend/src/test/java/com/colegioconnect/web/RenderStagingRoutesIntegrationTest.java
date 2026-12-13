@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,8 +38,16 @@ class RenderStagingRoutesIntegrationTest {
                 "/student/discover", "/institution/overview", "/company/dashboard",
                 "/moderation/review-queue"}) {
             mockMvc.perform(get(path)).andExpect(status().isOk())
+                    .andExpect(header().string("Content-Security-Policy",
+                            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+                            + "frame-ancestors 'none'; form-action 'self'"))
                     .andExpect(forwardedUrl("/index.html"));
         }
+        var cookie = mockMvc.perform(get("/api/auth/csrf")).andExpect(status().isNoContent())
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+        assertThat(cookie).isNotNull();
+        assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax");
+        assertThat(cookie.isHttpOnly()).isFalse();
         mockMvc.perform(get("/api/me/activity")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/not-a-route")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk())

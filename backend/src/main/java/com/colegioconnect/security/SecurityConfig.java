@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Configuration
@@ -19,6 +20,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthorizationPolicy authz) throws Exception {
+        // The SPA echoes the readable CSRF cookie in X-XSRF-TOKEN.
+        var tokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        tokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
         http
             .authorizeHttpRequests(auth -> auth
                 // Open: registration, verification, login and the CSRF token
@@ -43,7 +47,15 @@ public class SecurityConfig {
                             && !(user instanceof AnonymousAuthenticationToken);
                     return new AuthorizationDecision(loggedIn && authz.isActive(user));
                 }))
-            .csrf(csrf -> csrf.spa())
+            .csrf(csrf -> csrf.spa().csrfTokenRepository(tokens))
+            .headers(headers -> headers.addHeaderWriter((request, response) -> {
+                // Swagger UI has its own inline bootstrap. Keep the application policy strict.
+                if (!request.getServletPath().startsWith("/swagger-ui/")) {
+                    response.setHeader("Content-Security-Policy",
+                            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+                            + "frame-ancestors 'none'; form-action 'self'");
+                }
+            }))
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .exceptionHandling(e -> e
