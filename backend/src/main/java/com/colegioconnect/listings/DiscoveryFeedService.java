@@ -36,7 +36,7 @@ public class DiscoveryFeedService {
      * detail endpoint and {@link #isDiscoverable} all use it, so a listing is viewable, reportable
      * and open to responses exactly when it is listable.
      */
-    private static final String DISCOVERABLE = """
+    static final String DISCOVERABLE = """
                   FROM listings l
                   LEFT JOIN organizations o ON o.id = l.organization_id
                   LEFT JOIN capstone_teams team ON team.id = l.capstone_team_id

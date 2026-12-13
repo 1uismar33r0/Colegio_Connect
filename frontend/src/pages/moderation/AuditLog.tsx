@@ -30,6 +30,7 @@ const ACTION_LABEL: Record<NonNullable<AuditEvent['action']>, string> = {
   PROJECT_SUBMITTED: 'Project submitted',
   PROJECT_REOPENED: 'Project reopened',
   PROJECT_CLOSED: 'Project closed',
+  INTEREST_SENT: 'Sponsorship interest sent',
   SPONSORSHIP_ACCEPTED: 'Sponsorship accepted',
 }
 
