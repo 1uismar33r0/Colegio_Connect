@@ -136,6 +136,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/institution/listings/{listing}/applicants/{id}/request-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["officeRequestContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/institution/listings/{id}/{action}": {
         parameters: {
             query?: never;
@@ -410,6 +426,38 @@ export interface paths {
         };
         /** Institutional overview for a selected authorized organization */
         get: operations["current_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/institution/listings/{listing}/applicants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["officeApplicants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/institution/listings/{listing}/applicants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["officeApplicant"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1268,6 +1316,31 @@ export interface operations {
             };
         };
     };
+    officeRequestContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Offer"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     transitionOfficeListing: {
         parameters: {
             query?: {
@@ -1761,6 +1834,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OfficeOverviewResponse"];
+                };
+            };
+        };
+    };
+    officeApplicants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
+    officeApplicant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
