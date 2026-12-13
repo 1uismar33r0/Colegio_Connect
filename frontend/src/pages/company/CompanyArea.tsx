@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/useAuth'
 import { AsyncContent } from '../../components/AsyncContent'
 import { Pager } from '../../components/Pager'
 import { ListingReview } from '../moderation/ListingReview'
+import { PublisherResponses } from '../PublisherResponses'
 import { OrgDashboard } from './OrgDashboard'
 
 function CompanyListings({ id }: { id: string }) {
@@ -105,10 +106,11 @@ export function CompanyOversight() {
   )
 }
 
-export function CompanyArea() {
+export function CompanyArea({ responses = false }: { responses?: boolean }) {
   const { roles } = useAuth()
   const [context, setContext] = useState('moderation')
-  if (!roles.includes('MODERATOR')) return <OrgDashboard />
+  const memberView = responses ? <PublisherResponses area="company" /> : <OrgDashboard />
+  if (!roles.includes('MODERATOR')) return memberView
   const represents = roles.includes('COMPANY')
   return (
     <>
@@ -121,7 +123,7 @@ export function CompanyArea() {
           </select>
         </label>
       )}
-      {represents && context === 'representative' ? <OrgDashboard /> : <CompanyOversight />}
+      {represents && context === 'representative' ? memberView : <CompanyOversight />}
     </>
   )
 }

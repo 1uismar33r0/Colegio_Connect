@@ -4,6 +4,10 @@
 
 This local prototype implements the company-internship slice of #31/#69 and #33/#70. The approved proposal gives students control over which fields accompany a response and restricts publishers to respondents to their own listings. The requested ordinary-application introduction is an extension for team review. Sponsorship requests from companies to student teams, and team-member decisions under #50/#52, remain separate.
 
+## Publisher navigation
+
+Open **Responses** in the office area or **Student responses** in the company area. Choose one of your submitted opportunities to load its applicants. The page checks the current organization and keeps drafts out of the list. A link to another poster's listing does not open an application. The server rechecks ownership and current access for each request.
+
 ## Information and consent
 
 The student owns a private application profile containing two optional, structured fields, study area and study level. These prototype choices avoid soliciting identifying free text. The student can select either, both, or neither per internship. The preview names the organization and shows the selected values. The server checks the values against the current profile and persists only those values in the existing V7 response snapshot, together with the submission time and consent version. Later profile edits do not change the snapshot. One student/listing pair has one receipt, including after retries. Withdrawal ends company access and does not create a new consent if the student clicks Apply again.

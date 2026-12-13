@@ -21,6 +21,7 @@ import { SectionPlaceholder } from './pages/SectionPlaceholder'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
 import { SavedListings } from './pages/student/SavedListings'
 import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
+import { PublisherResponses } from './pages/PublisherResponses'
 import { Register } from './pages/Register'
 import { Verify } from './pages/Verify'
 
@@ -85,7 +86,7 @@ export const roleRoutes: RouteObject[] = [
     { label: 'Overview', element: <OfficeOverview /> },
     [
       { path: 'opportunities', label: 'My opportunities', element: <OfficePublishing /> },
-      { path: 'responses', label: 'Responses', issue: 33 },
+      { path: 'responses', label: 'Responses', element: <PublisherResponses area="institution" /> },
       { path: 'profile', label: 'Office profile' },
     ],
   ),
@@ -96,7 +97,7 @@ export const roleRoutes: RouteObject[] = [
     { label: 'Dashboard', element: <CompanyArea /> },
     [
       { path: 'opportunities', label: 'Opportunities', element: <CompanyArea /> },
-      { path: 'responses', label: 'Student responses', element: <CompanyArea /> },
+      { path: 'responses', label: 'Student responses', element: <CompanyArea responses /> },
       { path: 'profile', label: 'Organization profile', issue: 16 },
     ],
   ),

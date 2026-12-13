@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { getOfficeOverview, type ListingStatus } from '../../api/roleData'
 import { OrganizationScope } from '../../components/OrganizationScope'
 import {
@@ -18,23 +18,23 @@ const STATUS_LABEL: Record<ListingStatus, string> = {
   CLOSED: 'Closed',
 }
 
-const PENDING_NOTE_ID = 'office-pending-note'
-
 export function OfficeOverview() {
+  const [params] = useSearchParams()
+  const scope = new URLSearchParams()
+  if (params.has('organizationId')) scope.set('organizationId', params.get('organizationId')!)
+  const opportunities = { pathname: '/institution/opportunities', search: scope.toString() }
   return (
     <>
       <PageHeading
         title="Office overview"
         description="Manage opportunities and connect with students."
         action={
-          <Link className="button-link" to="/institution/opportunities">
+          <Link className="button-link" to={opportunities}>
             + Create opportunity
           </Link>
         }
       />
-      <p id={PENDING_NOTE_ID} className="hint">
-        To edit or manage a listing, open My opportunities.
-      </p>
+      <p className="hint">To edit or manage a listing, open My opportunities.</p>
 
       <OrganizationScope
         kind="office or department"
@@ -77,15 +77,24 @@ export function OfficeOverview() {
                             <StatusPill>{STATUS_LABEL[l.status]}</StatusPill>
                           </td>
                           <td>
-                            <button
-                              type="button"
-                              className="secondary small"
-                              disabled
-                              aria-describedby={PENDING_NOTE_ID}
-                              aria-label={`${l.status === 'DRAFT' ? 'Edit' : 'Manage'} ${l.title}`}
-                            >
-                              {l.status === 'DRAFT' ? 'Edit' : 'Manage'}
-                            </button>
+                            {l.status !== 'DRAFT' && l.newResponses != null && l.id ? (
+                              <Link
+                                to={{
+                                  pathname: '/institution/responses',
+                                  search: new URLSearchParams([
+                                    ...scope.entries(),
+                                    ['applicants', l.id],
+                                  ]).toString(),
+                                }}
+                                aria-label={'View responses for ' + l.title}
+                              >
+                                View responses
+                              </Link>
+                            ) : l.status === 'DRAFT' ? (
+                              <Link to={opportunities}>My opportunities</Link>
+                            ) : (
+                              <span className="hint">Poster only</span>
+                            )}
                           </td>
                         </tr>
                       ))}
