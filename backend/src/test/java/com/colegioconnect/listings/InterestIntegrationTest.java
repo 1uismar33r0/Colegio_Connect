@@ -75,6 +75,44 @@ class InterestIntegrationTest extends ListingLifecycleFixtures {
                 .andExpect(status().isForbidden());
     }
 
+    // #52 precondition: a sender cannot use creation to decide or authorize any disclosure.
+    @Test void offerCannotSupplyAcceptanceOrConsentForAnotherPerson() throws Exception {
+        var member = activeVerifiedUser("member@upr.edu", Role.STUDENT);
+        teams.invite(owner.id(), owner.team(), member.getEmail());
+        teams.accept(member.getId(), owner.team(), "PrivateAlias");
+        var company = login(sponsor.user(), status().isOk());
+        String body = """
+                {"organizationId":"%s","projectId":"%s","support":"Lab access","status":"ACCEPTED",
+                 "decision":"ACCEPT","shareContact":true,"userId":"%s","email":"spoof@example.org"}
+                """.formatted(org,project,member.getId());
+        var result = mockMvc.perform(post("/api/company/interests").session(company).with(csrf())
+                .contentType("application/json").content(body)).andReturn().getResponse();
+        assertThat(result.getStatus()).isIn(400,201);
+        if (result.getStatus() == 400) {
+            assertThat(interests.incoming(member.getId(),0)).isEmpty();
+            submit(project);
+        }
+        assertThat(jdbc.queryForObject("SELECT status FROM interest_requests WHERE listing_id=?",String.class,project))
+                .isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE action='SPONSORSHIP_ACCEPTED'",Integer.class))
+                .isZero();
+        for (var user : java.util.List.of(member,owner.user(),sponsor.user())) {
+            var request = user == sponsor.user()
+                    ? get("/api/company/interests").param("organizationId",org.toString())
+                    : get("/api/student/interests");
+            var json = mockMvc.perform(request.with(authentication(authenticationFor(user))))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            var rows = new ObjectMapper().readTree(json);
+            assertThat(rows.size()).isOne();
+            assertThat(rows.get(0).propertyNames()).containsExactlyInAnyOrder(
+                    "id","company","project","support","status","submittedAt");
+            assertThat(json).doesNotContain("@","PrivateAlias",owner.team().toString(),
+                    member.getId().toString(),owner.id().toString(),sponsor.id().toString());
+        }
+        assertThat(mail.getSentMessages()).allSatisfy(message ->
+                assertThat(message.body()).doesNotContain("@","PrivateAlias","Lab access"));
+    }
+
     @Test void authorizationAndUnavailableListings() {
         var other = companyMember("second@example.org",organization("Other",com.colegioconnect.organizations.entity.OrgType.EXTERNAL_COMPANY,ApprovalStatus.APPROVED));
         expectStatus(FORBIDDEN, () -> interests.send(other.id(),org,project,"Offer"));
