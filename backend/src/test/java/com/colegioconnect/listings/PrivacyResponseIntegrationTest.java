@@ -194,6 +194,36 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         scan(onlyRow(perform(get("/api/student/applications"), student, 200)), RECEIPT, EMAIL, publisherEmail);
     }
 
+    @Autowired TeamPublishing teams;
+
+    @Test void projectsNeverExposeMembershipThroughDiscoveryOrSavedRows() throws Exception {
+        var owner = student();
+        var member = activeVerifiedUser("peer@upr.edu", Role.STUDENT);
+        var moderator = activeVerifiedUser("moderator@upr.edu", Role.MODERATOR);
+        var sponsor = company(ApprovalStatus.APPROVED);
+        var browser = login(sponsor.user(), status().isOk());
+        var peer = login(member, status().isOk());
+        teams.invite(owner.id(), owner.team(), member.getEmail());
+        teams.accept(member.getId(), owner.team(), "PrivateAlias");
+        UUID id = teams.save(owner.id(), owner.team(), null, new TeamPublishing.ProjectDraft(
+                "Public project", "Stream monitoring", "Equipment", FUTURE, 0L));
+        teams.transition(owner.id(), owner.team(), id, TeamPublishing.Command.SUBMIT, 0);
+        String path = "/api/listings/" + id + "/details";
+        String[] secrets = {owner.team().toString(), owner.id().toString(), owner.user().getEmail(),
+                member.getId().toString(), member.getEmail(), "PrivateAlias"};
+        denied(perform(get("/api/student/teams"), browser, 403), secrets);
+        denied(perform(get(path), browser, 404), secrets);
+        lifecycle.moderate(moderator.getId(), id, ListingModeration.APPROVE);
+        scan(onlyRow(perform(get("/api/listings/feed"), browser, 200)), FEED, secrets);
+        scan(JSON.readTree(perform(get(path), browser, 200)),
+                plus(FEED, "category", "categoryDetail", "organizationId", "externalFormUrl"), secrets);
+        perform(put(SAVED + "/" + id).with(csrf()), peer, 204);
+        scan(onlyRow(perform(get(SAVED), peer, 200)).get("listing"), FEED, secrets);
+        lifecycle.moderate(moderator.getId(), id, ListingModeration.HIDE);
+        assertThat(perform(get(SAVED), peer, 200)).doesNotContain("Public project", "Equipment", "PrivateAlias");
+        denied(perform(get(path), browser, 404), secrets);
+    }
+
     private static final String SAVED = "/api/me/saved-listings";
 
     @ParameterizedTest

@@ -379,9 +379,11 @@ function ListingDetails({
           {detail.categoryDetail && (
             <p>
               <strong>
-                {detail.category && detail.category in companyCategories
-                  ? companyCategories[detail.category as keyof typeof companyCategories].field
-                  : 'Details'}
+                {!canApply
+                  ? 'Support needed'
+                  : detail.category && detail.category in companyCategories
+                    ? companyCategories[detail.category as keyof typeof companyCategories].field
+                    : 'Details'}
               </strong>{' '}
               {detail.categoryDetail}
             </p>
