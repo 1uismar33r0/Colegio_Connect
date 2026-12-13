@@ -2,6 +2,7 @@ import { RoleShell, type RoleSection } from '../../components/RoleShell'
 import { useAuth } from '../../auth/useAuth'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { companyCategories } from '../company/companyCategories'
+import { ExpressInterest } from '../Interests'
 import { Apply } from './Applications'
 import { Link, matchPath, Navigate, useLocation, useSearchParams } from 'react-router'
 import { uuidError } from '../../api/ids'
@@ -393,9 +394,13 @@ function ListingDetails({
               <a href={detail.externalFormUrl}>Open research participation form</a>
             </p>
           )}
-          {canApply && <Apply listing={id} organization={organization} />}
+          {canApply ? (
+            <Apply listing={id} organization={organization} />
+          ) : (
+            <ExpressInterest projectId={id} />
+          )}
           <p>
-            Application deadline:{' '}
+            {canApply ? 'Application deadline:' : 'Project closes:'}{' '}
             <time dateTime={detail.deadline}>{dateWithYear(detail.deadline)}</time>
           </p>
         </section>

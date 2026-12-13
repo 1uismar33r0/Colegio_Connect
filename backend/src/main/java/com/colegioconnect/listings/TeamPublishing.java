@@ -74,7 +74,7 @@ public class TeamPublishing {
             "@|://|www\\.|\\b[\\p{L}0-9-]+\\.[a-z]{2,}\\b|(?:\\p{Nd}[\\s.()+-]*){7}|\\[at\\]|\\(at\\)",
             Pattern.CASE_INSENSITIVE);
 
-    private static String publicText(String value) {
+    static String publicText(String value) {
         String clean = value.strip();
         String normalized = Normalizer.normalize(clean, Normalizer.Form.NFKC);
         if (clean.isBlank() || CONTACT.matcher(normalized).find() || clean.matches("(?s).*\\p{Cf}.*")) {

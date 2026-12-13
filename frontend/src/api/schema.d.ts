@@ -353,6 +353,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sentInterests"];
+        put?: never;
+        post: operations["expressInterest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/verify": {
         parameters: {
             query?: never;
@@ -492,6 +508,22 @@ export interface paths {
         get: operations["accountRestrictions"];
         put?: never;
         post: operations["changeRestriction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incomingInterests"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -664,6 +696,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["applicant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/interests/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sponsors"];
         put?: never;
         post?: never;
         delete?: never;
@@ -969,6 +1017,13 @@ export interface components {
         Offer: {
             email: string;
         };
+        InterestOffer: {
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            projectId: string;
+            support: string;
+        };
         VerifyRequest: {
             /** Format: email */
             email: string;
@@ -1075,6 +1130,16 @@ export interface components {
             /** Format: uuid */
             id: string;
             alias: string;
+        };
+        InterestReceipt: {
+            /** Format: uuid */
+            id: string;
+            company: string;
+            project?: string | null;
+            support: string;
+            status: string;
+            /** Format: date-time */
+            submittedAt: string;
         };
         Receipt: {
             /** Format: uuid */
@@ -1212,6 +1277,11 @@ export interface components {
             status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
             /** Format: int64 */
             version?: number;
+        };
+        Sponsor: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         CompanyActiveItem: {
             /** Format: uuid */
@@ -1355,7 +1425,7 @@ export interface components {
             /** @enum {string} */
             actorKind?: "USER" | "SYSTEM";
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "TEAM_CREATED" | "TEAM_INVITE_REQUESTED" | "TEAM_INVITE_WITHDRAWN" | "TEAM_JOINED" | "TEAM_LEFT" | "TEAM_MEMBER_REMOVED" | "PROJECT_CREATED" | "PROJECT_EDITED" | "PROJECT_SUBMITTED" | "PROJECT_REOPENED" | "PROJECT_CLOSED" | "SPONSORSHIP_ACCEPTED";
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "TEAM_CREATED" | "TEAM_INVITE_REQUESTED" | "TEAM_INVITE_WITHDRAWN" | "TEAM_JOINED" | "TEAM_LEFT" | "TEAM_MEMBER_REMOVED" | "PROJECT_CREATED" | "PROJECT_EDITED" | "PROJECT_SUBMITTED" | "PROJECT_REOPENED" | "PROJECT_CLOSED" | "INTEREST_SENT" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
             targetType?: "USER" | "ORGANIZATION" | "LISTING" | "TEAM" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */
@@ -2027,6 +2097,53 @@ export interface operations {
             };
         };
     };
+    sentInterests: {
+        parameters: {
+            query: {
+                organizationId: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InterestReceipt"][];
+                };
+            };
+        };
+    };
+    expressInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterestOffer"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     verify: {
         parameters: {
             query?: never;
@@ -2305,6 +2422,28 @@ export interface operations {
             };
         };
     };
+    incomingInterests: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InterestReceipt"][];
+                };
+            };
+        };
+    };
     mine_1: {
         parameters: {
             query?: never;
@@ -2532,6 +2671,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sponsors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Sponsor"][];
                 };
             };
         };
