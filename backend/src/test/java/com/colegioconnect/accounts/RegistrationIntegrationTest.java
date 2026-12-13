@@ -21,6 +21,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,6 +37,7 @@ import com.colegioconnect.accounts.repository.UserRepository;
 import com.colegioconnect.notifications.EmailMessage;
 import com.colegioconnect.notifications.FakeEmailSender;
 import com.colegioconnect.notifications.VerificationCodeRequested;
+import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.repository.OrganizationRepository;
 import com.colegioconnect.organizations.repository.RoleAssignmentRepository;
 
@@ -57,9 +59,13 @@ class RegistrationIntegrationTest {
     @Autowired private FakeEmailSender emailSender;
     @Autowired private ApplicationEventPublisher events;
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private JdbcTemplate jdbc;
 
     @BeforeEach
     void cleanDatabase() {
+        // A verified company creates an owner link and registration details that point at its organization.
+        jdbc.update("DELETE FROM company_application_owners");
+        jdbc.update("DELETE FROM company_registration_details");
         roleAssignmentRepository.deleteAll();
         organizationRepository.deleteAll();
         emailCodeRepository.deleteAll();
@@ -103,7 +109,29 @@ class RegistrationIntegrationTest {
 
         postJson("/api/auth/verify", verifyJson(code), status().isNoContent());
 
-        assertThat(userRepository.findByEmail(EMAIL).orElseThrow().isEmailVerified()).isTrue();
+        User user = userRepository.findByEmail(EMAIL).orElseThrow();
+        assertThat(user.isEmailVerified()).isTrue();
+        // US1: verifying a UPRM email gives the Student role.
+        assertThat(roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationIsNull(user.getId(), Role.STUDENT))
+                .isTrue();
+    }
+
+    @Test
+    void verifiedCompanyAccountDoesNotGetTheStudentRole() throws Exception {
+        String rep = "rep@example.test";
+        postJson("/api/auth/register", """
+                {"email":"rep@example.test","password":"long-password","company":{
+                 "name":"Research partners","description":"Engineering internships"}}
+                """, status().isCreated());
+        Matcher matcher = Pattern.compile("\\d{6}").matcher(emailSender.getSentMessages().getLast().body());
+        assertThat(matcher.find()).isTrue();
+
+        postJson("/api/auth/verify", "{\"email\":\"" + rep + "\",\"code\":\"" + matcher.group() + "\"}",
+                status().isNoContent());
+
+        User user = userRepository.findByEmail(rep).orElseThrow();
+        assertThat(user.isEmailVerified()).isTrue();
+        assertThat(roleAssignmentRepository.findByUserId(user.getId())).isEmpty();
     }
 
     @Test
