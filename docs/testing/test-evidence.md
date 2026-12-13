@@ -8,6 +8,17 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-36"></a>
+
+### TE-36 - Publisher profiles and sponsorship rehearsal (#16, #18, #52/#80)
+
+December 13, 2026. Local combined branch `integration/dec13-pair-prep`, Windows, Java 25, PostgreSQL 18.6, Mailpit and synthetic accounts. At `652c786`, 326 backend and 23 mocked Chromium tests passed. After resetting preview choices per request, `88eb3da` passed 261 frontend tests, build, lint, formatting and type regeneration.
+
+With the packaged backend, built frontend, Chromium and Docker, run `pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1` from the repository root. The [runner](../../scripts/testing/sponsorship-chrome.ps1) at `dcb1a05` matched 58 API paths. Two students registered, verified, joined a team and submitted a project. Seeded moderator, company and office accounts exercised review, offers, profiles and scoped navigation. Two individual notifications arrived. Four axe scans and pending receipt privacy, duplicate, suspension, revocation, removal, hiding and closure checks passed.
+
+The separate [pairing contract](sponsorship-consent.md) ran five proposed HTTP tests. Four failed and the concurrent case errored on missing handlers. No human pairing, decision, contact disclosure, decision notification or hosted email verification occurred.
+
+
 <a id="te-35"></a>
 
 ### TE-35 - Express Interest (#50/#79)
