@@ -6,6 +6,16 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-34"></a>
+
+### TE-34 - Student project publishing (#48/#78)
+
+December 13, 2026. Windows, Java 25, PostgreSQL 18.6, Mailpit and Chromium. Synthetic data only. Local `gabriel/local-48` at `b678cdd` passed 220 frontend tests, 20 mocked browser tests, lint, build and API type regeneration. Of 294 backend tests, only the V19 upgrade expectation failed. At `c791f81` the corrected V21 upgrade and project suites passed 8/8.
+
+Live combined rehearsal `438272a` with V20 and V21 passed. Register and verify two students, create a team, withdraw and repeat an invitation, join by alias, reject a contact-bearing draft, edit, submit and approve with a separate moderator. An approved company saw support needs only after review. Removal ended member access and closing ended discovery. Moderator and company fixtures were seeded. The serialized feed, detail and saved project checks passed, including hidden content.
+
+The V6 owner manages publishing. A membership row with no alias is an invitation, never consent. Invitations appear in the app. Free text still needs human review for disguised contact information. #50 should target the discoverable listing ID and notify eligible owners and accepted members. #52 needs paired decisions and a separate security review before any contact release. No sponsorship consent or hosted delivery was tested.
+
 <a id="te-32"></a>
 
 ### TE-32 - Student role on UPRM email verification (#7/#36, US1)
