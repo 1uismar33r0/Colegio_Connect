@@ -1,5 +1,7 @@
 # Development log
 
+**December 13, 2026 - #129 (#10/#43).** [TE-33](../testing/test-evidence.md#te-33) records directory, session authorization and invitation checks on `gabriel/129-accounts`.
+
 Reconstructed and last updated **2026-11-10** using the [status checkpoint](../project/status.md), live GitHub PRs/comments/reviews, fetched commits, the approved proposal, and specifically labeled local historical records. Event dates below are UTC where GitHub supplies them; an observation date is not a development date. No hours or unobserved work are inferred.
 
 | Event date | Developer / Issue | Change and reference | Verification evidence | Remaining work |

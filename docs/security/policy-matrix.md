@@ -17,7 +17,7 @@ Issue #9 lists the names `FACULTY_OFFICE_DEPT`, `EXTERNAL_COMPANY` and `ADMIN_MO
 
 First verification gives every UPRM member baseline global `STUDENT` permissions (US1), including office staff who may apply as students. V19 backfills previously verified members. Moderators grant `INSTITUTIONAL` and `MODERATOR` separately. Company access requires organization approval.
 
-Under #129, moderators must be able to revoke and restore `STUDENT` with an audit record. Login and repeat verification must preserve that decision. The moderator controls for this role remain pending.
+Under #129, moderators can revoke and restore `STUDENT` with an audit record. Login and repeat verification preserve that decision. The directory and account details include verification status, never credentials. Invitations grant nothing. Recipients register and verify through the usual flow.
 
 A user can hold more than one role. Roles are loaded as `ROLE_*` authorities at login and returned as `roles` by `POST /api/auth/login` and `GET /api/auth/me`, for the UI only. The server never trusts the session roles for a decision. It always rechecks the current role in the database.
 
@@ -40,7 +40,7 @@ Login 403 responses include a stable `code` so the frontend does not depend on t
 | Office member | `DashboardAccess.requireOffice` | Active, verified UPRM account with the `INSTITUTIONAL` role in that office or department. |
 | Approved company member | `DashboardAccess.requireApprovedCompany` / `companyForDashboard` | Active, verified external account with the `COMPANY` role in an approved company. |
 | Listing ownership | `ListingLifecycleService`, `CompanyPublishing.lock` | Only the recorded publisher can change a listing, and only while they still have the right role in its organization or team. Company approval and the allowed categories also apply. See the [transition and actor matrix](../listings/lifecycle.md). |
-| Role management | `canModerate` + role service | A moderator can grant and revoke institutional, moderator or approved company roles. The service rechecks the caller after taking the role lock. Self-revocation is blocked. See the [role reconciliation](../roles/reconciliation-123-124-125.md). |
+| Role management | `canModerate` + role service | A moderator can manage global STUDENT and MODERATOR roles and INSTITUTIONAL roles for approved UPRM offices or departments. The role service rechecks authority under lock, prevents self-removal of MODERATOR and rejects COMPANY changes. Company approval remains separate. |
 
 ## Where each endpoint is checked
 
