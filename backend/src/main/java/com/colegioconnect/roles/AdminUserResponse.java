@@ -11,7 +11,7 @@ import com.colegioconnect.organizations.dto.RoleAssignmentResponse;
 import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.entity.RoleAssignment;
 
-public record AdminUserResponse(UUID id, String email, AccountType accountType, UserStatus status,
+public record AdminUserResponse(UUID id, String email, AccountType accountType, UserStatus status, boolean emailVerified,
                                 List<Role> roles, List<RoleAssignmentResponse> roleAssignments) {
 
     static AdminUserResponse from(User user, List<RoleAssignment> assignments) {
@@ -24,6 +24,6 @@ public record AdminUserResponse(UUID id, String email, AccountType accountType, 
         List<Role> distinct = scoped.stream().map(RoleAssignmentResponse::role)
                 .distinct().sorted(Comparator.comparing(Role::name)).toList();
         return new AdminUserResponse(user.getId(), user.getEmail(), user.getAccountType(),
-                user.getStatus(), distinct, scoped);
+                user.getStatus(), user.isEmailVerified(), distinct, scoped);
     }
 }

@@ -60,20 +60,19 @@ public class RoleAssignmentService {
         if (user.getStatus() != UserStatus.ACTIVE || !user.isEmailVerified()) {
             throw badRequest("Only active verified accounts can receive a role.");
         }
-        if (request.role() != Role.COMPANY && user.getAccountType() != AccountType.UPRM_MEMBER) {
+        if (user.getAccountType() != AccountType.UPRM_MEMBER) {
             throw badRequest("Only verified UPRM members can receive this role.");
         }
 
         Organization organization = switch (request.role()) {
-            case MODERATOR -> {
+            case MODERATOR, STUDENT -> {
                 if (request.organizationId() != null) {
-                    throw badRequest("The moderator role does not use an organization.");
+                    throw badRequest("Platform roles do not use an organization.");
                 }
                 yield null;
             }
             case INSTITUTIONAL -> uprmOrganization(request.organizationId());
-            case COMPANY -> approvedCompany(user, request.organizationId());
-            default -> throw badRequest("Student roles are managed at registration.");
+            case COMPANY -> throw badRequest("Company access requires organization approval.");
         };
 
         if (alreadyHasRole(user.getId(), request.role(), organization)) {
@@ -92,8 +91,8 @@ public class RoleAssignmentService {
         RoleAssignment assignment = roles.findById(assignmentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role assignment not found."));
 
-        if (assignment.getRole() == Role.STUDENT) {
-            throw badRequest("Student roles are managed at registration.");
+        if (assignment.getRole() == Role.COMPANY) {
+            throw badRequest("Company access is managed through organization approval.");
         }
 
         UUID userId = assignment.getUser().getId();
@@ -118,29 +117,15 @@ public class RoleAssignmentService {
         }
     }
 
-    private Organization approvedCompany(User user, UUID organizationId) {
-        if (user.getAccountType() != AccountType.EXTERNAL_ORGANIZATION || organizationId == null) {
-            throw badRequest("Company membership requires an external account and organization.");
-        }
-        Organization company = organizations.findByIdForUpdate(organizationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found."));
-        if (company.getOrgType() != OrgType.EXTERNAL_COMPANY) {
-            throw badRequest("Company membership requires an external company.");
-        }
-        if (company.getApprovalStatus() != ApprovalStatus.APPROVED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The company must be approved.");
-        }
-        return company;
-    }
-
     private Organization uprmOrganization(UUID organizationId) {
         if (organizationId == null) {
             throw badRequest("The institutional role needs an organization.");
         }
         Organization organization = organizations.findById(organizationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found."));
-        if (organization.getOrgType() == OrgType.EXTERNAL_COMPANY) {
-            throw badRequest("The institutional role needs a UPRM office or department.");
+        if (organization.getOrgType() == OrgType.EXTERNAL_COMPANY
+                || organization.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw badRequest("The institutional role needs an approved UPRM office or department.");
         }
         return organization;
     }

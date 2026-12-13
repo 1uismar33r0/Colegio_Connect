@@ -345,9 +345,7 @@ Sources: [canonical #10](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M1 - Access foundation**. Original issue references: US2. Proposal mapping: **O2, O3; I6, I8; US2; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Merged; acceptance pending** for the existing role service, bootstrap and audit on main `aa03bf1`. Follow-up [#129](https://github.com/1uismar33r0/Colegio_Connect/issues/129) is **Verified on branch** at `gabriel/129-accounts` for directory, role changes and local invitations. [TE-33](../testing/test-evidence.md#te-33) records checks and remaining gates.
 
 Exact source description shared by both issues:
 

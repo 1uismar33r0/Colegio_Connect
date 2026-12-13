@@ -652,3 +652,8 @@ td code,
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.account-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

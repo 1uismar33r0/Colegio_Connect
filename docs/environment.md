@@ -2,6 +2,10 @@
 
 Docker Compose provides the shared Vite frontend, Spring Boot backend, PostgreSQL 18, and Mailpit development environment. Copy `.env.example` to the ignored `.env` file and replace the sample database password before starting it. Never commit `.env`.
 
+## Account invitations
+
+Compose sets `APP_REGISTRATION_URL` to the local frontend registration page and captures email in Mailpit. For a standalone backend, set it to the trusted frontend URL ending in `/register`. Only HTTPS or local loopback HTTP is accepted. Missing or invalid configuration disables sending. Hosted delivery still requires an approved mail provider and verified sender.
+
 ## Team rules
 
 - Keep real credentials and machine-specific values outside Git.

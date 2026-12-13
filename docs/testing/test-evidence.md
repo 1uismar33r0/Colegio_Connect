@@ -26,6 +26,17 @@ Live combined rehearsal `438272a` with V20 and V21 passed. Register and verify t
 
 The V6 owner manages publishing. A membership row with no alias is an invitation, never consent. Invitations appear in the app. Free text still needs human review for disguised contact information. #50 should target the discoverable listing ID and notify eligible owners and accepted members. #52 needs paired decisions and a separate security review before any contact release. No sponsorship consent or hosted delivery was tested.
 
+<a id="te-33"></a>
+
+### TE-33 - Moderator accounts (#129, #10/#43)
+
+December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da608ef6422ce1d153cbaec7891165dd74` on main `aa03bf1`. Synthetic accounts only.
+
+- Java 25, PostgreSQL 18.6 Testcontainers. Maven wrapper `clean verify` passed 292/292. The full test rerun with repeat-verification and pending-office checks passed 292/292. After narrowing the OpenAPI role enum, focused verification of registration, assignments and dashboard contract passed 33/33. Coverage includes live session denials, audit entries, company isolation, pagination, CSRF, duplicate invitations and mail failure rollback.
+- Node 24. Vitest passed 221/221 and mock-backed Playwright passed 20/20. Lint, typecheck, Prettier with automatic line endings, production build, Compose configuration and regenerated API type comparison passed.
+- Production frontend on local Spring with Mailpit and disposable PostgreSQL. A seeded moderator sent an invitation. The recipient registered and verified. Chromium confirmed a 390px account view without page overflow, immediate student and moderator changes, office grant, publication, discovery and office revocation. Company approval enabled drafting and rejection blocked it. Both decisions appeared in email and audit. The local harness used temporary ports and a seeded office.
+- Hosted email is unverified. Security review and hosted checks are required before integration.
+
 <a id="te-32"></a>
 
 ### TE-32 - Student role on UPRM email verification (#7/#36, US1)
