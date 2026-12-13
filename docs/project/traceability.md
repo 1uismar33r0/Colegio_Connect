@@ -1111,9 +1111,7 @@ Sources: [canonical #50](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US14, I12. Proposal mapping: **O4; I11, I12; US14; Figure 2 block C, Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. Ownership coordination, human authorization review and hosted CI remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
 
 Exact source description shared by both issues:
 
