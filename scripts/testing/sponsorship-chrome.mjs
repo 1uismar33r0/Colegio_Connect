@@ -1,4 +1,5 @@
 // Run only via sponsorship-chrome.ps1 against disposable fixtures.
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
@@ -40,12 +41,7 @@ const password = randomBytes(24).toString("hex");
 sql(`create extension pgcrypto;
 insert into users(email,password_hash,account_type,email_verified)
 select name||'@upr.edu','{bcrypt}'||crypt('${password}',gen_salt('bf',6)), 'UPRM_MEMBER',true from unnest(array['learner','reviewer','publisher']) name;
-insert into organizations(name,org_type,approval_status) values ('Fixture department','UPRM_DEPARTMENT','APPROVED');
 insert into role_assignments(user_id,role) select id,case when email='reviewer@upr.edu' then 'MODERATOR' else 'STUDENT' end from users;
-insert into role_assignments(user_id,role,organization_id) select u.id,'INSTITUTIONAL',o.id from users u,organizations o where email='publisher@upr.edu';
-insert into listings(publisher_user_id,organization_id,title,summary,opportunity_type,trust_label,status,posted_at,closes_at)
-select u.id,o.id,'Synthetic vacancy '||i,'Local listing','JOB','VERIFIED_UPRM_INSTITUTION','PUBLISHED',now(),now()+interval '30 days'
-from users u,organizations o,generate_series(1,1) i where email='publisher@upr.edu';
 insert into users(email,password_hash,account_type,email_verified) values ('business@example.test','{bcrypt}'||crypt('${password}',gen_salt('bf',6)),'EXTERNAL_ORGANIZATION',true);
 insert into organizations(name,org_type,approval_status) values ('Fixture company','EXTERNAL_COMPANY','APPROVED');
 insert into role_assignments(user_id,role,organization_id) select u.id,'COMPANY',o.id from users u,organizations o where email='business@example.test' and o.org_type='EXTERNAL_COMPANY';
@@ -56,7 +52,22 @@ const running = await (await fetch(url + "/v3/api-docs")).json();
 running.servers = spec.servers;
 assert.deepEqual(running, spec);
 console.log("PASS live OpenAPI", Object.keys(spec.paths).length);
+import { capture } from "./passive-records.mjs";
 const browser = await chromium.launch();
+let companyLogin;
+let failures = 0;
+browser.on("context", (context) =>
+  context.on("page", (page) => {
+    page.on("response", (r) => {
+      if (r.status() >= 500) failures++;
+    });
+    page.on("pageerror", () => failures++);
+    page.on("console", (msg) => {
+      if (msg.type() === "error" && /content security policy/i.test(msg.text()))
+        failures++;
+    });
+  }),
+);
 async function login(name) {
   const page = await browser.newPage();
   await page.request.get(url + "/api/auth/csrf");
@@ -68,6 +79,7 @@ async function login(name) {
     },
   });
   assert.equal(r.status(), 200);
+  if (name === "business") companyLogin = r;
   await page.request.get(url + "/api/auth/csrf");
   return page;
 }
@@ -189,7 +201,9 @@ try {
   await button(p, "Submit for review").click();
   await p.getByText("IN REVIEW", { exact: true }).waitFor();
   const scan = async (page, label) => {
-    await page.addScriptTag({ path: load.resolve("axe-core/axe.min.js") });
+    await page.evaluate(
+      readFileSync(load.resolve("axe-core/axe.min.js"), "utf8"),
+    );
     const violations = await page.evaluate(async () =>
       (await window.axe.run()).violations.map((v) => [
         v.id,
@@ -205,6 +219,17 @@ try {
       "horizontal overflow " + label,
     );
   };
+  const m = await login("reviewer");
+  const learner = await login("learner");
+  const { workflow } = await import("./acceptance.mjs");
+  const checks = workflow(url, headers);
+  await checks.reports(sql, [p, q, learner], m);
+  sql(`insert into organizations(name,org_type,approval_status) values ('Fixture department','UPRM_DEPARTMENT','APPROVED');
+insert into role_assignments(user_id,role,organization_id) select u.id,'INSTITUTIONAL',o.id from users u,organizations o where email='publisher@upr.edu' and o.org_type='UPRM_DEPARTMENT';
+insert into listings(publisher_user_id,organization_id,title,summary,opportunity_type,trust_label,status,posted_at,closes_at)
+select u.id,o.id,'Synthetic vacancy '||i,'Local listing','JOB','VERIFIED_UPRM_INSTITUTION','PUBLISHED',now(),now()+interval '30 days'
+from users u,organizations o,generate_series(1,1) i where email='publisher@upr.edu' and o.org_type='UPRM_DEPARTMENT';
+`);
   const office = await login("publisher");
   office.setDefaultTimeout(15000);
   await office.setViewportSize({ width: 390, height: 844 });
@@ -225,6 +250,7 @@ try {
   const c = await login("business");
   c.setDefaultTimeout(15000);
   await c.goto(url + "/company");
+  await c.setViewportSize({ width: 390, height: 844 });
   await link(c, "Organization profile");
   await c.getByRole("heading", { name: "Fixture company" }).waitFor();
   await scan(c, "company-profile");
@@ -245,11 +271,13 @@ try {
     ).length,
     0,
   );
-  const m = await login("reviewer");
+
   m.setDefaultTimeout(15000);
+  await m.setViewportSize({ width: 390, height: 844 });
   await m.goto(url + "/moderation");
   await button(m, "Review River monitor").click();
   await m.getByText(/Support needed: Equipment and mentorship/).waitFor();
+  await scan(m, "moderation-review");
   await button(m, "Approve listing").click();
   await button(m, "Confirm decision").click();
   await m.getByText(/Listing decision recorded.*PUBLISHED/).waitFor();
@@ -290,6 +318,7 @@ try {
   await c.getByText("Pending", { exact: true }).waitFor();
   await scan(c, "sent-receipt");
   await send(c, 409);
+  await capture(url, browser, p, office, c, m, companyLogin);
   const receipt = async (page, endpoint) => {
     const response = await page.request.get(endpoint);
     assert.equal(response.status(), 200);
@@ -347,7 +376,7 @@ try {
   console.log(
     "PASS send, submitted and incoming history, duplicate, serialized allowlists, 2 individual Mailpit notices",
   );
-  const learner = await login("learner");
+
   assert.equal((await (await learner.request.get(received)).json()).length, 0);
   assert.equal((await c.request.get(received)).status(), 403);
   sql(
@@ -398,6 +427,9 @@ try {
   assert.equal((await (await q.request.get(received)).json()).length, 0);
   await c.reload();
   await c.getByText("Project unavailable").waitFor();
+  await learner.setViewportSize({ width: 390, height: 844 });
+  await checks.categories(learner, office, officeId, organizationId, scan);
+  await checks.companyCall(learner, c, m);
   sql(
     "delete from role_assignments where user_id=(select id from users where email='business@example.test') and role='COMPANY'",
   );
@@ -406,6 +438,7 @@ try {
   console.log(
     "PASS removal, closure, hidden history title and revoked company",
   );
+  assert.equal(failures, 0, "uncaught browser errors, CSP violations or 5xx");
 } finally {
   await browser.close();
 }

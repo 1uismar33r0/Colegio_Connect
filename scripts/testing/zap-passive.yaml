@@ -1,0 +1,19 @@
+env:
+  contexts:
+    - name: offline
+      urls: ["http://rehearsal.invalid"]
+jobs:
+  - type: import
+    parameters:
+      type: har
+      fileName: /zap/wrk/fixture.har
+      sendRequests: false
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: results.json
+      displayReport: false
