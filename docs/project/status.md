@@ -1,5 +1,7 @@
 # Project status
 
+**December 13, 2026 - #35/#71.** Verified on branch in local `integration/dec13-suite` at `8f41594`. [TE-31](../testing/test-evidence.md#te-31) records the saved-listing checks, endpoint inventory and remaining gates.
+
 **December 11, 2026 · Open backlog.** The [32-issue audit](2026-12-11-open-issue-audit.md) uses main `ee34ea5`. The #35/#71 response suite is **Verified on branch**, located at `test/issue-35-response-privacy` on the unmerged #151/#152 stack. [TE-31](../testing/test-evidence.md#te-31) records the executed coverage and remaining gates.
 
 ## CI trigger reconciliation on December 10, 2026

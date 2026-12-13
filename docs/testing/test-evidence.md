@@ -30,6 +30,22 @@ Verification locks the user row and writes the initial global STUDENT role in th
 
 **Coverage limits.** Only the saved count exists at these revisions. Save/unsave/revisit record scanning depends on #23/#65. Finish the remaining listing/user endpoint inventory and human review before accepting #35 or #33. Organization application introductions exercise a different workflow from the team consent and pair-programming criteria in #52/#80. Integration requires a human teammate's review before #151 and a refreshed base/diff and CI check for #152 afterward.
 
+#### December 13, 2026 - #35/#71 integration rehearsal
+
+Local `integration/dec13-suite` at `8f415944727c3953abee7af778046181864711da` combines draft #153 (`eb12bb4`) with #157 (`86b7069`), including main `aa03bf1`. Windows, Java 25, PostgreSQL 18.6 Testcontainers and fake mail. From `backend`, Maven wrapper `-Dtest=PrivacyResponseIntegrationTest test` passed 9/9 and `clean verify` passed 305/305 with zero skips. No forbidden markers were observed in the tested cases. Hosted CI and human review of the combined change remain pending.
+
+**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 42 paths and 50 operations. Of 26 GETs, CSRF has no response body. The other 25 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
+
+| GET routes | Checks |
+| --- | --- |
+| `listings/feed`, `listings/{id}/details`, `me/activity` | Public keys, search, tags, private markers and activity counts |
+| `me/saved-listings` and `/{listingId}` beneath it | Exact envelope and state, nested feed allowlist, real PUT/DELETE, CSRF, anonymous and nonstudent denial, spoofed user ID, cross-user isolation, metadata only for hidden, closed and removed listings |
+| `auth/me`, `student/application-profile`, `student/applications` | Caller identity, private profile isolation, selected fields and consent |
+| Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
+| Under `admin`, `users`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
+
+**Browser evidence.** On the same application tree, Node 24 and Chromium passed 228 unit tests and 23 mock-backed browser scenarios. A separate production-build probe counted one feed request and 20 saved-state requests for 20 mocked cards. Latency was not measured. With local Spring, PostgreSQL and Mailpit, synthetic UPRM registration, verification, login, dashboard access, office publication, student save/revisit/remove, both contact decisions and foreign-office denial passed. Office permissions were seeded. These application decisions do not cover #52/#80.
+
 <a id="te-30"></a>
 
 ### TE-30 - Saved listings: save, unsave and revisit (#23/#65, I4)
