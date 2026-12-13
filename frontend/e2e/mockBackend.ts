@@ -63,6 +63,8 @@ export type MockOptions = {
   goneIds?: string[]
   /** Answer the feed with a 500 problem. */
   feedFails?: boolean
+  /** Listing IDs already saved; a saved ID in goneIds is served as no longer available. */
+  saved?: string[]
 }
 
 export type MockBackend = { feedRequests: URLSearchParams[]; unhandled: string[] }
@@ -77,6 +79,10 @@ export async function mockBackend(page: Page, options: MockOptions = {}): Promis
   const state: MockBackend = { feedRequests: [], unhandled: [] }
   let roles = options.roles
   const feed = options.feed ?? FEED
+  // Saved listings (#23), newest first, kept for the page's lifetime like the real backend.
+  const saved = new Map((options.saved ?? []).map((s, n) => [s, `2026-11-1${n}T16:00:00Z`]))
+  const available = (listingId: string) =>
+    !options.goneIds?.includes(listingId) && feed.some((f) => f.id === listingId)
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 
@@ -141,12 +147,36 @@ export async function mockBackend(page: Page, options: MockOptions = {}): Promis
           organizationId: null,
         } satisfies Schemas['ListingDetail'])
       }
+      const savedItem = path.match(/^\/api\/me\/saved-listings\/([^/]+)$/)
+      if (savedItem) {
+        const listingId = savedItem[1]
+        if (method === 'GET') return json(route, { saved: saved.has(listingId) })
+        if (method === 'DELETE') {
+          saved.delete(listingId)
+          return route.fulfill({ status: 204 })
+        }
+        if (method === 'PUT') {
+          if (!available(listingId)) return route.fulfill(problem(404, 'Listing not found.'))
+          if (!saved.has(listingId)) saved.set(listingId, new Date().toISOString())
+          return route.fulfill({ status: 204 })
+        }
+      }
+      if (key === 'GET /api/me/saved-listings') {
+        const rows = [...saved].sort(([, a], [, b]) => b.localeCompare(a))
+        return json(
+          route,
+          rows.map(([listingId, savedAt]) => {
+            const listing = available(listingId) ? feed.find((f) => f.id === listingId) : undefined
+            return { listingId, savedAt, available: !!listing, listing }
+          }) satisfies Schemas['SavedListing'][],
+        )
+      }
       if (method === 'POST' && /^\/api\/listings\/[^/]+\/reports$/.test(path))
         return route.fulfill({ status: 201, contentType: 'application/json', body: '{}' })
 
       switch (key) {
         case 'GET /api/me/activity':
-          return json(route, { activeResponses: 1, saved: 0 })
+          return json(route, { activeResponses: 1, saved: saved.size })
         case 'GET /api/student/applications':
           return json(route, [] satisfies Schemas['Receipt'][])
         case 'GET /api/student/application-profile':

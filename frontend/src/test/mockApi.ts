@@ -10,6 +10,7 @@ import type {
   FeedItem,
   ListingDetail,
   OfficeOverview,
+  SavedListing,
   StudentActivity,
 } from '../api/roleData'
 
@@ -65,6 +66,23 @@ export const fixtures = {
   ] satisfies FeedItem[],
 
   activity: { activeResponses: 3, saved: 5 } satisfies StudentActivity,
+
+  /** Newest first: one listing still in the feed, then one that closed or was removed. */
+  get saved(): SavedListing[] {
+    return [
+      {
+        listingId: this.feed[1].id,
+        savedAt: '2026-11-10T16:00:00Z',
+        available: true,
+        listing: this.feed[1],
+      },
+      {
+        listingId: '0190eeee-0000-7000-8000-000000000099',
+        savedAt: '2026-11-07T16:00:00Z',
+        available: false,
+      },
+    ]
+  },
 
   officeOverview: {
     stats: { published: 8, newResponses: 12, drafts: 2 },
@@ -284,6 +302,10 @@ export function mockRoleApi(overrides: Overrides = {}) {
     getListingDetail: async (id) => listingDetailFor(id),
     reportListing: async () => undefined,
     getStudentActivity: async () => fixtures.activity,
+    getSavedListings: async () => fixtures.saved,
+    getSavedState: async () => false,
+    saveListing: async () => undefined,
+    unsaveListing: async () => undefined,
     getOfficeOverview: async () => fixtures.officeOverview,
     getCompanyDashboard: async () => fixtures.companyDashboard,
   }

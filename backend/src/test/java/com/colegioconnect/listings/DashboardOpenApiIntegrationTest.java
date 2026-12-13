@@ -52,6 +52,18 @@ class DashboardOpenApiIntegrationTest {
         // One detail contract: the older PR #142 record is not published alongside it.
         assertThat(schemas.has("Detail")).isFalse();
         assertProperties(schemas, "StudentActivityResponse", "activeResponses", "saved");
+        // Saved listings (#23)
+        assertThat(paths.path("/api/me/saved-listings").has("get")).isTrue();
+        JsonNode savedItem = paths.path("/api/me/saved-listings/{listingId}");
+        assertThat(savedItem.has("get") && savedItem.has("put") && savedItem.has("delete")).isTrue();
+        assertProperties(schemas, "SavedListing", "listingId", "savedAt", "available", "listing");
+        // listing is omitted, not null, when the saved listing is no longer available.
+        assertThat(schemas.path("SavedListing").path("required"))
+                .extracting(JsonNode::asString)
+                .containsExactlyInAnyOrder("listingId", "savedAt", "available");
+        assertProperties(schemas, "SavedState", "saved");
+        assertThat(schemas.path("SavedState").path("required"))
+                .extracting(JsonNode::asString).containsExactly("saved");
         assertProperties(schemas, "OfficeOverviewResponse", "stats", "recent");
         assertProperties(schemas, "CompanyDashboardResponse", "stats", "active", "attention");
         assertProperties(schemas, "ReviewQueueResponse", "stats", "items");

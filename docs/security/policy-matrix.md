@@ -15,9 +15,9 @@ The database uses the names agreed in V1. They map to the proposal like this:
 
 Issue #9 lists the names `FACULTY_OFFICE_DEPT`, `EXTERNAL_COMPANY` and `ADMIN_MODERATOR`. The team kept the V1 names above instead, and this table is the mapping.
 
-Verifying a UPRM email gives the account the global `STUDENT` role (US1); V19 gives it to UPRM accounts verified before that change. Company accounts get `COMPANY` only when a moderator approves their organization. `INSTITUTIONAL` and `MODERATOR` are granted by a moderator.
+First verification gives every UPRM member baseline global `STUDENT` permissions (US1), including office staff who may apply as students. V19 backfills previously verified members. Moderators grant `INSTITUTIONAL` and `MODERATOR` separately. Company access requires organization approval.
 
-The December 11 decision for #129 makes STUDENT an initial grant. An active verified moderator may subsequently revoke or restore the global role with audit. Login and repeat verification must preserve that decision. At #152 head `9ceb49e`, the role service still rejects both moderator operations. The #129 implementation and security review are pending.
+Under #129, moderators must be able to revoke and restore `STUDENT` with an audit record. Login and repeat verification must preserve that decision. The moderator controls for this role remain pending.
 
 A user can hold more than one role. Roles are loaded as `ROLE_*` authorities at login and returned as `roles` by `POST /api/auth/login` and `GET /api/auth/me`, for the UI only. The server never trusts the session roles for a decision. It always rechecks the current role in the database.
 
@@ -56,6 +56,7 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `GET /api/listings/feed`, `GET /api/listings/{id}/details` | Signed in + `isActive`. The query returns only published, unexpired listings from eligible publishers. |
 | `POST /api/listings/{id}/reports` | Signed in + `isActive`. Service requires an active, verified account (see exceptions). |
 | `GET /api/me/activity` | `@authz.canStudent` |
+| `GET /api/me/saved-listings`, `GET`, `PUT`, `DELETE /api/me/saved-listings/{listingId}` | `@authz.canStudent` on the controller (#23). Every query is scoped to the caller's user ID, so a student never sees or changes another student's saves. `PUT` saves only a listing that is discoverable now (the feed's eligibility rule, in the same statement as the insert); anything else returns the same 404 as an unknown ID. `DELETE` works in any listing state. The list returns no content for a saved listing that left discovery. |
 | `GET /api/institution/overview` | `DashboardAccess.requireOffice` |
 | `GET /api/company/dashboard` | `DashboardAccess.companyForDashboard` |
 | `GET`, `POST /api/company/listings`, `PUT /api/company/listings/{id}`, `POST /api/company/listings/{id}/{action}` | `DashboardAccess.companyForDashboard` + listing owner + `ListingLifecycleService` |

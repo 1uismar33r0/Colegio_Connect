@@ -32,13 +32,50 @@ Verification locks the user row and writes the initial global STUDENT role in th
 
 <a id="te-30"></a>
 
-### TE-30 - Student role on UPRM email verification (#7/#36, US1)
+### TE-30 - Saved listings: save, unsave and revisit (#23/#65, I4)
+
+**Revision and scope.** December 13, 2026, branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`, uncommitted working tree at the time of the run. The `saved_listings` table already existed from V7, so there is no new migration. New endpoints, all behind `@authz.canStudent`:
+
+- `GET /api/me/saved-listings` (paged, newest first);
+- `GET /api/me/saved-listings/{listingId}` (`{saved}`);
+- `PUT /api/me/saved-listings/{listingId}` (idempotent save);
+- `DELETE /api/me/saved-listings/{listingId}` (idempotent unsave).
+
+Saving reuses `DiscoveryFeedService.DISCOVERABLE` in the same `INSERT … SELECT`, so only a listing the feed shows can be saved. Anything else returns the detail endpoint's 404. A saved listing that later leaves discovery is listed with `available=false` and no `listing` field. In the frontend, every feed card shows **Save** / **Remove from saved** for students only, the **Saved opportunities** page replaces the #23 placeholder, and the activity count refreshes after a change.
+
+**Environment.** Windows 11 with no host JDK. Backend runs used `eclipse-temurin:25-jdk` (Temurin 25.0.5.1) with the Maven Wrapper (CRLF stripped in a container copy), and Testcontainers PostgreSQL 18.6 through the Docker Desktop 29.9.2 socket. The frontend used Node 24.16.0 after `npm ci`, and Playwright Chromium. All data was synthetic.
+
+**Results.**
+
+- **Focused backend run.** `SavedListingIntegrationTest`, `DashboardOpenApiIntegrationTest`, `DiscoveryFeedIntegrationTest` and `StudentActivityIntegrationTest` passed **39/39**. The seven new cases:
+  - `TC-23-AC1`: save, state, list, revisit through `/details`, and unsave in all six categories, across all three trust labels, ending with zero rows;
+  - idempotent save and unsave;
+  - hidden, in-review, draft, closed, rejected, expired, pending-company and unknown listings: 404 with no title in the body, and no row written;
+  - hidden, closed and lost-eligibility saves: listed without content, removable, and not re-savable;
+  - newest-first order and page bounds;
+  - one student can't read or delete another's saves (`userId` parameters are ignored);
+  - denial cases: anonymous 401; office, company and role-less users 403; missing CSRF 403; revoked and suspended students 403.
+- **Mutation checks.** In a throwaway container copy, removing `@PreAuthorize` failed the denial test (200 instead of 403). Replacing the eligibility clause failed two tests (204 instead of 404). The working tree was not changed.
+- **Full backend suite.** `./mvnw --batch-mode verify` passed **295/295**, with no failures, errors or skips, and `BUILD SUCCESS`. That is main's 288 tests plus the 7 new ones.
+- **OpenAPI.** The document generated from this branch's test context differs from the one generated from main `e9a2ed0` only by the two saved-listing paths (operation IDs `listSavedListings`, `getSavedState`, `saveListing`, `unsaveListing`) and the `SavedListing` and `SavedState` schemas. `FeedItem` also moves position, with no content change. Main's generated document matched the committed `openapi.json`, apart from the server URL, which was kept at `http://localhost:8080`. `schema.d.ts` was regenerated with `npm run api:gen`.
+- **Frontend.** Lint, `prettier --check`, typecheck and build passed. `vitest run` passed **228 tests in 25 files**. The new cases cover:
+  - Discover: save and remove with announcements and a refreshed count, existing saved state, the 404 message, and Save shown to students only;
+  - Saved page: ordering with an unavailable row, revisiting details without a per-card state call, removal with focus moving to the list heading, removing an unavailable row, a failed removal, the empty state, URL paging, a load error, and axe.
+- **Playwright.** **23/23 passed.** The two new axe page states (a Saved page with an unavailable row, and an empty Saved page) had no Critical or Serious violations. The new keyboard flow saves from Discover, opens Saved from the sidebar, opens details and removes the listing, by keyboard only. Its first run caught a real defect: disabling the button while a request was in flight dropped keyboard focus to the page body. The button now uses `aria-disabled` while busy, and the flow passes.
+
+**Limits.** A Pass applies to this procedure only, and it does not accept I4. Teammate review and a CI run on the pull request are pending. No hosted or production-data run took place. On the feed page, each card makes one small saved-state request, up to 20 per page. This is not covered by the I3 discovery latency measurement in #25.
+
+<a id="te-32"></a>
+
+### TE-32 - Student role on UPRM email verification (#7/#36, US1)
 
 **Revision and scope.** December 11, 2026, branch `fix/student-role-on-verify`, stacked on `feat/issue-33-office-responses` (TE-29). A browser check found that a newly verified `@upr.edu` account had no role: `RegistrationService.verify()` marked the email verified but never assigned `STUDENT`, while the role service refuses to assign `STUDENT` because "student roles are managed at registration". The team chose to give every verified UPRM account the Student role. `verify()` now inserts the global `STUDENT` assignment for `UPRM_MEMBER` accounts in the same transaction (`ON CONFLICT DO NOTHING`); company accounts get no role. V19 gives the role to UPRM accounts that were verified before the change. Office staff also register with `@upr.edu`, so they also hold `STUDENT`; their office role still comes from a moderator.
 
 **Results.** Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **287 tests** (BUILD SUCCESS). `correctCodeVerifiesEmail` now checks the Student role. The new `verifiedCompanyAccountDoesNotGetTheStudentRole` checks that a verified company account has no role. `FlywayUpgradeIntegrationTest` expects V19 and checks that the backfill gives the role only to verified UPRM accounts (not unverified UPRM or company accounts) and does not restore a revoked moderator role. A first run failed in test cleanup: verifying a company creates `company_application_owners` and registration rows that reference the organization, so `cleanDatabase` now deletes those first. No API change, so OpenAPI was not regenerated.
 
 **Limits.** No hosted CI result yet; teammate review pending. Existing sessions keep their old roles until the user signs in again.
+
+**December 11, 2026, #33/#70 correction.** On Windows with Java 25 and PostgreSQL Testcontainers, the implementation at `459164f84bc59c9778886b2e370a0c73c49a6570` passed 13/13 focused tests (`OfficeApplicationsIntegrationTest,OfficeOverviewIntegrationTest,ApplicationPrivacyIntegrationTest`) and 288/288 tests under Maven clean verify. Both opposite route families denied list, detail and contact actions. Office colleagues retained published/draft totals and listing metadata while their response total was zero and other posters' per-listing counts were null. [PR #154](https://github.com/1uismar33r0/Colegio_Connect/pull/154) targets the exact #151 branch for teammate security review. No new API fields or types.
 
 <a id="te-29"></a>
 
