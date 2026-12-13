@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useSearchParams } from 'react-router'
 
 export type RoleSection = { to: string; label: string }
 
@@ -11,6 +11,13 @@ type Props = {
 
 /** Wireframe shared pattern: a sidebar of the area's sections next to the current page. */
 export function RoleShell({ label, sections }: Props) {
+  const [params] = useSearchParams()
+  const org = params.get('organizationId')
+  function scoped(path: string) {
+    if (!org || !/^\/(company|institution)(\/|$)/.test(path) || path.endsWith('/profile'))
+      return path
+    return path + '?' + new URLSearchParams({ organizationId: org }).toString()
+  }
   return (
     <div className="role-shell">
       <nav className="role-nav" aria-label={label}>
@@ -18,7 +25,7 @@ export function RoleShell({ label, sections }: Props) {
           {sections.map((s, i) => (
             <li key={s.to}>
               {/* NavLink sets aria-current="page" on the current section. */}
-              <NavLink to={s.to} end={i === 0}>
+              <NavLink to={scoped(s.to)} end={i === 0}>
                 {s.label}
               </NavLink>
             </li>

@@ -20,6 +20,7 @@ import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
 import { IncomingInterests, SentInterests } from './pages/Interests'
+import { PublisherProfiles } from './pages/PublisherProfiles'
 import { Teams } from './pages/student/Teams'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
 import { SavedListings } from './pages/student/SavedListings'
@@ -92,7 +93,11 @@ export const roleRoutes: RouteObject[] = [
     [
       { path: 'opportunities', label: 'My opportunities', element: <OfficePublishing /> },
       { path: 'responses', label: 'Responses', element: <PublisherResponses area="institution" /> },
-      { path: 'profile', label: 'Office profile' },
+      {
+        path: 'profile',
+        label: 'Office profile',
+        element: <PublisherProfiles area="institution" />,
+      },
     ],
   ),
   roleArea(
@@ -104,7 +109,11 @@ export const roleRoutes: RouteObject[] = [
       { path: 'interests', label: 'Sent interest', element: <SentInterests /> },
       { path: 'opportunities', label: 'Opportunities', element: <CompanyArea /> },
       { path: 'responses', label: 'Student responses', element: <CompanyArea responses /> },
-      { path: 'profile', label: 'Organization profile', issue: 16 },
+      {
+        path: 'profile',
+        label: 'Organization profile',
+        element: <PublisherProfiles area="company" />,
+      },
     ],
   ),
   roleArea(
