@@ -566,6 +566,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/publisher-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publisherProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/activity": {
         parameters: {
             query?: never;
@@ -1186,6 +1202,16 @@ export interface components {
         };
         SavedState: {
             saved: boolean;
+        };
+        PublisherProfile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            type: "UPRM_OFFICE" | "UPRM_DEPARTMENT" | "EXTERNAL_COMPANY";
+            /** @enum {string|null} */
+            approval?: "PENDING" | "APPROVED" | "REJECTED" | null;
+            description?: string | null;
         };
         StudentActivityResponse: {
             /** Format: int64 */
@@ -2483,6 +2509,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SavedListing"][];
+                };
+            };
+        };
+    };
+    publisherProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublisherProfile"][];
                 };
             };
         };

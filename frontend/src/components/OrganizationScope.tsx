@@ -22,8 +22,7 @@ type Props<T> = {
  * answers 409 when there are several; then the user chooses one here. The frontend never picks
  * one itself.
  *
- * No endpoint lists a user's organizations yet, so the choice is an organization ID the user
- * enters (backend dependency recorded in TE-14).
+ * Profile pages list eligible organizations by name. Keep direct ID entry for existing links.
  */
 export function OrganizationScope<T>(props: Props<T>) {
   const [params, setParams] = useSearchParams()
@@ -114,13 +113,18 @@ function OrganizationPicker({
   return (
     <Panel title="Choose an organization" headingId="organization-picker-heading">
       <Notice>{reason}</Notice>
+      <p>
+        <Link to={kind === 'organization' ? '/company/profile' : '/institution/profile'}>
+          Choose by name from your profiles
+        </Link>
+      </p>
       <form ref={formRef} className="lookup" onSubmit={submit} noValidate>
         <FormField
           label="Organization ID"
           name="organizationId"
           autoComplete="off"
           spellCheck={false}
-          hint={`Colegio Connect can't list your organizations yet. Ask an administrator for the ID of the ${kind} you want to open.`}
+          hint={`Or enter the ID of the ${kind} you want to open.`}
           error={error}
         />
         <button type="submit">Open dashboard</button>

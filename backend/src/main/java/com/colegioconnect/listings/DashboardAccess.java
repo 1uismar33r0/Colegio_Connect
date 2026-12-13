@@ -58,6 +58,18 @@ public class DashboardAccess {
     }
 
     public Organization companyForDashboard(UUID actorId, UUID selectedId) {
+        List<UUID> eligible = companyIds(actorId);
+        if (selectedId == null) {
+            if (eligible.isEmpty()) throw denied();
+            if (eligible.size() > 1) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Select an organizationId for this dashboard.");
+            selectedId = eligible.getFirst();
+        }
+        if (!eligible.contains(selectedId)) throw denied();
+        return organizations.findById(selectedId).orElseThrow(this::denied);
+    }
+
+    private List<UUID> companyIds(UUID actorId) {
         boolean active = users.findById(actorId)
                 .filter(user -> user.getStatus() == UserStatus.ACTIVE
                         && user.isEmailVerified()
@@ -76,37 +88,15 @@ public class DashboardAccess {
                  WHERE owner.user_id = ? AND org.org_type = 'EXTERNAL_COMPANY'
                    AND org.approval_status IN ('PENDING', 'REJECTED')
                 """, UUID.class, actorId);
-        List<UUID> eligible = java.util.stream.Stream.concat(approved.stream(), pending.stream())
+        return java.util.stream.Stream.concat(approved.stream(), pending.stream())
                 .distinct().toList();
-        if (selectedId == null) {
-            if (eligible.isEmpty()) throw denied();
-            if (eligible.size() > 1) throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Select an organizationId for this dashboard.");
-            selectedId = eligible.getFirst();
-        }
-        if (!eligible.contains(selectedId)) throw denied();
-        return organizations.findById(selectedId).orElseThrow(this::denied);
     }
 
     private UUID resolveOffice(UUID actorId, UUID selectedId) {
         if (selectedId != null) {
             return selectedId;
         }
-        boolean active = users.findById(actorId)
-                .filter(user -> user.getStatus() == UserStatus.ACTIVE
-                        && user.isEmailVerified()
-                        && user.getAccountType() == AccountType.UPRM_MEMBER)
-                .isPresent();
-        if (!active) {
-            throw denied();
-        }
-        List<UUID> eligible = roles.findWithOrganizationByUserIdIn(List.of(actorId)).stream()
-                .filter(assignment -> assignment.getRole() == Role.INSTITUTIONAL)
-                .map(RoleAssignment::getOrganization)
-                .filter(organization -> organization != null
-                        && (organization.getOrgType() == OrgType.UPRM_OFFICE
-                            || organization.getOrgType() == OrgType.UPRM_DEPARTMENT))
-                .map(Organization::getId).distinct().toList();
+        List<UUID> eligible = officeIds(actorId);
         if (eligible.isEmpty()) {
             throw denied();
         }
@@ -115,6 +105,31 @@ public class DashboardAccess {
                     "Select an organizationId for this dashboard.");
         }
         return eligible.getFirst();
+    }
+
+    private List<UUID> officeIds(UUID actorId) {
+        boolean active = users.findById(actorId)
+                .filter(user -> user.getStatus() == UserStatus.ACTIVE
+                        && user.isEmailVerified()
+                        && user.getAccountType() == AccountType.UPRM_MEMBER)
+                .isPresent();
+        if (!active) {
+            throw denied();
+        }
+        return roles.findWithOrganizationByUserIdIn(List.of(actorId)).stream()
+                .filter(assignment -> assignment.getRole() == Role.INSTITUTIONAL)
+                .map(RoleAssignment::getOrganization)
+                .filter(organization -> organization != null
+                        && (organization.getOrgType() == OrgType.UPRM_OFFICE
+                            || organization.getOrgType() == OrgType.UPRM_DEPARTMENT))
+                .map(Organization::getId).distinct().toList();
+    }
+
+    List<UUID> publisherIds(UUID actorId) {
+        var account = users.findById(actorId).orElseThrow(this::denied);
+        var ids = account.getAccountType() == AccountType.UPRM_MEMBER ? officeIds(actorId) : companyIds(actorId);
+        if (ids.isEmpty()) throw denied();
+        return ids;
     }
 
     private void requireMembership(UUID actorId, UUID organizationId,
