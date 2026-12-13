@@ -8,6 +8,16 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-35"></a>
+
+### TE-35 - Express Interest (#50/#79)
+
+December 13, 2026. Windows, Java 25, PostgreSQL 18.6, Chromium and Mailpit. Synthetic accounts. Feature `a5c13ca` passed 301 backend, 225 frontend and 20 mocked browser tests. Combined `2586b2e` (V20 through V22) passed 321 backend, 246 frontend and 23 mocked browser tests. Build, lint, formatting and type regeneration passed. The eight focused tests including forged consent passed at `7633d10` and combined `61415d3`. The combined live contract matched 57 paths after normalizing the local server address.
+
+Live on both builds, two verified students formed a team and a seeded moderator approved their project. A seeded approved company submitted support. Both students saw the pending request and each received one separate email. Duplicate submission sent no extra mail. Receipt allowlists, unrelated users, removal, suspension, role revocation, hidden and closed projects passed. Provider failure was simulated. Requests persist and remaining deliveries continue, with no automatic retry or hosted delivery claim.
+
+Proposed limits pending review are one request per organization/project, five per rolling hour and twenty per rolling day across representatives. Decisions and disclosure remain [unimplemented](sponsorship-consent.md).
+
 <a id="te-34"></a>
 
 ### TE-34 - Student project publishing (#48/#78)
