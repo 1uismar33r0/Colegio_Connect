@@ -115,7 +115,7 @@ public class OfficePublishing {
     }
 
     /** Locks the listing first (lock order: listing row, then account and role rows). Only the original poster. */
-    private OfficeEntry lock(UUID user, UUID id) {
+    OfficeEntry lock(UUID user, UUID id) {
         var rows = jdbc.queryForList("""
                 SELECT organization_id FROM listings WHERE id=? AND publisher_user_id=?
                    AND trust_label='VERIFIED_UPRM_INSTITUTION' FOR UPDATE

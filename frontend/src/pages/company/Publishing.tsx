@@ -204,7 +204,7 @@ export function Publishing({ refreshDashboard }: { refreshDashboard: () => void 
             <div>
               <strong>{e.title}</strong> <span>{e.status}</span>
             </div>
-            {e.category === 'INTERNSHIP' && e.status !== 'DRAFT' && (
+            {e.status !== 'DRAFT' && (
               <button
                 onClick={() => {
                   const next = new URLSearchParams(params)

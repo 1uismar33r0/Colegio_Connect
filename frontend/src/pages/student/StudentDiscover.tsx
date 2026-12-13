@@ -306,7 +306,7 @@ function OpportunityCard({ item }: { item: FeedItem }) {
           <ListingDetails
             id={item.id}
             organization={item.source}
-            company={item.sourceLabel === 'Approved external company'}
+            canApply={item.sourceLabel !== 'Verified student project'}
           />
         )}
       </div>
@@ -331,11 +331,12 @@ function OpportunityCard({ item }: { item: FeedItem }) {
 function ListingDetails({
   id,
   organization,
-  company,
+  canApply,
 }: {
   id: string
   organization: string
-  company: boolean
+  /** Organization listings take applications; student team projects don't (#50). */
+  canApply: boolean
 }) {
   const load = useCallback(() => getListingDetail(id), [id])
   const result = useApiData(load)
@@ -372,9 +373,7 @@ function ListingDetails({
               <a href={detail.externalFormUrl}>Open research participation form</a>
             </p>
           )}
-          {company && detail.category === 'INTERNSHIP' && (
-            <Apply listing={id} organization={organization} />
-          )}
+          {canApply && <Apply listing={id} organization={organization} />}
           <p>
             Application deadline:{' '}
             <time dateTime={detail.deadline}>{dateWithYear(detail.deadline)}</time>

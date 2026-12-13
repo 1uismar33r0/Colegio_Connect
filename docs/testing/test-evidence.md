@@ -8,6 +8,22 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+**December 11, 2026, #33/#70 correction.** On Windows with Java 25 and PostgreSQL Testcontainers, the implementation at `459164f84bc59c9778886b2e370a0c73c49a6570` passed 13/13 focused tests (`OfficeApplicationsIntegrationTest,OfficeOverviewIntegrationTest,ApplicationPrivacyIntegrationTest`) and 288/288 tests under Maven clean verify. Both opposite route families denied list, detail and contact actions. Office colleagues retained published/draft totals and listing metadata while their response total was zero and other posters' per-listing counts were null. [PR #154](https://github.com/1uismar33r0/Colegio_Connect/pull/154) targets the exact #151 branch for teammate security review. No new API fields or types.
+
+<a id="te-29"></a>
+
+### TE-29 - Applications on all organization listings and office respondents (#31/#69, #33/#70)
+
+**Revision and scope.** December 11, 2026, branch `feat/issue-33-office-responses`, based on main `ee34ea5`. Before this change, applications worked only on company internships (TE-24). Now `ApplicationService` accepts applications on any discoverable organization listing (company or office/department, every category), including company capstone calls (I10). `lockPublisher` picks the publisher check from the listing's source label (`CompanyPublishing.lock` or `OfficePublishing.lock`), so reads, contact requests and student decisions always require the original poster with a current role. Contact visibility now accepts a current `INSTITUTIONAL` office poster as well as a current `COMPANY` poster. New endpoints: `/api/institution/listings/{id}/applicants`, `/{applicantId}` and `/{applicantId}/request-contact`. Frontend: Apply appears on every organization listing (not on student team projects), the office **My opportunities** page has **Applicants**, the company page shows **Applicants** for every published listing, and the apply and decision texts no longer say "internship" or "business email".
+
+**Results.**
+
+- Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **286 tests**, zero failures, errors and skips. The four new `OfficeApplicationsIntegrationTest` cases cover: an office listing takes an application and its poster sees only the chosen field; a same-office colleague and another organization get 404 for reads and contact requests; contact is shared only after acceptance and disappears for both sides when the office role is removed; a student can respond to a company capstone call but not to a student team project; and the office endpoint serves the original poster and returns 404 to a colleague.
+- OpenAPI: `npm run api:fetch` against the local Compose backend saved **40 paths**. Compared with main, it adds only the three office applicant paths (`officeApplicants`, `officeApplicant`, `officeRequestContact`). No schema, existing path or operation ID changed. The example server URL is back to the documented `http://localhost:8080` default.
+- Frontend, Linux, Node 22.23.5 (CI uses Node 24), clean `npm ci` copy: `api:gen` comparison, typecheck, lint, `prettier --check .` and build passed. `vitest run` passed **216 tests in 24 files**, including three Apply cases (office listing, company listing, student project without Apply) and the office Applicants test.
+
+**Limits.** No browser run or hosted CI result is recorded here yet. The proposal requires another member to review authorization and contact-release code; that review is pending. The office overview still counts responses for the whole office, while the company dashboard counts only the poster's own listings; the counts carry no student data. AC2 of #33 (issue-wide I7 scan) is part of #35.
+
 <a id="te-28"></a>
 
 ### TE-28 - Office and department publishing (#18/#59, #20/#62)
