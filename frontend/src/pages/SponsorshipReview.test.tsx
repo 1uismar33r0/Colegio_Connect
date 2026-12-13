@@ -8,6 +8,7 @@ it.each(['student', 'representative'] as const)(
   'starts with no selections for the %s and clears them on a new preview',
   async (actor) => {
     const preview = {
+      requestId: 'first',
       actor,
       recipient: 'Recipient',
       revision: 'a',
@@ -30,6 +31,17 @@ it.each(['student', 'representative'] as const)(
       </main>,
     )
     expect(screen.getByRole('checkbox')).not.toBeChecked()
+    await userEvent.click(screen.getByRole('checkbox'))
+    rerender(
+      <main>
+        <ContactReview
+          preview={{ ...preview, requestId: 'second', revision: 'b' }}
+          state="review"
+          onCancel={cancel}
+        />
+      </main>,
+    )
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(cancel).toHaveBeenCalledOnce()
   },
@@ -40,6 +52,7 @@ it.each(['conflict', 'unavailable', 'loading', 'decline', 'error'] as const)(
     render(
       <ContactReview
         preview={{
+          requestId: 'first',
           actor: 'student',
           recipient: 'Company',
           revision: '1',
