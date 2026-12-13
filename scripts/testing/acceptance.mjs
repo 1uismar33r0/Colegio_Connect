@@ -202,5 +202,105 @@ export function workflow(url, headers) {
       "PASS company-originated call, selected field, mutual introduction and withdrawal",
     );
   }
-  return { reports, categories, companyCall };
+  async function accounts(mod, student, officeId, scan) {
+    await mod.goto(url + "/moderation/accounts");
+    await mod.getByLabel("Email or user ID").fill("learner");
+    await button(mod, "Search").click();
+    await button(mod, "Manage learner@upr.edu").click();
+    await button(mod, "Revoke Student").waitFor();
+    await scan(mod, "account-management");
+    async function grant(role) {
+      await mod.getByLabel("Role", { exact: true }).selectOption(role);
+      if (role === "INSTITUTIONAL")
+        await mod
+          .getByLabel("Office or department", { exact: true })
+          .selectOption(officeId);
+      await button(mod, "Assign role").click();
+      await mod.getByText("Role assigned.", { exact: true }).waitFor();
+    }
+    async function revoke(label) {
+      await button(mod, "Revoke " + label).click();
+      await button(mod, "Confirm revoke").click();
+      await mod.getByText("Role revoked.", { exact: true }).waitFor();
+    }
+    const received = "/api/student/interests";
+    await revoke("Student");
+    await call(student, "GET", received, undefined, 403);
+    await grant("STUDENT");
+    await get(student, received);
+    for (const [role, label, endpoint] of [
+      [
+        "INSTITUTIONAL",
+        "University office or department",
+        "/api/institution/overview",
+      ],
+      ["MODERATOR", "Administrator / moderator", "/api/admin/review-queue"],
+    ]) {
+      await grant(role);
+      await get(student, endpoint);
+      await revoke(label);
+      await call(student, "GET", endpoint, undefined, 403);
+    }
+    console.log(
+      "PASS directory and live student, office and moderator role changes",
+    );
+  }
+  async function approvals(mod, signIn) {
+    for (const approve of [true, false]) {
+      const name = approve ? "New engineering firm" : "New design firm";
+      const { page, email } = await signIn(
+        approve ? "engineering" : "design",
+        name,
+      );
+      await page.goto(url + "/company");
+      await page
+        .getByText("Pending approval", { exact: true })
+        .first()
+        .waitFor();
+      await mod.goto(url + "/moderation");
+      await button(mod, "Review " + name).click();
+      await mod.getByLabel(/Decision reason/).fill("Local synthetic decision");
+      await button(mod, approve ? "Approve company" : "Reject company").click();
+      await mod
+        .getByText(name + (approve ? " approved." : " rejected."), {
+          exact: true,
+        })
+        .waitFor();
+      await page.reload();
+      await page
+        .getByText(approve ? "Approved" : "Not approved", { exact: true })
+        .first()
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("button", { name: /Post an opportunity/ })
+          .isEnabled(),
+        approve,
+      );
+      await mod.goto(url + "/moderation/audit");
+      await mod
+        .getByText(
+          approve ? "Organization approved" : "Organization rejected",
+          { exact: true },
+        )
+        .first()
+        .waitFor();
+      const mailbox = await (
+        await fetch(process.env.LOCAL_MAIL_API + "/api/v1/messages")
+      ).json();
+      assert.ok(
+        mailbox.messages.some(
+          (msg) =>
+            msg.Subject.toLowerCase().includes("company decision") &&
+            msg.To.length === 1 &&
+            msg.To[0].Address === email,
+        ),
+      );
+      console.log(
+        "PASS company registration, verification, audit, Mailpit and",
+        approve ? "approval" : "rejection",
+      );
+    }
+  }
+  return { reports, categories, companyCall, accounts, approvals };
 }

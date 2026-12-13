@@ -93,14 +93,21 @@ async function headers(page) {
 import { randomUUID } from "node:crypto";
 const base = url;
 const button = (p, name) => p.getByRole("button", { name, exact: true });
-async function signIn(role) {
-  const email = role + "@upr.edu",
+async function signIn(role, companyName) {
+  const email = role + (companyName ? "@example.test" : "@upr.edu"),
     password = randomUUID();
   const page = await browser.newPage();
   await Promise.all([
     page.waitForResponse((r) => r.url().endsWith("/api/auth/me")),
     page.goto(base + "/register"),
   ]);
+  if (companyName) {
+    await page.getByLabel("Account type").selectOption("company");
+    await page.getByLabel(/^Organization name/).fill(companyName);
+    await page
+      .getByLabel(/^Organization description/)
+      .fill("Synthetic engineering placement program");
+  }
   for (const [key, value] of Object.entries({
     email,
     password,
@@ -438,6 +445,8 @@ from users u,organizations o,generate_series(1,1) i where email='publisher@upr.e
   console.log(
     "PASS removal, closure, hidden history title and revoked company",
   );
+  await checks.accounts(m, learner, officeId, scan);
+  await checks.approvals(m, signIn);
   assert.equal(failures, 0, "uncaught browser errors, CSP violations or 5xx");
 } finally {
   await browser.close();

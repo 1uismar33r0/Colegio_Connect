@@ -3,11 +3,18 @@ env:
     - name: offline
       urls: ["http://rehearsal.invalid"]
 jobs:
+  - type: delay
+    parameters:
+      time: "3"
   - type: import
     parameters:
       type: har
       fileName: /zap/wrk/fixture.har
       sendRequests: false
+  # HAR ingestion queues passive work asynchronously.
+  - type: delay
+    parameters:
+      time: "5"
   - type: passiveScan-wait
     parameters:
       maxDuration: 2

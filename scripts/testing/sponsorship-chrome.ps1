@@ -84,13 +84,22 @@ if ($Passive) {
     Copy-Item "$PSScriptRoot/zap-passive.yaml" $records
     if (!$IsWindows) { chmod 770 $records.FullName }
     $image = 'ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c'
-    docker run --rm --group-add $(if ($IsWindows) { "0" } else { id -g }) --network none --hostname localhost -v "$($records.FullName):/zap/wrk:rw" $image zap.sh -cmd -silent -autorun /zap/wrk/zap-passive.yaml
+    # Limit concurrency for this small fixed import. Parallel runs missed control alerts.
+    docker run --rm -e JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=1 --group-add $(if ($IsWindows) { "0" } else { id -g }) --network none --hostname localhost -v "$($records.FullName):/zap/wrk:rw" $image zap.sh -cmd -silent -autorun /zap/wrk/zap-passive.yaml
     if ($LASTEXITCODE -ne 0) { throw "Offline check exited $LASTEXITCODE" }
     $report = Get-Content (Join-Path $records 'results.json') -Raw | ConvertFrom-Json
     if (@($report.site).Count -ne 1 -or $report.site[0].'@name' -ne 'http://rehearsal.invalid' -or $null -eq $report.site[0].alerts) {
         throw 'Missing or unexpected offline report.'
     }
-    foreach ($alert in $report.site[0].alerts) {
+    # The SPA uses a readable CSRF cookie. Its expected alert and all four HTML
+    # pages act as controls for this pinned scanner and fixed response set.
+    $alerts = $report.site[0].alerts
+    $cookie = $alerts | Where-Object pluginid -eq '10010'
+    $shell = $alerts | Where-Object pluginid -eq '10109'
+    if ($cookie.instances.param -notcontains 'XSRF-TOKEN' -or $shell.count -ne 4) {
+        throw 'Incomplete passive analysis or changed fixture. Review the controls.'
+    }
+    foreach ($alert in $alerts) {
         Write-Output "ZAP $($alert.pluginid) $($alert.riskdesc) $($alert.alert) ($($alert.count))"
         if ($alert.riskcode -notmatch '^[0-2]$') { throw 'High or unknown risk requires review.' }
     }
