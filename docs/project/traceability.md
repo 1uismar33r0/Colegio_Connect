@@ -1082,9 +1082,7 @@ Sources: [canonical #48](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US13, Figure 2 block C. Proposal mapping: **O4; I11; US13; Figure 2 block C, Figures 3–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. Cristian's ownership confirmation, human authorization review and hosted CI remain open. Apply #158 V20 before V21 on shared databases.
 
 Exact source description shared by both issues:
 

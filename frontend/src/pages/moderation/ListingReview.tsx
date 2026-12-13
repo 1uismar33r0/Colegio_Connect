@@ -69,11 +69,11 @@ export function ListingReview({
           <>
             <h3>{item.title}</h3>
             <p>{item.summary}</p>
-              {item.status === 'IN_REVIEW' && (
-                <p className="hint">
-                  Check the title, source and description for private contact details before approval.
-                </p>
-              )}
+            {item.status === 'IN_REVIEW' && (
+              <p className="hint">
+                Check the title, source and description for private contact details before approval.
+              </p>
+            )}
             <p>Status: {item.status}</p>
             {item.closesAt && <p>Deadline: {new Date(item.closesAt).toLocaleString()}</p>}
             <Link to={'/moderation/accounts?userId=' + item.publisherId}>

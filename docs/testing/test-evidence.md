@@ -8,6 +8,16 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-34"></a>
+
+### TE-34 - Student project publishing (#48/#78)
+
+December 13, 2026. Windows, Java 25, PostgreSQL 18.6, Mailpit and Chromium. Synthetic data only. Local `gabriel/local-48` at `b678cdd` passed 220 frontend tests, 20 mocked browser tests, lint, build and API type regeneration. Of 294 backend tests, only the V19 upgrade expectation failed. At `c791f81` the corrected V21 upgrade and project suites passed 8/8.
+
+Live combined rehearsal `438272a` with V20 and V21 passed 314 backend tests, 241 frontend tests and 23 mocked Chromium tests. Build, lint and type regeneration passed for the 54-path contract. Register and verify two students, create a team, withdraw and repeat an invitation, join by alias, reject a contact-bearing draft, edit, submit and approve with a separate moderator. An approved company saw support needs only after review. Removal ended member access and closing ended discovery. Moderator and company fixtures were seeded. The serialized feed, detail and saved project checks passed, including hidden content.
+
+The V6 owner manages publishing. A membership row with no alias is an invitation, never consent. Invitations appear in the app. Free text still needs human review for disguised contact information. #50 should target the discoverable listing ID and notify eligible owners and accepted members. #52 needs paired decisions and a separate security review before any contact release. No sponsorship consent or hosted delivery was tested.
+
 ### December 13 local integration check
 
 Windows, Java 25, PostgreSQL 18.6, Mailpit, synthetic users. Local `3032ce44cc98200361126c2cb7340b4267c86cb4` includes #153, #156, #157, #158 and #159 over `aa03bf1`. Pass for frontend build, lint, 237 unit and 23 mocked Chromium tests. The unchanged backend at `83ba6c2bd4e2211e209b89e8b9aee4167d106044` passed 308 tests including nine privacy cases. All 45 live OpenAPI paths and components matched the contract.
