@@ -25,6 +25,7 @@ export function RequestStatus({ status, available }: { status: string; available
 
 // Pairing preview only. No live route, action callback, contact read or submission.
 type Preview = {
+  requestId: string
   actor: 'student' | 'representative'
   recipient: string
   revision: string
@@ -46,7 +47,10 @@ export function ContactReview({ preview, state, onCancel }: Props) {
   return (
     <section aria-label="Contact review">
       {state === 'review' ? (
-        <OwnFields key={preview.actor + preview.revision} preview={preview} />
+        <OwnFields
+          key={JSON.stringify([preview.requestId, preview.actor, preview.revision])}
+          preview={preview}
+        />
       ) : (
         <p role={state === 'conflict' || state === 'error' ? 'alert' : 'status'}>
           {notices[state]}
