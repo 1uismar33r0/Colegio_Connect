@@ -7,7 +7,7 @@ import { Panel } from '../../components/PagePieces'
 import type { components } from '../../api/schema'
 
 type Action = NonNullable<components['schemas']['RestrictionRequest']['action']>
-export function AccountRestrictions({ id }: { id: string }) {
+export function AccountRestrictions({ id, onChanged }: { id: string; onChanged?: () => void }) {
   const load = useCallback(() => getRestrictions(id), [id])
   const restrictions = useApiData(load)
   const [action, setAction] = useState<Action>()
@@ -19,6 +19,7 @@ export function AccountRestrictions({ id }: { id: string }) {
     setError(undefined)
     try {
       await changeRestriction(id, { action })
+      onChanged?.()
     } catch (e) {
       setError(describeFailure(e).message)
     } finally {

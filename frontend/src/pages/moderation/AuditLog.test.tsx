@@ -52,7 +52,7 @@ describe('Audit log (GET /api/admin/audit-events)', () => {
 
     await userEvent.click(links[0])
     expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument()
-    expect(screen.getByLabelText(/^User ID/)).toHaveValue(ADMIN_IDS.member)
+    expect(await screen.findByText(ADMIN_IDS.member)).toBeInTheDocument()
     expect(await screen.findByRole('table', { name: 'Current roles' })).toBeInTheDocument()
   })
 

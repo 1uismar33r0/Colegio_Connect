@@ -280,6 +280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a new UPRM member to register. Existing or recently invited addresses are ignored. */
+        post: operations["invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/role-assignments": {
         parameters: {
             query?: never;
@@ -554,8 +571,40 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Find a user by exact email for role administration */
+        /** List accounts or filter by a literal email fragment */
         get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["account"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["offices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -744,12 +793,19 @@ export interface components {
             accountType?: "UPRM_MEMBER" | "EXTERNAL_ORGANIZATION";
             roles?: ("STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY")[];
         };
+        Invitation: {
+            /** Format: email */
+            email: string;
+        };
         RoleAssignmentRequest: {
             /** Format: uuid */
             userId: string;
             /** @enum {string} */
-            role: "STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY";
-            /** Format: uuid */
+            role: "STUDENT" | "INSTITUTIONAL" | "MODERATOR";
+            /**
+             * Format: uuid
+             * @description Required only for INSTITUTIONAL. Must identify an approved UPRM office or department.
+             */
             organizationId?: string;
         };
         RoleAssignmentResponse: {
@@ -957,8 +1013,14 @@ export interface components {
             accountType?: "UPRM_MEMBER" | "EXTERNAL_ORGANIZATION";
             /** @enum {string} */
             status?: "ACTIVE" | "SUSPENDED";
+            emailVerified?: boolean;
             roles?: ("STUDENT" | "INSTITUTIONAL" | "MODERATOR" | "COMPANY")[];
             roleAssignments?: components["schemas"]["RoleAssignmentResponse"][];
+        };
+        OfficeOption: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
         };
         ReviewQueueItem: {
             /** Format: uuid */
@@ -1554,6 +1616,28 @@ export interface operations {
             };
         };
     };
+    invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Invitation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     findForUser: {
         parameters: {
             query: {
@@ -1990,8 +2074,8 @@ export interface operations {
     };
     search: {
         parameters: {
-            query: {
-                email: string;
+            query?: {
+                email?: string;
                 page?: number;
                 size?: number;
             };
@@ -2008,6 +2092,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminUserPageResponse"];
+                };
+            };
+        };
+    };
+    account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserResponse"];
+                };
+            };
+        };
+    };
+    offices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfficeOption"][];
                 };
             };
         };

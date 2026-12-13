@@ -17,6 +17,9 @@ import com.colegioconnect.accounts.entity.UserStatus;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
+    @Query("select u from User u where locate(:term, lower(u.email)) > 0")
+    Page<User> searchDirectory(@Param("term") String term, Pageable pageable);
+
     boolean existsByEmail(String email);
 
     boolean existsByIdAndStatusAndAccountTypeAndEmailVerifiedTrue(UUID id, UserStatus status, AccountType type);

@@ -587,3 +587,8 @@ td code,
     transition-duration: 0.01ms !important;
   }
 }
+
+.account-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
