@@ -1,0 +1,457 @@
+{
+  "revision": "9e3a8582d2f7af54f25a2a64aa36e912574df4f4",
+  "anchor": "2026-12-13",
+  "dataset": {
+    "users": 1000,
+    "organizations": 50,
+    "teams": 25,
+    "listings": 5000,
+    "ineligiblePublishers": 0,
+    "discoverable": 3099,
+    "categories": {
+      "COOP": 923,
+      "RESEARCH_POSITION": 380,
+      "JOB": 940,
+      "INTERNSHIP": 936,
+      "RESEARCH_PARTICIPATION": 369,
+      "CAPSTONE": 1452
+    },
+    "states": {
+      "DRAFT": 546,
+      "REJECTED": 149,
+      "HIDDEN": 198,
+      "CLOSED": 396,
+      "REMOVED": 99,
+      "PUBLISHED": 3266,
+      "IN_REVIEW": 346
+    },
+    "sources": {
+      "APPROVED_EXTERNAL_COMPANY": 2250,
+      "VERIFIED_STUDENT_PROJECT": 500,
+      "VERIFIED_UPRM_INSTITUTION": 2250
+    },
+    "listingDigest": "c2c422e164b0d92eaf90baad68d83a47"
+  },
+  "docker": "29.5.2",
+  "engine": {
+    "cpus": 16,
+    "memoryBytes": 16337006592
+  },
+  "images": {
+    "api": "sha256:3fd2d245c4e0eba615fe366a71b8bd25f5db7104f53e4026b24bf508b880bd2a",
+    "db": "sha256:1267c7e692de235fda2a50dbcdbcbca4672ea6a0298576a6bd9d07cafc319b32",
+    "k6": "sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7"
+  },
+  "resources": [
+    {
+      "seconds": 1.6,
+      "service": "api",
+      "cpuPercent": 72.16,
+      "memory": "289.2MiB / 768MiB"
+    },
+    {
+      "seconds": 1.6,
+      "service": "db",
+      "cpuPercent": 41.16,
+      "memory": "138.1MiB / 512MiB"
+    },
+    {
+      "seconds": 5.6,
+      "service": "api",
+      "cpuPercent": 63.54,
+      "memory": "298.8MiB / 768MiB"
+    },
+    {
+      "seconds": 5.6,
+      "service": "db",
+      "cpuPercent": 37.85,
+      "memory": "140.3MiB / 512MiB"
+    },
+    {
+      "seconds": 10.7,
+      "service": "api",
+      "cpuPercent": 30.32,
+      "memory": "303.9MiB / 768MiB"
+    },
+    {
+      "seconds": 10.7,
+      "service": "db",
+      "cpuPercent": 33.15,
+      "memory": "141.5MiB / 512MiB"
+    },
+    {
+      "seconds": 15.8,
+      "service": "api",
+      "cpuPercent": 20.47,
+      "memory": "300.4MiB / 768MiB"
+    },
+    {
+      "seconds": 15.8,
+      "service": "db",
+      "cpuPercent": 35.37,
+      "memory": "143.8MiB / 512MiB"
+    },
+    {
+      "seconds": 20.8,
+      "service": "api",
+      "cpuPercent": 35.48,
+      "memory": "301.3MiB / 768MiB"
+    },
+    {
+      "seconds": 20.8,
+      "service": "db",
+      "cpuPercent": 36.33,
+      "memory": "145.4MiB / 512MiB"
+    },
+    {
+      "seconds": 25.9,
+      "service": "api",
+      "cpuPercent": 36.47,
+      "memory": "314.2MiB / 768MiB"
+    },
+    {
+      "seconds": 25.9,
+      "service": "db",
+      "cpuPercent": 31.04,
+      "memory": "146.2MiB / 512MiB"
+    },
+    {
+      "seconds": 31.0,
+      "service": "api",
+      "cpuPercent": 19.76,
+      "memory": "303.7MiB / 768MiB"
+    },
+    {
+      "seconds": 31.0,
+      "service": "db",
+      "cpuPercent": 33.44,
+      "memory": "149.7MiB / 512MiB"
+    },
+    {
+      "seconds": 36.0,
+      "service": "api",
+      "cpuPercent": 22.83,
+      "memory": "304.2MiB / 768MiB"
+    },
+    {
+      "seconds": 36.0,
+      "service": "db",
+      "cpuPercent": 28.78,
+      "memory": "150.4MiB / 512MiB"
+    },
+    {
+      "seconds": 41.1,
+      "service": "api",
+      "cpuPercent": 17.92,
+      "memory": "304.7MiB / 768MiB"
+    },
+    {
+      "seconds": 41.1,
+      "service": "db",
+      "cpuPercent": 31.77,
+      "memory": "149.9MiB / 512MiB"
+    },
+    {
+      "seconds": 46.2,
+      "service": "api",
+      "cpuPercent": 20.22,
+      "memory": "305.4MiB / 768MiB"
+    },
+    {
+      "seconds": 46.2,
+      "service": "db",
+      "cpuPercent": 37.68,
+      "memory": "150MiB / 512MiB"
+    },
+    {
+      "seconds": 51.2,
+      "service": "api",
+      "cpuPercent": 15.6,
+      "memory": "305.4MiB / 768MiB"
+    },
+    {
+      "seconds": 51.2,
+      "service": "db",
+      "cpuPercent": 38.24,
+      "memory": "151MiB / 512MiB"
+    },
+    {
+      "seconds": 55.3,
+      "service": "api",
+      "cpuPercent": 47.56,
+      "memory": "306.1MiB / 768MiB"
+    },
+    {
+      "seconds": 55.3,
+      "service": "db",
+      "cpuPercent": 37.43,
+      "memory": "151.1MiB / 512MiB"
+    },
+    {
+      "seconds": 59.6,
+      "service": "api",
+      "cpuPercent": 18.05,
+      "memory": "307MiB / 768MiB"
+    },
+    {
+      "seconds": 59.6,
+      "service": "db",
+      "cpuPercent": 38.99,
+      "memory": "151MiB / 512MiB"
+    },
+    {
+      "seconds": 63.7,
+      "service": "api",
+      "cpuPercent": 9.8,
+      "memory": "307.4MiB / 768MiB"
+    },
+    {
+      "seconds": 63.7,
+      "service": "db",
+      "cpuPercent": 39.78,
+      "memory": "150.8MiB / 512MiB"
+    },
+    {
+      "seconds": 68.6,
+      "service": "api",
+      "cpuPercent": 35.25,
+      "memory": "307.7MiB / 768MiB"
+    },
+    {
+      "seconds": 68.6,
+      "service": "db",
+      "cpuPercent": 35.32,
+      "memory": "152.2MiB / 512MiB"
+    },
+    {
+      "seconds": 72.7,
+      "service": "api",
+      "cpuPercent": 11.25,
+      "memory": "307.9MiB / 768MiB"
+    },
+    {
+      "seconds": 72.7,
+      "service": "db",
+      "cpuPercent": 34.35,
+      "memory": "150.4MiB / 512MiB"
+    },
+    {
+      "seconds": 77.8,
+      "service": "api",
+      "cpuPercent": 25.26,
+      "memory": "308.2MiB / 768MiB"
+    },
+    {
+      "seconds": 77.8,
+      "service": "db",
+      "cpuPercent": 35.29,
+      "memory": "150.3MiB / 512MiB"
+    },
+    {
+      "seconds": 82.8,
+      "service": "api",
+      "cpuPercent": 11.72,
+      "memory": "308.7MiB / 768MiB"
+    },
+    {
+      "seconds": 82.8,
+      "service": "db",
+      "cpuPercent": 35.62,
+      "memory": "154.1MiB / 512MiB"
+    },
+    {
+      "seconds": 88.0,
+      "service": "api",
+      "cpuPercent": 9.09,
+      "memory": "308.7MiB / 768MiB"
+    },
+    {
+      "seconds": 88.0,
+      "service": "db",
+      "cpuPercent": 41.44,
+      "memory": "150.6MiB / 512MiB"
+    },
+    {
+      "seconds": 93.0,
+      "service": "api",
+      "cpuPercent": 8.52,
+      "memory": "309MiB / 768MiB"
+    },
+    {
+      "seconds": 93.0,
+      "service": "db",
+      "cpuPercent": 37.66,
+      "memory": "150.4MiB / 512MiB"
+    },
+    {
+      "seconds": 98.1,
+      "service": "api",
+      "cpuPercent": 11.32,
+      "memory": "308.9MiB / 768MiB"
+    },
+    {
+      "seconds": 98.1,
+      "service": "db",
+      "cpuPercent": 40.89,
+      "memory": "150.7MiB / 512MiB"
+    },
+    {
+      "seconds": 103.2,
+      "service": "api",
+      "cpuPercent": 8.83,
+      "memory": "309.6MiB / 768MiB"
+    },
+    {
+      "seconds": 103.2,
+      "service": "db",
+      "cpuPercent": 35.58,
+      "memory": "150.5MiB / 512MiB"
+    },
+    {
+      "seconds": 108.3,
+      "service": "api",
+      "cpuPercent": 12.19,
+      "memory": "309.5MiB / 768MiB"
+    },
+    {
+      "seconds": 108.3,
+      "service": "db",
+      "cpuPercent": 34.3,
+      "memory": "150.7MiB / 512MiB"
+    },
+    {
+      "seconds": 112.4,
+      "service": "api",
+      "cpuPercent": 8.05,
+      "memory": "309.5MiB / 768MiB"
+    },
+    {
+      "seconds": 112.4,
+      "service": "db",
+      "cpuPercent": 32.04,
+      "memory": "150.4MiB / 512MiB"
+    },
+    {
+      "seconds": 117.5,
+      "service": "api",
+      "cpuPercent": 8.74,
+      "memory": "309.3MiB / 768MiB"
+    },
+    {
+      "seconds": 117.5,
+      "service": "db",
+      "cpuPercent": 33.3,
+      "memory": "150.5MiB / 512MiB"
+    },
+    {
+      "seconds": 121.6,
+      "service": "api",
+      "cpuPercent": 8.5,
+      "memory": "310MiB / 768MiB"
+    },
+    {
+      "seconds": 121.6,
+      "service": "db",
+      "cpuPercent": 35.21,
+      "memory": "154.2MiB / 512MiB"
+    },
+    {
+      "seconds": 125.7,
+      "service": "api",
+      "cpuPercent": 11.15,
+      "memory": "309.4MiB / 768MiB"
+    },
+    {
+      "seconds": 125.7,
+      "service": "db",
+      "cpuPercent": 34.52,
+      "memory": "151MiB / 512MiB"
+    },
+    {
+      "seconds": 130.7,
+      "service": "api",
+      "cpuPercent": 8.18,
+      "memory": "309.7MiB / 768MiB"
+    },
+    {
+      "seconds": 130.7,
+      "service": "db",
+      "cpuPercent": 37.6,
+      "memory": "151.4MiB / 512MiB"
+    },
+    {
+      "seconds": 135.8,
+      "service": "api",
+      "cpuPercent": 8.69,
+      "memory": "310MiB / 768MiB"
+    },
+    {
+      "seconds": 135.8,
+      "service": "db",
+      "cpuPercent": 36.9,
+      "memory": "151.6MiB / 512MiB"
+    },
+    {
+      "seconds": 140.9,
+      "service": "api",
+      "cpuPercent": 10.25,
+      "memory": "310MiB / 768MiB"
+    },
+    {
+      "seconds": 140.9,
+      "service": "db",
+      "cpuPercent": 34.66,
+      "memory": "152MiB / 512MiB"
+    },
+    {
+      "seconds": 144.9,
+      "service": "api",
+      "cpuPercent": 8.8,
+      "memory": "309.9MiB / 768MiB"
+    },
+    {
+      "seconds": 144.9,
+      "service": "db",
+      "cpuPercent": 36.99,
+      "memory": "152.4MiB / 512MiB"
+    },
+    {
+      "seconds": 149.6,
+      "service": "api",
+      "cpuPercent": 8.3,
+      "memory": "309.4MiB / 768MiB"
+    },
+    {
+      "seconds": 149.6,
+      "service": "db",
+      "cpuPercent": 33.2,
+      "memory": "152.8MiB / 512MiB"
+    }
+  ],
+  "startedUtc": "2026-12-13T18:38:09.618649+00:00",
+  "discovery": {
+    "vus": 25,
+    "warmupSeconds": 30,
+    "measuredSeconds": 120,
+    "requests": 11750,
+    "requestsPerSecond": 97.91666666666667,
+    "operations": {
+      "feed": 4700,
+      "search": 3525,
+      "filter": 2350,
+      "page": 1175
+    },
+    "runDurationSeconds": 152.860666904,
+    "milliseconds": {
+      "med": 4.341343,
+      "p(95)": 7.014556949999999,
+      "p(99)": 9.06868474
+    },
+    "errorRate": 0,
+    "errors": 0,
+    "serverErrors": 0,
+    "anonymousPreflightStatus": 401
+  },
+  "k6ExitCode": 0,
+  "samplingErrors": []
+}

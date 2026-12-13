@@ -8,6 +8,12 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-37"></a>
+
+### TE-37 - Local acceptance and passive security checks (#26/#67, #54/#81)
+
+[December 13 local rehearsal](2026-12-13-acceptance.md) maps I1-I17 to results, findings and remaining gates on `gabriel/26-54-local-verification`. No deployed or paired decision result is claimed.
+
 <a id="te-36"></a>
 
 ### TE-36 - Publisher profiles and sponsorship rehearsal (#16, #18, #52/#80)

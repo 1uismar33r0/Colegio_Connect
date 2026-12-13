@@ -785,9 +785,7 @@ Sources: [canonical #26](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I14. Proposal mapping: **O5; I14; all protected workflows; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **In progress** (December 13, 2026). Location: local `gabriel/26-54-local-verification`. [TE-37](../testing/test-evidence.md#te-37) covers the local checks. Local passive analysis of sanitized guest and signed-in responses verified. Scheduled runs, authorized deployed coverage and security review remain open.
 
 Exact source description shared by both issues:
 
@@ -1082,7 +1080,7 @@ Sources: [canonical #48](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US13, Figure 2 block C. Proposal mapping: **O4; I11; US13; Figure 2 block C, Figures 3–4**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. Cristian's ownership confirmation, human authorization review and hosted CI remain open. Apply #158 V20 before V21 on shared databases.
+Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `6aabed2` passed hosted CI against #158. Ownership coordination and human review remain open. Apply #158 V20 before V21 on shared databases.
 
 Exact source description shared by both issues:
 
@@ -1107,7 +1105,7 @@ Sources: [canonical #50](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US14, I12. Proposal mapping: **O4; I11, I12; US14; Figure 2 block C, Figure 3**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. Ownership coordination, human authorization review and hosted CI remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
+Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `6aabed2` passed hosted CI against #158. Ownership coordination and human review remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
 
 Exact source description shared by both issues:
 
@@ -1158,9 +1156,7 @@ Sources: [canonical #54](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: I13, Table 18. Proposal mapping: **O1–O5; I1–I17; US1–US15; Figures 1–4**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **In progress** (December 13, 2026). Location: local `gabriel/26-54-local-verification`. [TE-37](../testing/test-evidence.md#te-37) covers the local checks. Local four-role Playwright rehearsal and indicator mapping prepared. Deployed verification, full CI, #52 pairing and participant testing remain open.
 
 Exact source description shared by both issues:
 
