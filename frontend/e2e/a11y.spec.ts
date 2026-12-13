@@ -97,6 +97,18 @@ const cases: PageCase[] = [
     },
   },
   {
+    name: 'saved opportunities, including one no longer available',
+    path: '/student/saved',
+    mock: { ...student, saved: [FEED[1].id, '0190eeee-0000-7000-8000-000000000099'] },
+    ready: 'Opportunity no longer available',
+  },
+  {
+    name: 'saved opportunities empty',
+    path: '/student/saved',
+    mock: student,
+    ready: /haven't saved any opportunities yet/,
+  },
+  {
     name: 'student responses',
     path: '/student/responses',
     mock: student,

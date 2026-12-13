@@ -27,8 +27,7 @@ import { Pager } from '../../components/Pager'
 import { dateWithYear, shortDate } from '../format'
 import { FILTER_NAMES, readDiscoverQuery, writeDiscoverQuery } from './discoverQuery'
 import { ReportListingDialog } from './ReportListingDialog'
-
-const PENDING_NOTE_ID = 'discover-pending-note'
+import { SaveListingButton } from './SaveListingButton'
 
 export function StudentAreaShell({ label, sections }: { label: string; sections: RoleSection[] }) {
   const { roles } = useAuth()
@@ -41,7 +40,10 @@ export function StudentAreaShell({ label, sections }: { label: string; sections:
 
 export function StudentDiscover({ studentArea = true }: { studentArea?: boolean }) {
   const { roles } = useAuth()
-  const showActivity = studentArea && roles.includes('STUDENT')
+  const isStudent = roles.includes('STUDENT')
+  const showActivity = studentArea && isStudent
+  // Remounting the activity panel after a save or removal refreshes its saved count.
+  const [savedChanges, setSavedChanges] = useState(0)
   // Filters and page come from the URL, so Back/Forward, reload and shared links keep them.
   const [params, setParams] = useSearchParams()
   const search = params.toString()
@@ -72,9 +74,6 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
       <div className={showActivity ? 'columns' : undefined}>
         <section aria-labelledby="feed-heading">
           <h2 id="feed-heading">Opportunities</h2>
-          <p id={PENDING_NOTE_ID} className="hint">
-            Saving opportunities opens with saved listings (#23).
-          </p>
           {/* Always mounted, so screen readers hear the new count after each search. */}
           <p role="status" className="hint">
             {feed.status === 'success' ? resultCount(feed.data.length, query.page) : ''}
@@ -94,7 +93,11 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
                   <ul className="card-list">
                     {items.map((item) => (
                       <li key={item.id}>
-                        <OpportunityCard item={item} />
+                        <OpportunityCard
+                          item={item}
+                          canSave={isStudent}
+                          onSavedChange={() => setSavedChanges((n) => n + 1)}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -110,7 +113,7 @@ export function StudentDiscover({ studentArea = true }: { studentArea?: boolean 
           </AsyncContent>
         </section>
 
-        {showActivity && <StudentActivityPanel />}
+        {showActivity && <StudentActivityPanel key={savedChanges} />}
       </div>
     </>
   )
@@ -274,7 +277,18 @@ function FeedFilters({
   )
 }
 
-function OpportunityCard({ item }: { item: FeedItem }) {
+/** One listing in the feed or the Saved page. Save is offered only to students (#23). */
+export function OpportunityCard({
+  item,
+  canSave,
+  initiallySaved,
+  onSavedChange,
+}: {
+  item: FeedItem
+  canSave: boolean
+  initiallySaved?: boolean
+  onSavedChange?: (saved: boolean) => void
+}) {
   const [opened, setOpened] = useState(false)
   const headingId = `opportunity-${item.id}`
   const detailsId = `opportunity-details-${item.id}`
@@ -319,9 +333,13 @@ function OpportunityCard({ item }: { item: FeedItem }) {
         >
           {opened ? 'Close details' : 'View details'}
         </button>
-        <button type="button" className="secondary" disabled aria-describedby={PENDING_NOTE_ID}>
-          Save
-        </button>
+        {canSave && (
+          <SaveListingButton
+            listingId={item.id}
+            initiallySaved={initiallySaved}
+            onChange={onSavedChange}
+          />
+        )}
         <ReportListingDialog item={item} />
       </div>
     </article>
