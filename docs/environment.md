@@ -37,6 +37,7 @@ Ports bind to `127.0.0.1` so development services are not exposed to the local n
 - In Docker, Compose supplies `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` to the backend.
 - To run Spring Boot directly on the host, set those same variables. Use `jdbc:postgresql://localhost:5432/<POSTGRES_DB>` as the URL and reuse the local username and password from `.env`.
 - Compose also supplies `SPRING_MAIL_HOST=mailpit` and `SPRING_MAIL_PORT=1025`. Outside Docker, the backend uses `localhost:1025` (Mailpit on the host).
+- If local Windows SMTP sends stall during hostname lookup, start the host backend with `--spring.mail.properties[mail.smtp.localhost]=localhost` and `--spring.mail.properties[mail.host]=localhost` for Mailpit only.
 - Flyway is enabled and applies the versioned migrations in `backend/src/main/resources/db/migration`. The merged identity baseline begins with `V1__identity_baseline.sql`; do not modify an applied migration. Add a new versioned migration for later schema changes.
 - `app.mail.from` sets the sender address for emails (default `no-reply@colegioconnect.local`).
 - `app.mail.provider` selects the email adapter. Local Compose defaults to `smtp` (Mailpit). Render staging can select `resend` for HTTPS delivery with `APP_MAIL_PROVIDER=resend`, `APP_MAIL_FROM` on a verified domain, and `RESEND_API_KEY` stored only in Render. Missing key or sender prevents startup. `fake` exists only in test sources (`src/test/.../FakeEmailSender`) and must never be used for a deployed app.

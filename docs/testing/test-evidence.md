@@ -8,6 +8,12 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+### December 13 local integration check
+
+Windows, Java 25, PostgreSQL 18.6, Mailpit, synthetic users. Local `3032ce44cc98200361126c2cb7340b4267c86cb4` includes #153, #156, #157, #158 and #159 over `aa03bf1`. Pass for frontend build, lint, 237 unit and 23 mocked Chromium tests. The unchanged backend at `83ba6c2bd4e2211e209b89e8b9aee4167d106044` passed 308 tests including nine privacy cases. All 45 live OpenAPI paths and components matched the contract.
+
+Live checks passed for student revocation (saved reads and deletion denied in the same session), restoration with the save intact, and office and company responses (selected fields only, foreign listing denied). A 20-card feed made 20 saved-state requests. Last response followed feed completion by 42, 34 and 34 ms locally. No hosted latency or email claim. Setting both local mail host properties in [environment](../environment.md) removed the Windows SMTP delay in the response check.
+
 <a id="te-33"></a>
 
 ### TE-33 - Moderator accounts (#129, #10/#43)
