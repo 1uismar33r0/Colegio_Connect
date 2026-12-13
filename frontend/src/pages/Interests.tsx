@@ -6,7 +6,8 @@ import { ApiError } from '../api/problem'
 import { useApiData } from '../api/useApiData'
 import { useAuth } from '../auth/useAuth'
 import { AsyncContent } from '../components/AsyncContent'
-import { EmptyState, PageHeading, Panel, StatusPill } from '../components/PagePieces'
+import { RequestStatus } from './SponsorshipReview'
+import { EmptyState, PageHeading, Panel } from '../components/PagePieces'
 import { Pager } from '../components/Pager'
 import { dateWithYear } from './format'
 
@@ -233,6 +234,9 @@ function RequestList({ organizationId }: { organizationId?: string }) {
     <AsyncContent result={result} loadingLabel="Loading sponsorship requests">
       {(rows) => (
         <>
+          <button type="button" className="secondary" onClick={result.reload}>
+            Refresh requests
+          </button>
           {!rows.length && (
             <EmptyState>{page ? 'No requests on this page.' : 'No requests yet.'}</EmptyState>
           )}
@@ -247,7 +251,7 @@ function RequestList({ organizationId }: { organizationId?: string }) {
                   <strong>{row.company}</strong> &middot;{' '}
                   <time dateTime={row.submittedAt}>{dateWithYear(row.submittedAt)}</time>
                 </p>
-                <StatusPill>{row.status === 'PENDING' ? 'Pending' : row.status}</StatusPill>
+                <RequestStatus status={row.status} available={Boolean(row.project)} />
                 <h3>Proposed support</h3>
                 <p>{row.support}</p>
               </div>

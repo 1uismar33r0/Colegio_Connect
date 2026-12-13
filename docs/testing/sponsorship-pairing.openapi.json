@@ -1,0 +1,199 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sponsorship pairing discussion only",
+    "version": "0.0.0-draft",
+    "description": "Unimplemented. Examples use EMAIL and revision zero. Confirm fields, sequence, scope and withdrawal in pairing. Session authentication and CSRF for writes."
+  },
+  "paths": {
+    "/api/student/interests/{id}/decision": {
+      "post": {
+        "summary": "Review a pending team request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "default": {
+            "description": "Eligibility, validation or conflict failure without contact values"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "expectedRevision",
+                      "decision"
+                    ],
+                    "properties": {
+                      "expectedRevision": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "decision": {
+                        "const": "DECLINE"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "expectedRevision",
+                      "decision",
+                      "ownFields"
+                    ],
+                    "properties": {
+                      "expectedRevision": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "decision": {
+                        "const": "ACCEPT"
+                      },
+                      "ownFields": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "EMAIL"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/interests/{id}/consent": {
+      "post": {
+        "summary": "Review personal field selection as a representative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "default": {
+            "description": "Eligibility, validation or conflict failure without contact values"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expectedRevision",
+                  "ownFields"
+                ],
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ownFields": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "EMAIL"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/company/interests/{id}/contacts": {
+      "get": {
+        "summary": "Company contact read for a consented exchange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "default": {
+            "description": "Eligibility, validation or conflict failure without contact values"
+          },
+          "200": {
+            "description": "Response intentionally unspecified until paired field and recipient review."
+          }
+        }
+      }
+    },
+    "/api/student/interests/{id}/contacts": {
+      "get": {
+        "summary": "Student contact read for a consented exchange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "default": {
+            "description": "Eligibility, validation or conflict failure without contact values"
+          },
+          "200": {
+            "description": "Response intentionally unspecified until paired field and recipient review."
+          }
+        }
+      }
+    }
+  }
+}
