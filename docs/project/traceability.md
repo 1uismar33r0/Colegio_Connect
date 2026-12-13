@@ -1131,9 +1131,7 @@ Sources: [canonical #52](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US15, I6, I8, I11. Proposal mapping: **O2, O3, O4; I6, I8, I11; US15; Figure 2 blocks C, D, Figure 3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **In progress** (December 13, 2026). Location: local `gabriel/52-preparation`. [Pairing fixtures and draft interfaces](../testing/sponsorship-consent.md) cover pending privacy and proposed decisions. No acceptance or release implementation. Both criteria await human pairing, end-to-end verification, independent security review and CI.
 
 Exact source description shared by both issues:
 
