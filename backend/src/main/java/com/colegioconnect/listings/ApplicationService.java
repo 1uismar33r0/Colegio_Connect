@@ -46,9 +46,13 @@ public class ApplicationService {
     private void lockPublisher(UUID owner, UUID listing) {
         String source = jdbc.queryForList("SELECT trust_label FROM listings WHERE id=? AND organization_id IS NOT NULL",
                 String.class, listing).stream().findFirst().orElseThrow(this::missing);
+        lockPublisher(owner, listing, TrustLabel.valueOf(source));
+    }
+
+    private void lockPublisher(UUID owner, UUID listing, TrustLabel source) {
         switch (source) {
-            case "APPROVED_EXTERNAL_COMPANY" -> publishing.lock(owner, listing);
-            case "VERIFIED_UPRM_INSTITUTION" -> offices.lock(owner, listing);
+            case APPROVED_EXTERNAL_COMPANY -> publishing.lock(owner, listing);
+            case VERIFIED_UPRM_INSTITUTION -> offices.lock(owner, listing);
             default -> throw missing();
         }
     }
@@ -142,21 +146,21 @@ public class ApplicationService {
         return read("r.user_id=?",user);
     }
 
-    public List<Receipt> applicants(UUID owner, UUID listing) {
-        lockPublisher(owner,listing);
+    public List<Receipt> applicants(UUID owner, UUID listing, TrustLabel source) {
+        lockPublisher(owner, listing, source);
         return read("r.consent_version=1 AND r.listing_id=? AND r.status='ACTIVE'",listing);
     }
 
-    public Receipt applicant(UUID owner, UUID listing, UUID id) {
-        lockPublisher(owner,listing);
+    public Receipt applicant(UUID owner, UUID listing, UUID id, TrustLabel source) {
+        lockPublisher(owner, listing, source);
         var result=read("r.consent_version=1 AND r.listing_id=? AND r.id=? AND r.status='ACTIVE'",listing,id).stream()
                 .findFirst().orElseThrow(this::missing);
         jdbc.update("UPDATE listing_responses SET seen_at=coalesce(seen_at,CURRENT_TIMESTAMP) WHERE id=?",id);
         return result;
     }
 
-    public void request(UUID owner,UUID listing,UUID id,String confirmedEmail) {
-        lockPublisher(owner,listing);
+    public void request(UUID owner,UUID listing,UUID id,String confirmedEmail, TrustLabel source) {
+        lockPublisher(owner, listing, source);
         UUID studentId=jdbc.queryForList("""
                 SELECT user_id FROM listing_responses WHERE id=? AND listing_id=? AND consent_version=1
                 AND status='ACTIVE' FOR UPDATE
