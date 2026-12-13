@@ -17,6 +17,81 @@ December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da60
 - Production frontend on local Spring with Mailpit and disposable PostgreSQL. A seeded moderator sent an invitation. The recipient registered and verified. Chromium confirmed a 390px account view without page overflow, immediate student and moderator changes, office grant, publication, discovery and office revocation. Company approval enabled drafting and rejection blocked it. Both decisions appeared in email and audit. The local harness used temporary ports and a seeded office.
 - Hosted email is unverified. Security review and hosted checks are required before integration.
 
+<a id="te-31"></a>
+
+### TE-31 — Serialized privacy responses and stacked PR review
+
+**December 11, 2026.** Fetched main `ee34ea5feb15210dac0ca6d394163e4b6dd7d0b1` includes #144 (merge `f83b3d462bfe0ee076a25f979ef63b5727df663e`) and #150. PR #151 head `304e2d4211e6599d990679b67fc53e1817d10b85` is the sole parent of #152 head `9ceb49ef944a4cd37b5eb0d8c053987b79bd0961`. Both had four successful hosted jobs and zero submitted teammate reviews at inspection. The tests are on `test/issue-35-response-privacy` at `d071d527bddc273ae9e2704a1fb5c59b0837391d`. The new [hosted run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48922361531) passed Backend, Frontend, Container and CI Gate.
+
+| Procedure | Observed result |
+| --- | --- |
+| Windows, Java 25, Maven wrapper, disposable PostgreSQL 18.6, MockMvc and fake mail. Run `-Dtest=PrivacyResponseIntegrationTest test` and `clean verify`. | 4/4 focused cases and 291/291 full suite passed, zero failures, errors or skips. |
+| Real registration, code verification and login; dashboard activity; office draft and publish; applications from current student sessions | Each publisher type exercised both decisions. Only the selected study area appeared. Receipt keys excluded both email addresses before acceptance and after decline. Accepted receipt values matched the consenting actors. Withdrawal removed publisher access. |
+| Feed, keyword results, listing detail, saved activity and restricted applicant APIs | Public projection allowlists rejected unexpected keys and nested objects. Synthetic private markers were absent. Seeded saved count was one. For an active application, anonymous detail returned 401, colleague and other-organization reads and requests returned 404, suspension and role revocation denied detail with 403 and hid both addresses from the student's receipt. |
+| Node 24.16.0, npm lockfile, typecheck, lint, Vitest, Playwright, API generation and production build | 216/216 unit tests and 20/20 mock-backed Chromium scenarios passed. Typecheck, lint and build succeeded. Generated API types matched Git. Standard formatting flagged CRLF on Windows. The same file set passed Prettier with automatic line endings. |
+| Live local Spring OpenAPI compared with frontend/openapi/openapi.json | All 40 path contracts and all components matched. #151 adds three institutional applicant routes. #152 changes no endpoint schema. |
+
+**Real-browser rehearsal.** A separate loopback Chromium run used the production frontend served by Spring, disposable PostgreSQL and private Mailpit. The driver adapted the existing company application rehearsal to the institutional area. Four synthetic UPRM accounts registered through the UI, retrieved their emailed codes, verified and signed in. Two received separate institutional memberships as database fixtures. Both students opened the actual student dashboard. The office created and published an internship. Each student selected only study area, applied and revisited the receipt. The original poster read each response and requested contact. One student accepted and the other declined. Both decisions persisted after reload, the accepted pair saw their agreed addresses, the declined pair did not, and the other office received 404 on both records. The browser driver exited 0. The first Vite-proxy attempt received 403 at registration; a same-origin attempt with an 8-second navigation timeout also ended early. The completed run waited for session bootstrap and used a 30-second navigation timeout. These results are local.
+
+Codex submitted the [#151 review](https://github.com/1uismar33r0/Colegio_Connect/pull/151#pullrequestreview-6310070716) and [#152 review](https://github.com/1uismar33r0/Colegio_Connect/pull/152#pullrequestreview-6310070891) as explicitly automated COMMENT reviews against the exact heads.
+
+**Code review.** The transactional application service locks the listing and checks the original publisher's active account and organization-scoped role. Companies must retain approval. The projection uses selected fields and checks current eligibility of both parties before releasing the accepted addresses. Reads of a specific receipt and requests are scoped to the listing. The UI chooses the matching publisher area and excludes student-team listings from Apply. Two details need teammate disposition: both URL prefixes dispatch by the listing's actual source, so the route prefix itself does not enforce the publisher type specified in the policy matrix. The office overview also shows office-wide counts of unseen responses, including per-listing counts; the respondent rows themselves are poster-only. A human reviewer should confirm which aggregate scope is intended.
+
+Verification locks the user row and writes the initial global STUDENT role in the verification transaction. V19 backfills every verified UPRM member, including office staff and suspended members. Application authorization still requires an active account. Existing roles survive conflict handling, and login does not repeat the grant. #129's later audited moderator overrides remain work for the role service. GitHub's closing references for #151 now contain only #31. #33 stays open for I7.
+
+**Coverage limits.** Only the saved count exists at these revisions. Save/unsave/revisit record scanning depends on #23/#65. Finish the remaining listing/user endpoint inventory and human review before accepting #35 or #33. Organization application introductions exercise a different workflow from the team consent and pair-programming criteria in #52/#80. Integration requires a human teammate's review before #151 and a refreshed base/diff and CI check for #152 afterward.
+
+#### December 13, 2026 - #35/#71 integration rehearsal
+
+Local `integration/dec13-suite` at `8f415944727c3953abee7af778046181864711da` combines draft #153 (`eb12bb4`) with #157 (`86b7069`), including main `aa03bf1`. Windows, Java 25, PostgreSQL 18.6 Testcontainers and fake mail. From `backend`, Maven wrapper `-Dtest=PrivacyResponseIntegrationTest test` passed 9/9 and `clean verify` passed 305/305 with zero skips. No forbidden markers were observed in the tested cases. Hosted CI and human review of the combined change remain pending.
+
+**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 42 paths and 50 operations. Of 26 GETs, CSRF has no response body. The other 25 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
+
+| GET routes | Checks |
+| --- | --- |
+| `listings/feed`, `listings/{id}/details`, `me/activity` | Public keys, search, tags, private markers and activity counts |
+| `me/saved-listings` and `/{listingId}` beneath it | Exact envelope and state, nested feed allowlist, real PUT/DELETE, CSRF, anonymous and nonstudent denial, spoofed user ID, cross-user isolation, metadata only for hidden, closed and removed listings |
+| `auth/me`, `student/application-profile`, `student/applications` | Caller identity, private profile isolation, selected fields and consent |
+| Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
+| Under `admin`, `users`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
+
+**Browser evidence.** On the same application tree, Node 24 and Chromium passed 228 unit tests and 23 mock-backed browser scenarios. A separate production-build probe counted one feed request and 20 saved-state requests for 20 mocked cards. Latency was not measured. With local Spring, PostgreSQL and Mailpit, synthetic UPRM registration, verification, login, dashboard access, office publication, student save/revisit/remove, both contact decisions and foreign-office denial passed. Office permissions were seeded. These application decisions do not cover #52/#80.
+
+<a id="te-30"></a>
+
+### TE-30 - Saved listings: save, unsave and revisit (#23/#65, I4)
+
+**Revision and scope.** December 13, 2026, branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`, uncommitted working tree at the time of the run. The `saved_listings` table already existed from V7, so there is no new migration. New endpoints, all behind `@authz.canStudent`:
+
+- `GET /api/me/saved-listings` (paged, newest first);
+- `GET /api/me/saved-listings/{listingId}` (`{saved}`);
+- `PUT /api/me/saved-listings/{listingId}` (idempotent save);
+- `DELETE /api/me/saved-listings/{listingId}` (idempotent unsave).
+
+Saving reuses `DiscoveryFeedService.DISCOVERABLE` in the same `INSERT … SELECT`, so only a listing the feed shows can be saved. Anything else returns the detail endpoint's 404. A saved listing that later leaves discovery is listed with `available=false` and no `listing` field. In the frontend, every feed card shows **Save** / **Remove from saved** for students only, the **Saved opportunities** page replaces the #23 placeholder, and the activity count refreshes after a change.
+
+**Environment.** Windows 11 with no host JDK. Backend runs used `eclipse-temurin:25-jdk` (Temurin 25.0.5.1) with the Maven Wrapper (CRLF stripped in a container copy), and Testcontainers PostgreSQL 18.6 through the Docker Desktop 29.9.2 socket. The frontend used Node 24.16.0 after `npm ci`, and Playwright Chromium. All data was synthetic.
+
+**Results.**
+
+- **Focused backend run.** `SavedListingIntegrationTest`, `DashboardOpenApiIntegrationTest`, `DiscoveryFeedIntegrationTest` and `StudentActivityIntegrationTest` passed **39/39**. The seven new cases:
+  - `TC-23-AC1`: save, state, list, revisit through `/details`, and unsave in all six categories, across all three trust labels, ending with zero rows;
+  - idempotent save and unsave;
+  - hidden, in-review, draft, closed, rejected, expired, pending-company and unknown listings: 404 with no title in the body, and no row written;
+  - hidden, closed and lost-eligibility saves: listed without content, removable, and not re-savable;
+  - newest-first order and page bounds;
+  - one student can't read or delete another's saves (`userId` parameters are ignored);
+  - denial cases: anonymous 401; office, company and role-less users 403; missing CSRF 403; revoked and suspended students 403.
+- **Mutation checks.** In a throwaway container copy, removing `@PreAuthorize` failed the denial test (200 instead of 403). Replacing the eligibility clause failed two tests (204 instead of 404). The working tree was not changed.
+- **Full backend suite.** `./mvnw --batch-mode verify` passed **295/295**, with no failures, errors or skips, and `BUILD SUCCESS`. That is main's 288 tests plus the 7 new ones.
+- **OpenAPI.** The document generated from this branch's test context differs from the one generated from main `e9a2ed0` only by the two saved-listing paths (operation IDs `listSavedListings`, `getSavedState`, `saveListing`, `unsaveListing`) and the `SavedListing` and `SavedState` schemas. `FeedItem` also moves position, with no content change. Main's generated document matched the committed `openapi.json`, apart from the server URL, which was kept at `http://localhost:8080`. `schema.d.ts` was regenerated with `npm run api:gen`.
+- **Frontend.** Lint, `prettier --check`, typecheck and build passed. `vitest run` passed **228 tests in 25 files**. The new cases cover:
+  - Discover: save and remove with announcements and a refreshed count, existing saved state, the 404 message, and Save shown to students only;
+  - Saved page: ordering with an unavailable row, revisiting details without a per-card state call, removal with focus moving to the list heading, removing an unavailable row, a failed removal, the empty state, URL paging, a load error, and axe.
+- **Playwright.** **23/23 passed.** The two new axe page states (a Saved page with an unavailable row, and an empty Saved page) had no Critical or Serious violations. The new keyboard flow saves from Discover, opens Saved from the sidebar, opens details and removes the listing, by keyboard only. Its first run caught a real defect: disabling the button while a request was in flight dropped keyboard focus to the page body. The button now uses `aria-disabled` while busy, and the flow passes.
+
+**Limits.** A Pass applies to this procedure only, and it does not accept I4. Teammate review and a CI run on the pull request are pending. No hosted or production-data run took place. On the feed page, each card makes one small saved-state request, up to 20 per page. This is not covered by the I3 discovery latency measurement in #25.
+
 <a id="te-32"></a>
 
 ### TE-32 - Student role on UPRM email verification (#7/#36, US1)

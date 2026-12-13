@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class DiscoveryFeedService {
     private static final ZoneId PUERTO_RICO = ZoneId.of("America/Puerto_Rico");
     /** Public columns shared by feed rows and listing detail; no publisher account fields (I7). */
-    private static final String PUBLIC_COLUMNS = """
+    static final String PUBLIC_COLUMNS = """
                 SELECT l.id, l.title, COALESCE(o.name, team.name) AS source, l.trust_label,
                        l.posted_at, l.closes_at, l.opportunity_type, l.category_detail,
                        l.summary, l.tags, l.organization_id, l.external_form_url
@@ -33,10 +33,10 @@ public class DiscoveryFeedService {
     /**
      * Discovery eligibility: published, still open, an active verified publisher, and a trust
      * label backed by the publisher's current role and organization approval. The feed, the
-     * detail endpoint and {@link #isDiscoverable} all use it, so a listing is viewable, reportable
-     * and open to responses exactly when it is listable.
+     * detail endpoint, {@link #isDiscoverable} and saved listings all use it, so a listing is
+     * viewable, reportable, savable and open to responses exactly when it is listable.
      */
-    private static final String DISCOVERABLE = """
+    static final String DISCOVERABLE = """
                   FROM listings l
                   LEFT JOIN organizations o ON o.id = l.organization_id
                   LEFT JOIN capstone_teams team ON team.id = l.capstone_team_id
@@ -117,13 +117,17 @@ public class DiscoveryFeedService {
             parameters.addValue("keyword", normalizedKeyword);
         }
         sql.append(" ORDER BY l.posted_at DESC, l.id DESC LIMIT :size OFFSET :offset");
-        return jdbc.query(sql.toString(), parameters,
-                (rs, rowNumber) -> new FeedItem(
-                        rs.getObject("id", UUID.class), rs.getString("title"),
-                        rs.getString("source"), TrustLabel.valueOf(rs.getString("trust_label")).label(),
-                        instant(rs, "posted_at"), instant(rs, "closes_at"),
-                        OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
-                        rs.getString("summary"), tags(rs.getArray("tags"))));
+        return jdbc.query(sql.toString(), parameters, (rs, rowNumber) -> feedItem(rs));
+    }
+
+    /** Maps a row selected with {@link #PUBLIC_COLUMNS}. */
+    static FeedItem feedItem(ResultSet rs) throws SQLException {
+        return new FeedItem(
+                rs.getObject("id", UUID.class), rs.getString("title"),
+                rs.getString("source"), TrustLabel.valueOf(rs.getString("trust_label")).label(),
+                instant(rs, "posted_at"), instant(rs, "closes_at"),
+                OpportunityType.valueOf(rs.getString("opportunity_type")).label(),
+                rs.getString("summary"), tags(rs.getArray("tags")));
     }
 
     /**
@@ -159,7 +163,7 @@ public class DiscoveryFeedService {
     }
 
     /** PostgreSQL stores microseconds; truncating keeps "now" comparisons exact. */
-    private MapSqlParameterSource nowParameter() {
+    MapSqlParameterSource nowParameter() {
         return new MapSqlParameterSource("now",
                 Timestamp.from(clock.instant().truncatedTo(ChronoUnit.MICROS)));
     }
@@ -168,7 +172,7 @@ public class DiscoveryFeedService {
         return rs.getObject(column, OffsetDateTime.class).toInstant();
     }
 
-    private List<String> tags(Array array) throws SQLException {
+    private static List<String> tags(Array array) throws SQLException {
         return Arrays.asList((String[]) array.getArray());
     }
 }

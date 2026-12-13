@@ -139,3 +139,40 @@ test('the feed pager and the More filters disclosure work by keyboard', async ({
   await expect(org).toHaveAttribute('aria-invalid', 'true')
   expect(backend.unhandled).toEqual([])
 })
+
+test('a student saves a listing, revisits it from Saved and removes it by keyboard (#23)', async ({
+  page,
+}) => {
+  const backend = await mockBackend(page, { roles: ['STUDENT'] })
+  await page.goto('/student')
+  await expect(page.getByText('Showing 3 opportunities.')).toBeVisible()
+
+  // Save: Enter on the card's Save button; focus stays on the toggle, which now offers removal.
+  const card = page.getByRole('article', { name: FEED[1].title })
+  const save = card.getByRole('button', { name: 'Save' })
+  await tabTo(page, save)
+  await expectVisibleFocus(save)
+  await page.keyboard.press('Enter')
+  const remove = card.getByRole('button', { name: 'Remove from saved' })
+  await expect(remove).toBeFocused()
+  await expect(card.getByText(/^Saved\./)).toBeVisible()
+
+  // Revisit: the sidebar link opens Saved, and the listing's details open from there.
+  const nav = page.getByRole('navigation', { name: 'Student sections' })
+  await tabTo(page, nav.getByRole('link', { name: 'Saved opportunities' }), 80)
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/student\/saved$/)
+  const saved = page.getByRole('article', { name: FEED[1].title })
+  await expect(saved).toBeVisible()
+  const details = saved.getByRole('button', { name: 'View details' })
+  await tabTo(page, details)
+  await page.keyboard.press('Enter')
+  await expect(saved.getByRole('region', { name: 'Listing details' })).toBeVisible()
+
+  // Remove: the card leaves the list and focus moves to the list heading, not the page top.
+  await tabTo(page, saved.getByRole('button', { name: 'Remove from saved' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText("You haven't saved any opportunities yet.")).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Your saved list' })).toBeFocused()
+  expect(backend.unhandled).toEqual([])
+})

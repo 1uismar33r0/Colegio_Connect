@@ -20,6 +20,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/saved-listings/{listingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether I saved this listing */
+        get: operations["getSavedState"];
+        /**
+         * Save a listing
+         * @description Idempotent. Only a listing the feed currently shows can be saved; anything else returns 404, the same as an unknown ID.
+         */
+        put: operations["saveListing"];
+        post?: never;
+        /**
+         * Remove a saved listing
+         * @description Idempotent and allowed in any listing state.
+         */
+        delete: operations["unsaveListing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/institution/listings/{id}": {
         parameters: {
             query?: never;
@@ -369,6 +394,26 @@ export interface paths {
             cookie?: never;
         };
         get: operations["mine_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/saved-listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my saved listings
+         * @description Newest save first; page starts at zero and size is 1 to 100. A saved listing that is no longer discoverable (closed, expired, hidden, or from a publisher that lost eligibility) has available=false and no listing content, so it can still be removed.
+         */
+        get: operations["listSavedListings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -857,6 +902,36 @@ export interface components {
             /** Format: date-time */
             submittedAt?: string;
         };
+        FeedItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            source: string;
+            sourceLabel: string;
+            /** Format: date-time */
+            postedAt: string;
+            /**
+             * Format: date-time
+             * @description Closing time; the listing leaves discovery at this instant.
+             */
+            deadline: string;
+            type: string;
+            summary: string;
+            tags: string[];
+        };
+        SavedListing: {
+            /** Format: uuid */
+            listingId: string;
+            /** Format: date-time */
+            savedAt: string;
+            /** @description True while the listing is discoverable in the feed. */
+            available: boolean;
+            /** @description The public feed row; omitted when the listing is no longer available. */
+            listing?: components["schemas"]["FeedItem"];
+        };
+        SavedState: {
+            saved: boolean;
+        };
         StudentActivityResponse: {
             /** Format: int64 */
             activeResponses: number;
@@ -893,23 +968,6 @@ export interface components {
              * @description Publishing organization, usable as the feed organizationId filter; null for capstone team listings.
              */
             organizationId?: string | null;
-        };
-        FeedItem: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            source: string;
-            sourceLabel: string;
-            /** Format: date-time */
-            postedAt: string;
-            /**
-             * Format: date-time
-             * @description Closing time; the listing leaves discovery at this instant.
-             */
-            deadline: string;
-            type: string;
-            summary: string;
-            tags: string[];
         };
         OfficeOverviewResponse: {
             stats: components["schemas"]["OfficeStats"];
@@ -1178,6 +1236,68 @@ export interface operations {
                 "application/json": components["schemas"]["Fields"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSavedState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedState"];
+                };
+            };
+        };
+    };
+    saveListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unsaveListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
@@ -1820,6 +1940,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"][];
+                };
+            };
+        };
+    };
+    listSavedListings: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SavedListing"][];
                 };
             };
         };

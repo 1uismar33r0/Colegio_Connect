@@ -272,12 +272,61 @@ describe('Student Discover', () => {
     expect(within(alert).queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('disables actions that later issues build and says why', async () => {
+  it('saves and removes a listing, announces it and refreshes the saved count (#23)', async () => {
+    let saved = false
+    const api = mockRoleApi({
+      saveListing: async () => {
+        saved = true
+      },
+      unsaveListing: async () => {
+        saved = false
+      },
+      getStudentActivity: async () => ({ ...fixtures.activity, saved: saved ? 6 : 5 }),
+    })
     renderDiscover()
-    const card = await screen.findByRole('article', { name: 'Summer Software Internship' })
-    const save = within(card).getByRole('button', { name: 'Save' })
-    expect(save).toBeDisabled()
-    expect(save).toHaveAccessibleDescription(/saved listings \(#23\)/)
+    const card = await screen.findByRole('article', { name: fixtures.feed[1].title })
+    const activity = screen.getByRole('region', { name: 'My activity' })
+    expect(await within(activity).findByText('5 saved')).toBeInTheDocument()
+
+    await userEvent.click(await within(card).findByRole('button', { name: 'Save' }))
+    expect(api.saveListing).toHaveBeenCalledWith(fixtures.feed[1].id)
+    expect(within(card).getByText(/^Saved\./, { selector: '[role="status"]' })).toBeVisible()
+    expect(
+      await within(screen.getByRole('region', { name: 'My activity' })).findByText('6 saved'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Remove from saved' }))
+    expect(api.unsaveListing).toHaveBeenCalledWith(fixtures.feed[1].id)
+    expect(
+      within(card).getByText('Removed from saved.', { selector: '[role="status"]' }),
+    ).toBeVisible()
+    expect(within(card).getByRole('button', { name: 'Save' })).toBeEnabled()
+  })
+
+  it('shows listings the student already saved as saved', async () => {
+    mockRoleApi({ getSavedState: async (id) => id === fixtures.feed[0].id })
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[0].title })
+    expect(
+      await within(card).findByRole('button', { name: 'Remove from saved' }),
+    ).toBeInTheDocument()
+    const other = screen.getByRole('article', { name: fixtures.feed[1].title })
+    expect(await within(other).findByRole('button', { name: 'Save' })).toBeEnabled()
+  })
+
+  it('explains a failed save and keeps the listing unsaved', async () => {
+    mockRoleApi({ saveListing: () => apiFailure(404, 'Listing not found.') })
+    renderDiscover()
+    const card = await screen.findByRole('article', { name: fixtures.feed[2].title })
+    await userEvent.click(await within(card).findByRole('button', { name: 'Save' }))
+    expect(await within(card).findByRole('alert')).toHaveTextContent('no longer available')
+    expect(within(card).getByRole('button', { name: 'Save' })).toBeEnabled()
+  })
+
+  it('offers Save only to students', async () => {
+    renderWithAuth(routes, '/listings', fakeAuth({ roles: ['INSTITUTIONAL'] }))
+    const card = await screen.findByRole('article', { name: fixtures.feed[1].title })
+    expect(within(card).queryByRole('button', { name: 'Save' })).toBeNull()
     expect(within(card).getByRole('button', { name: 'View details' })).toBeEnabled()
   })
 
@@ -290,7 +339,7 @@ describe('Student Discover', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Saved opportunities' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/built in issue #23/)).toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: fixtures.feed[1].title })).toBeInTheDocument()
   })
 
   it('has no axe violations', async () => {

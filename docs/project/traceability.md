@@ -256,7 +256,7 @@ Sources: [canonical #7](https://github.com/1uismar33r0/Colegio_Connect/issues/7)
 
 Milestone: **M1 - Access foundation**. Original issue references: US1, I5, I12, NIST 800-63B-4. Proposal mapping: **O2, O4; I5, I12; US1; Figures 2–3**.
 
-Engineering state: **Merged; acceptance pending** for registration, email-code verification, non-UPRM rejection and resend limits (`RegistrationService`, `RegistrationIntegrationTest` on main). Verification did not grant any role, so a newly verified student could not use the student area. On branch `fix/student-role-on-verify`, verifying a UPRM email now grants the global Student role (US1) and V19 grants it to UPRM accounts verified earlier ([TE-32](../testing/test-evidence.md#te-32)). Team review and hosted CI remain.
+Engineering state: **Merged; acceptance pending** for registration, email-code verification, non-UPRM rejection and resend limits (`RegistrationService`, `RegistrationIntegrationTest` on main). Main `aa03bf1` includes the baseline UPRM grant and V19 backfill ([TE-32](../testing/test-evidence.md#te-32)). Audited overrides remain under #129.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
 
@@ -729,13 +729,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #23 / alias #65: Saved listings (save, unsave, revisit)
 
-Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/23) and [alias #65](https://github.com/1uismar33r0/Colegio_Connect/issues/65); both open. Lead: **Luis**. Support: Gabriel (queries), Cristian (API review), per Table 17 discovery/k6/axe group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/23) and [alias #65](https://github.com/1uismar33r0/Colegio_Connect/issues/65); both open. Lead: **Luis**. Support: Gabriel (queries), Cristian (API review), per Table 17 discovery/k6/axe group. GitHub assignees (live, 2026-12-13): canonical **1uismar33r0**; alias not rechecked.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US7, I4. Proposal mapping: **O1; I4; US7; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** (2026-12-13). Acceptance note: AC1 passes the automated procedure in [TE-30](../testing/test-evidence.md#te-30), but it is not accepted until a teammate reviews it and CI passes on the pull request. Location: branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`. The `saved_listings` table already existed from V7. The branch adds the `/api/me/saved-listings` endpoints, Save on every feed card and the **Saved opportunities** page.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md). Remaining: review by another member and a CI run on the pull request.
 
 Exact source description shared by both issues:
 
@@ -849,7 +849,7 @@ Sources: [canonical #31](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US8, I7, I10. Proposal mapping: **O2, O4; I7, I10; US8; Figures 2–3**.
 
-Engineering state: **Verified on branch** for responses to every company and office listing category, including company capstone calls. The company-internship journey is merged ([TE-24](../testing/test-evidence.md#te-24)); the wider rollout is on branch `feat/issue-33-office-responses` ([TE-29](../testing/test-evidence.md#te-29)). The [application policy](../listings/applications.md) describes field selection, ownership and contact consent. Human pair review of the authorization and contact-release changes and hosted CI remain open.
+Engineering state: **Merged; acceptance pending** for responses to every company and office listing category, including company capstone calls. Main `e9a2ed0` includes #151 and #154 after review by Luis. See the [application policy](../listings/applications.md) and [I7 follow-up](../testing/test-evidence.md#te-31) under #35.
 
 Exact source description shared by both issues:
 
@@ -874,7 +874,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for company and office publishers: only the original poster sees respondents and only the shared fields; same-organization colleagues and other organizations get 404 (AC1). Company internships are merged ([TE-24](../testing/test-evidence.md#te-24)); office respondents are on branch `feat/issue-33-office-responses` ([TE-29](../testing/test-evidence.md#te-29)). AC2 (issue-wide I7 scan) belongs with #35. Human pair review and hosted CI remain open.
+Engineering state: **Merged; acceptance pending** for company and office publishers: only the original poster sees respondents and only the shared fields; same-organization colleagues and other organizations get 404 (AC1). Main `e9a2ed0` includes #151 and #154 after review by Luis. See the [application policy](../listings/applications.md) and [I7 follow-up](../testing/test-evidence.md#te-31) under #35.
 
 Exact source description shared by both issues:
 
@@ -899,9 +899,9 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** for the serialized responses listed in [TE-31](../testing/test-evidence.md#te-31). Code location is local `integration/dec13-suite` at `8f41594`, including #157.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+AC1 remains open pending #157 integration, draft #153 retargeting, hosted CI and teammate review. The [December 11 audit](2026-12-11-open-issue-audit.md) is historical.
 
 Exact source description shared by both issues:
 
