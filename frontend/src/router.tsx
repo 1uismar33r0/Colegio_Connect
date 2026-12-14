@@ -19,6 +19,7 @@ import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
+import { SavedListings } from './pages/student/SavedListings'
 import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
 import { PublisherResponses } from './pages/PublisherResponses'
 import { Register } from './pages/Register'
@@ -74,7 +75,7 @@ export const roleRoutes: RouteObject[] = [
     { label: 'Discover', element: <StudentDiscover /> },
     [
       { path: 'responses', label: 'My responses', element: <StudentApplications /> },
-      { path: 'saved', label: 'Saved opportunities', issue: 23 },
+      { path: 'saved', label: 'Saved opportunities', element: <SavedListings /> },
       { path: 'profile', label: 'Profile', element: <ApplicationProfile /> },
     ],
   ),
