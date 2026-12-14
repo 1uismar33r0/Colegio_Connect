@@ -729,13 +729,13 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #23 / alias #65: Saved listings (save, unsave, revisit)
 
-Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/23) and [alias #65](https://github.com/1uismar33r0/Colegio_Connect/issues/65); both open. Lead: **Luis**. Support: Gabriel (queries), Cristian (API review), per Table 17 discovery/k6/axe group. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/23) and [alias #65](https://github.com/1uismar33r0/Colegio_Connect/issues/65); both open. Lead: **Luis**. Support: Gabriel (queries), Cristian (API review), per Table 17 discovery/k6/axe group. GitHub assignees (live, 2026-12-13): canonical **1uismar33r0**; alias not rechecked.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US7, I4. Proposal mapping: **O1; I4; US7; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Verified on branch** (2026-12-13). Acceptance note: AC1 passes the automated procedure in [TE-30](../testing/test-evidence.md#te-30), but it is not accepted until a teammate reviews it and CI passes on the pull request. Location: branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`. The `saved_listings` table already existed from V7. The branch adds the `/api/me/saved-listings` endpoints, Save on every feed card and the **Saved opportunities** page.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md). Remaining: review by another member and a CI run on the pull request.
 
 Exact source description shared by both issues:
 

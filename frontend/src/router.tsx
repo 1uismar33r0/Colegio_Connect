@@ -21,6 +21,7 @@ import { SectionPlaceholder } from './pages/SectionPlaceholder'
 import { IncomingInterests, SentInterests } from './pages/Interests'
 import { Teams } from './pages/student/Teams'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
+import { SavedListings } from './pages/student/SavedListings'
 import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
 import { PublisherResponses } from './pages/PublisherResponses'
 import { Register } from './pages/Register'
@@ -78,7 +79,7 @@ export const roleRoutes: RouteObject[] = [
       { path: 'interests', label: 'Sponsorship requests', element: <IncomingInterests /> },
       { path: 'teams', label: 'Capstone teams', element: <Teams /> },
       { path: 'responses', label: 'My responses', element: <StudentApplications /> },
-      { path: 'saved', label: 'Saved opportunities', issue: 23 },
+      { path: 'saved', label: 'Saved opportunities', element: <SavedListings /> },
       { path: 'profile', label: 'Profile', element: <ApplicationProfile /> },
     ],
   ),

@@ -39,6 +39,25 @@ export const getListingDetail = (id: string) =>
 
 export const getStudentActivity = () => unwrap(api.GET('/api/me/activity'))
 
+// Saved listings (#23). Student-only on the backend; each student sees only their own.
+export type SavedListing = Schemas['SavedListing']
+
+/** Newest save first. A row whose listing left discovery has available=false and no listing. */
+export const getSavedListings = (page = 0) =>
+  unwrap(api.GET('/api/me/saved-listings', { params: { query: { page, size: FEED_PAGE_SIZE } } }))
+
+export const getSavedState = async (listingId: string) =>
+  (await unwrap(api.GET('/api/me/saved-listings/{listingId}', { params: { path: { listingId } } })))
+    .saved
+
+/** Idempotent. 404 when the listing is no longer discoverable. */
+export const saveListing = (listingId: string) =>
+  unwrap(api.PUT('/api/me/saved-listings/{listingId}', { params: { path: { listingId } } }))
+
+/** Idempotent, and allowed whatever the listing's current state. */
+export const unsaveListing = (listingId: string) =>
+  unwrap(api.DELETE('/api/me/saved-listings/{listingId}', { params: { path: { listingId } } }))
+
 export const reportListing = (listingId: string, reason: string) =>
   unwrap(
     api.POST('/api/listings/{listingId}/reports', {
