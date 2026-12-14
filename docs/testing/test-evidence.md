@@ -86,6 +86,20 @@ Verification locks the user row and writes the initial global STUDENT role in th
 
 **Coverage limits.** Only the saved count exists at these revisions. Save/unsave/revisit record scanning depends on #23/#65. Finish the remaining listing/user endpoint inventory and human review before accepting #35 or #33. Organization application introductions exercise a different workflow from the team consent and pair-programming criteria in #52/#80. Integration requires a human teammate's review before #151 and a refreshed base/diff and CI check for #152 afterward.
 
+<a id="rc-dec13-sync"></a>
+
+#### December 13, 2026 - RC after #153
+
+Live GitHub and fetched main `c4295fd2d715de7275e73a0a8bfa4f0e1fa0060a` included the original four privacy cases. Candidate `7d23ff7` contains that main and #156 `fff83d5`, #157 `b9b3d62`, #158 `5bbedd7`, #159 `1203b84` and draft #160 `d4079e1` on #158. Each passed a Git ancestry check. The complete tracked tree matched `0751b44`, including V19 through V22, security fixes and expanded tests.
+
+On Windows with Temurin 25.0.5.1, Maven 3.10.2 offline and Docker Testcontainers, run the following in backend. The run on `a065e06` (same tree) passed 43 tests with zero failures, errors or skips. Registration passed 13, interest 8, response privacy 10, saved listings 7, sponsorship privacy 2 and Flyway upgrade 3.
+
+```powershell
+.\mvnw.cmd -o -B '-Dtest=RegistrationIntegrationTest,InterestIntegrationTest,PrivacyResponseIntegrationTest,SavedListingIntegrationTest,SponsorshipPrivacyTest,FlywayUpgradeIntegrationTest' test
+```
+
+Only the RC includes expanded coverage among these heads. Integrate it after #157. Human reviews and final CI remain release gates. Container builds for #156, #157 and #159 encountered HTTP 429 downloading Maven and were retried. No new benchmark or deployment. [Pairing coordination](https://github.com/1uismar33r0/Colegio_Connect/issues/52#issuecomment-7685632860) remains open for #52/#80.
+
 #### December 13, 2026 - #35/#71 integration rehearsal
 
 Local `integration/dec13-suite` at `8f415944727c3953abee7af778046181864711da` combines draft #153 (`eb12bb4`) with #157 (`86b7069`), including main `aa03bf1`. Windows, Java 25, PostgreSQL 18.6 Testcontainers and fake mail. From `backend`, Maven wrapper `-Dtest=PrivacyResponseIntegrationTest test` passed 9/9 and `clean verify` passed 305/305 with zero skips. No forbidden markers were observed in the tested cases. Hosted CI and human review of the combined change remain pending.

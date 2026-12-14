@@ -1,6 +1,6 @@
 # Colegio Connect release checklist
 
-December 13, 2026. Review branch `integration/dec13-rc` uses `02abc9c` on `17626ba` with main `aa03bf1`. This is a local candidate through pending sponsorship interest. Do not deploy this branch.
+December 13, 2026. Review branch `integration/dec13-rc` includes main `c4295fd` and the five [synchronized PR heads](testing/test-evidence.md#rc-dec13-sync) at `7d23ff7`. This is a local candidate through pending sponsorship interest. Do not deploy this branch.
 
 Local launch checked on Windows with Docker Compose 5.1.3 at `02abc9c`. All four services ran, 22 migrations passed and 58 live OpenAPI paths matched after normalizing the server URL. Registration and Mailpit returned 200, CSRF returned 204 and anonymous identity returned 401. No hosted verification.
 
@@ -26,7 +26,7 @@ docker compose -p cc-rc-dec13 up --build -d --wait
 
 ## Release gates
 
-- [ ] Obtain teammate approval and passing CI on each final head. Resolve #156 changes requested. Land #157 before synchronizing #153 with its local privacy coverage (`1675a13`, `83ba6c2`) and retargeting main. Land #158 before retargeting #160 to main. Review #159 independently. Review candidate-only profiles, header fixes and rehearsal changes separately from #52. Preserve V20, V21 and V22 in order.
+- [ ] Obtain teammate approval and passing CI on each final head. Resolve #156 changes requested. After #157 lands, integrate only the expanded #35/#71 tests and associated evidence from the RC. #153 merged the four original cases. Check the endpoint inventory against the landed API and run the expanded suite in CI. Land #158 before retargeting #160 to main. Review #159 independently. Review candidate-only profiles, header fixes and rehearsal changes separately from #52. Preserve V20, V21 and V22 in order.
 - [ ] Pair on [#52/#80](testing/sponsorship-consent.md). Record both human programmers, date, commits and a different teammate's security review. Agree recipients, fields, timing, withdrawal, retention and renewed consent. Each participant authorizes only their own fields. Test a second representative of the **same company** alongside a different company. Neither can impersonate the requester or inherit their consent. Verify disclosure only to expressly authorized individuals on every read.
 - [ ] During pairing run the five pending contract tests with `./mvnw.cmd -Dtest=SponsorshipPairingContract test` in backend. Cover concurrent and stale decisions, current membership and role loss, approvals, suspension, rollback, single audit and post-commit notices. Prove zero contacts on decline. Promote the tests, regenerate OpenAPI and types, rerun full CI and exercise registration through authorized release with real browsers.
 - [ ] Confirm [deployment prerequisites](deployment.md), approved environment, TLS, private PostgreSQL credentials, Flyway upgrade, backup, restore and rollback. Check readiness, secure cookies and bootstrap removal. Keep public registration gated until a verified sender, `APP_MAIL_PROVIDER`, `APP_MAIL_FROM`, `RESEND_API_KEY` and HTTPS `APP_REGISTRATION_URL` are configured and actual verification, invitation and decision delivery is evidenced.

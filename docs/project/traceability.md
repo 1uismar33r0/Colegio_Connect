@@ -895,9 +895,9 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for the serialized responses listed in [TE-31](../testing/test-evidence.md#te-31). Code location is local `integration/dec13-suite` at `8f41594`, including #157.
+Engineering state: **Verified on branch** for the serialized responses listed in [TE-31](../testing/test-evidence.md#te-31). Main `c4295fd` includes four original cases from #153. The [expanded suite](../testing/test-evidence.md#rc-dec13-sync) is on `integration/dec13-rc` with #157.
 
-AC1 remains open pending #157 integration, draft #153 retargeting, hosted CI and teammate review. The [December 11 audit](2026-12-11-open-issue-audit.md) is historical.
+AC1 remains open pending #157 integration, integration of the expanded tests, hosted CI and teammate review. The [December 11 audit](2026-12-11-open-issue-audit.md) is historical.
 
 Exact source description shared by both issues:
 
