@@ -1,6 +1,6 @@
 # Project status
 
-**December 13, 2026 - Demo.** Main `13f7c85` includes #157. [Local demonstration](../release-checklist.md) uses `integration/dec13-rc` with #158 and #160. The [live checks](../testing/test-evidence.md#te-38) stop at pending sponsorship. #52 requires human pairing.
+**December 13, 2026 - Demo.** Main `c524628` includes #157 and #158. [Saved listings](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) and [moderator accounts](https://github.com/1uismar33r0/Colegio_Connect/issues/129#issuecomment-7686568718) are accepted for their issue scope. [Local demonstration](../release-checklist.md) uses `integration/dec13-rc` with #158 and #160. The [live checks](../testing/test-evidence.md#te-38) stop at pending sponsorship. #52 requires human pairing.
 
 **December 13, 2026 - #35/#71.** The four original cases merged in #153 at `c4295fd`. Expanded coverage is **Verified on branch** in [the RC](../testing/test-evidence.md#rc-dec13-sync). [TE-31](../testing/test-evidence.md#te-31) records the saved-listing checks, endpoint inventory and remaining gates.
 

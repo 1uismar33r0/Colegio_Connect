@@ -1,10 +1,10 @@
 # Colegio Connect demo and release checklist
 
-December 13, 2026. Run the local candidate `integration/dec13-rc` with main `13f7c85`, #158 `aae57c3` and #160 `22c1216`. Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
+December 13, 2026. Run the local candidate `integration/dec13-rc` with main `c524628` (including #158) and draft #160 `ff4b1c7`. Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
 
 ## Start a fresh local demo
 
-Use a clean checkout, Docker Desktop with Linux containers and PowerShell 7. From the repository root run:
+Use a clean checkout, Docker Desktop with Linux containers and PowerShell 7. Run this command from the repository root.
 
 ```powershell
 pwsh -NoProfile -File scripts/testing/demo.ps1
@@ -21,7 +21,7 @@ Use separate browser profiles per actor or sign out before switching. Use only s
 | Story | Actions and observable result |
 | --- | --- |
 | US1 | Register `rcmoderator@upr.edu` as a UPRM member. Verify the code, then press Enter in the terminal. Wait for activation before signing in. Repeat registration and verification for `demooffice@upr.edu`, `student48@upr.edu` and `studentpeer@upr.edu`. Only the first account receives bootstrap privileges. |
-| US2 | Moderator opens **Accounts**, searches for demooffice, selects **Manage**, assigns **University office or department** for **Demo department** and checks the audit log. Sign the publisher in again. Use a spare verified account to demonstrate granting and revoking Moderator. The directory depends on #158. |
+| US2 | Moderator opens **Accounts**, searches for demooffice, selects **Manage**, assigns **University office or department** for **Demo department** and checks the audit log. Sign the publisher in again. Use a spare verified account to demonstrate granting and revoking Moderator. The directory is on main via #158. |
 | US3 | Register `business@example.test` as a company with name and description. Verify and sign in. Show pending status and blocked publishing. |
 | US4 | Moderator opens **Review queue**, reviews the company and approves it. Refresh the company dashboard. Check the audit event and local notification. To show rejection, use a separate company and enter a reason. |
 | US5 | Office opens **My opportunities**, creates a job named **Island fieldwork**, supplies the required detail, saves, edits and submits. Show its verified label. Use a separate practice listing for moderation. The office supports six categories and the company four. |
@@ -38,7 +38,7 @@ Use separate browser profiles per actor or sign out before switching. Use only s
 
 ## Release gates
 
-- [ ] #156, #157 and #159 landed. Review and integrate [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) for the #35/#71 and #33/#70 inventory. Land #158 before retargeting #160. Preserve V20 through V22. Reconcile the added account and team reads with the RC privacy suite. Check teammate reviews and CI on final heads. Candidate profiles, headers and test scripts require their own integration review.
+- [ ] #156 through #159 landed. Review and integrate [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) for the #35/#71 and #33/#70 inventory. Review #160 against main after confirming team ownership. Preserve V20 through V22. Reconcile team and interest reads with the RC privacy suite. Check teammate reviews and CI on final heads. Candidate profiles, headers and test scripts require their own integration review.
 - [ ] Pair on [#52/#80](testing/sponsorship-consent.md). Record both human programmers, date, commits and a different teammate's security review. Agree recipients, fields, timing, withdrawal, retention and renewed consent. Each participant authorizes only their own fields. Test a second representative of the **same company** alongside a different company. Neither can impersonate the requester or inherit their consent. Verify disclosure only to expressly authorized individuals on every read.
 - [ ] During pairing run the five pending contract tests with `./mvnw.cmd -Dtest=SponsorshipPairingContract test` in backend. Cover concurrent and stale decisions, current membership and role loss, approvals, suspension, rollback, single audit and post-commit notices. Prove zero contacts on decline. Promote the tests, regenerate OpenAPI and types, rerun full CI and exercise registration through authorized release with real browsers.
 - [ ] Confirm [deployment prerequisites](deployment.md), approved environment, TLS, private PostgreSQL credentials, Flyway upgrade, backup, restore and rollback. Check readiness, secure cookies and bootstrap removal. Keep public registration gated until a verified sender, `APP_MAIL_PROVIDER`, `APP_MAIL_FROM`, `RESEND_API_KEY` and HTTPS `APP_REGISTRATION_URL` are configured and actual verification, invitation and decision delivery is evidenced.

@@ -867,7 +867,7 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `13f7c85`. [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) adds the remaining five cases to the four merged in #153. [CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49204031304) passed. Human review and integration remain open for this issue and #33 AC2.
+Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `c524628`. [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) adds the remaining five cases to the four merged in #153. The [refreshed CI run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205269576) includes both additional account reads. Human review and integration remain open for this issue and #33 AC2.
 
 Exact source description shared by both issues:
 
@@ -1048,7 +1048,7 @@ Sources: [canonical #48](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US13, Figure 2 block C. Proposal mapping: **O4; I11; US13; Figure 2 block C, Figures 3–4**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `6aabed2` passed hosted CI against #158. Ownership coordination and human review remain open. Apply #158 V20 before V21 on shared databases.
+Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `ff4b1c7` passed [PR CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205145975) against the combined #157/#158 code. Ownership coordination and human review remain open. Apply #158 V20 before V21 on shared databases.
 
 Exact source description shared by both issues:
 
@@ -1073,7 +1073,7 @@ Sources: [canonical #50](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US14, I12. Proposal mapping: **O4; I11, I12; US14; Figure 2 block C, Figure 3**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `6aabed2` passed hosted CI against #158. Ownership coordination and human review remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
+Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `ff4b1c7` passed [PR CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205145975) against the combined #157/#158 code. Ownership coordination and human review remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
 
 Exact source description shared by both issues:
 
