@@ -8,6 +8,25 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-38"></a>
+
+### TE-38 - Live publishing, accessibility and demo rehearsal (#20/#62, #22/#64, #28/#68, #42/#75)
+
+December 13, 2026. [Runner](../../scripts/testing/publisher-demo.mjs) at `e65a31e316f2e893f870213502e3a49340f3df08`. Windows, PowerShell 7, Java 25, Node 24, Chromium 160.0.8195.19, disposable PostgreSQL 18.6 and Mailpit. The main application was `13f7c85` built in the #161 checkout with only a test change at verification time. The RC application was `00fb913`. The local runner uses actual Spring sessions, CSRF and browser forms. Synthetic accounts, roles, approved company, department and baseline listing are seeded in the isolated test database. Moderator approval uses the authenticated API. The [interactive demo](../release-checklist.md) uses only the department fixture.
+
+Build the target checkout with Maven `package` in backend and `npm ci`, `npm run build`, `npx playwright install chromium` in frontend. From the RC root run the following with Java 25 selected. Adjust the second checkout path to the local main build.
+
+```powershell
+pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1 -Publishing -ApplicationRoot ../privacy157
+pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1 -Publishing
+pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1
+```
+
+- **Both builds** matched their live OpenAPI snapshots (42 main and 58 RC paths, server URL normalized). All ten combinations passed browser draft, edit, submit, close, renew and student detail checks. Company capstone, job and internship entered review and were inaccessible until approval. The fourth company listing, co-op, published directly. Institutional capstone, job, internship, co-op, research position and research participation published directly. Closed details returned 404. Renewed details showed the edited scope and expected source label.
+- **I10** passed on both builds. A student with two profile fields chose only study area for a company capstone call. The publisher received one response without email or unselected level. Both addresses appeared only after a contact request and acceptance. Withdrawal emptied the publisher list. This result does not cover team consent.
+- **I15** results and remaining manual work are in the [accessibility log](accessibility/results-log.md). The additional RC rehearsal passed the [22 local cases](2026-12-13-acceptance.md), including pending-only sponsorship and separate notices. Backend restart and full fixture row comparison passed in 5.286 seconds on main and 5.324 seconds on the RC publishing run. No hosted test or new load benchmark.
+- **Demo launcher** verified on a fresh Compose stack. Pressing Enter before verification did not activate a moderator. Two synthetic users registered through the UI, verified via Mailpit, and the moderator granted an institutional role through Accounts. The first run exposed a health-check race after restart. The final launcher waits for UP and checks the grant. Stopping removed the temporary volume. The first publishing assertion used an enum instead of the displayed source string. Only the test expectation changed.
+
 <a id="te-37"></a>
 
 ### TE-37 - Local acceptance and passive security checks (#26/#67, #54/#81)

@@ -633,7 +633,7 @@ Sources: [canonical #20](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US5. Proposal mapping: **O1; I1; US5; Figures 3–4**.
 
-Engineering state: **Verified on branch** for the company publisher screen ([TE-23](../testing/test-evidence.md#te-23), merged to main) and the office **My opportunities** page ([TE-28](../testing/test-evidence.md#te-28), branch `feat/issue-18-office-publishing`). TE-28 records the office research-participation browser run. End-to-end publisher UI coverage across all allowed categories remains under #20.
+Engineering state: **Merged; acceptance pending** on main via the integrated company workflow and #150. [TE-38](../testing/test-evidence.md#te-38) covers all ten combinations, including the two research forms. Confirm the labels and remaining publisher review with Luis.
 
 Exact source description shared by both issues:
 
@@ -693,21 +693,7 @@ Sources: [canonical #22](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US6, I15. Proposal mapping: **O1, O5; I1, I2, I15; US6; Figure 3**.
 
-Engineering state: **In progress**. Acceptance note: AC1/AC2 have automated evidence on the branch: Vitest axe ([TE-26](../testing/test-evidence.md#te-26)), and Chromium axe with 0 findings plus scripted keyboard flows ([TE-27](../testing/test-evidence.md#te-27)). The manual keyboard checklist has not been run, so AC1 is not accepted. Location: local branch `feat/issue-22-discovery-ui` (not pushed, no PR), built on the #21 branch. Main already has the Discover page (feed, filters, inline details, Apply, report) from the #140–#142 stack.
-
-Evidence / blockers (apply to every AC below): [TE-26](../testing/test-evidence.md#te-26). The branch adds:
-
-- URL-synced filters and page, with Back restoring them;
-- visible deadlines;
-- a live result count;
-- `aria-controls` on the details toggle;
-- a 404 "no longer available" state.
-
-All of it runs on `GET /api/listings/feed` and `/api/listings/{id}/details`. By team decision on 2026-12-11, listing detail stays an **inline expansion** in the card, with the existing Apply form and report entry point, instead of a separate page route. Still to do:
-
-- the manual run of the [keyboard checklist](../testing/accessibility/keyboard-checklist.md);
-- team review and hosted CI;
-- integrating #21 first, which this branch depends on.
+Engineering state: **Merged; acceptance pending** on main via #147. [TE-26](../testing/test-evidence.md#te-26) covers URL state, deadlines, live results, inline details and unavailable listings. The team chose inline details on December 11. [TE-38](../testing/test-evidence.md#te-38) adds keyboard and axe results with real data. Complete the [manual checklist](../testing/accessibility/keyboard-checklist.md).
 
 Exact source description shared by both issues:
 
@@ -733,9 +719,7 @@ Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US7, I4. Proposal mapping: **O1; I4; US7; Figures 2–3**.
 
-Engineering state: **Verified on branch** (2026-12-13). Acceptance note: AC1 passes the automated procedure in [TE-30](../testing/test-evidence.md#te-30), but it is not accepted until a teammate reviews it and CI passes on the pull request. Location: branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`. The `saved_listings` table already existed from V7. The branch adds the `/api/me/saved-listings` endpoints, Save on every feed card and the **Saved opportunities** page.
-
-Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md). Remaining: review by another member and a CI run on the pull request.
+Engineering state: **Accepted** on main at `13f7c85` via #157. See [TE-30](../testing/test-evidence.md#te-30) and [closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) for the six categories, hidden and closed content protections, security review and CI.
 
 Exact source description shared by both issues:
 
@@ -809,19 +793,7 @@ Sources: [canonical #28](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: I15, WCAG 2.2 AA. Proposal mapping: **O5; I15; all primary workflows; Figure 3**.
 
-Engineering state: **In progress**. Acceptance note: AC1 ("0 unresolved Critical/Serious findings by Week 8") is not accepted. The baseline run has 0 findings, but the manual keyboard checks for Weeks 4, 6 and 8 and CI wiring are still missing. Location: local branch `feat/issue-22-discovery-ui` (not pushed, no PR), in `frontend/e2e/` and `frontend/playwright.config.ts`.
-
-Evidence / blockers (apply to every AC below): [TE-27](../testing/test-evidence.md#te-27). The three source tasks stand as follows:
-
-- **axe-core in Playwright:** done. `npm run test:e2e` covers 17 page states in Chromium and fails on Critical or Serious findings.
-- **Keyboard checklist:** the [checklist](../testing/accessibility/keyboard-checklist.md) is written, two of its flows are scripted, and the manual run is pending.
-- **Results tracked per sprint:** the [results log](../testing/accessibility/results-log.md) holds the baseline row.
-
-Blockers:
-
-- adding the e2e job to CI, coordinated with Gabriel as CI owner;
-- scans of pages the mock does not yet serve (company publishing, applicant detail, moderation decisions);
-- team review.
+Engineering state: **In progress** on main. Playwright axe and keyboard tests run in CI. [TE-27](../testing/test-evidence.md#te-27) and the [results log](../testing/accessibility/results-log.md) cover automated checks. Record manual keyboard results and outstanding workflow states by sprint, then verify the Week 8 target with the team.
 
 Exact source description shared by both issues:
 
@@ -895,9 +867,7 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for the serialized responses listed in [TE-31](../testing/test-evidence.md#te-31). Main `c4295fd` includes four original cases from #153. The [expanded suite](../testing/test-evidence.md#rc-dec13-sync) is on `integration/dec13-rc` with #157.
-
-AC1 remains open pending #157 integration, integration of the expanded tests, hosted CI and teammate review. The [December 11 audit](2026-12-11-open-issue-audit.md) is historical.
+Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `13f7c85`. [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) adds the remaining five cases to the four merged in #153. [CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49204031304) passed. Human review and integration remain open for this issue and #33 AC2.
 
 Exact source description shared by both issues:
 
@@ -1002,9 +972,7 @@ Sources: [canonical #42](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US12, I10. Proposal mapping: **O4; I10; US12; Figures 2–3**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Merged; acceptance pending** for publishing and responses on main at `13f7c85` via #151, #154 and #159. [TE-38](../testing/test-evidence.md#te-38) verifies the full company route on main application code. The new E2E driver is on `integration/dec13-rc` pending review and integration.
 
 Exact source description shared by both issues:
 

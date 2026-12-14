@@ -1,32 +1,44 @@
-# Colegio Connect release checklist
+# Colegio Connect demo and release checklist
 
-December 13, 2026. Review branch `integration/dec13-rc` includes main `c4295fd` and the five [synchronized PR heads](testing/test-evidence.md#rc-dec13-sync) at `7d23ff7`. This is a local candidate through pending sponsorship interest. Do not deploy this branch.
+December 13, 2026. Run the local candidate `integration/dec13-rc` with main `13f7c85`, #158 `aae57c3` and #160 `22c1216`. Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
 
-Local launch checked on Windows with Docker Compose 5.1.3 at `02abc9c`. All four services ran, 22 migrations passed and 58 live OpenAPI paths matched after normalizing the server URL. Registration and Mailpit returned 200, CSRF returned 204 and anonymous identity returned 401. No hosted verification.
+## Start a fresh local demo
 
-## Local demonstration
-
-With Docker Desktop running, use PowerShell in a clean checkout of this branch. Keep the generated `.env` for the same database volume.
+Use a clean checkout, Docker Desktop with Linux containers and PowerShell 7. From the repository root run:
 
 ```powershell
-if (!(Test-Path .env)) {
-  $password = [guid]::NewGuid().ToString('N')
-  (Get-Content .env.example) -replace '^POSTGRES_PASSWORD=.*',"POSTGRES_PASSWORD=$password" -replace '^POSTGRES_PORT=.*','POSTGRES_PORT=15432' -replace '^BACKEND_PORT=.*','BACKEND_PORT=18080' -replace '^FRONTEND_PORT=.*','FRONTEND_PORT=15173' -replace '^MAILPIT_SMTP_PORT=.*','MAILPIT_SMTP_PORT=11025' -replace '^MAILPIT_UI_PORT=.*','MAILPIT_UI_PORT=18025' -replace '^APP_BOOTSTRAP_ADMIN_EMAIL=.*','APP_BOOTSTRAP_ADMIN_EMAIL=rcmoderator@upr.edu' | Set-Content .env -Encoding ascii
-}
-docker compose -p cc-rc-dec13 up --build -d --wait
+pwsh -NoProfile -File scripts/testing/demo.ps1
 ```
 
-1. Open [registration](http://localhost:15173/register) and verify synthetic `rcmoderator@upr.edu` with [Mailpit](http://localhost:18025). Run `docker compose -p cc-rc-dec13 restart backend` after verification, then sign in again. Bootstrap only works before the first moderator exists.
-2. Register separate synthetic students and a company in separate browser profiles. Approve the company under Moderation. Create a student team, invite a peer, publish a project through moderator review and send interest as the company. Check both pending receipts and individual Mailpit notices. No student contact should appear.
-3. To demonstrate office publishing on the empty local database, create one fixture office with the command below. Grant a verified student the institutional role for that office under Moderation / Accounts. Stop with `docker compose -p cc-rc-dec13 down` to retain the database.
+The [launcher](../scripts/testing/demo.ps1) builds the four services under a unique project with a new database and random database password. Leave ports 35173, 38080, 35432, 31025 and 38025 free. Keep the terminal open. Type `stop` at the prompt to remove this demo and its temporary data. Restarting the script creates a fresh dataset. No shared database or hosted email is used.
 
-```powershell
-"INSERT INTO organizations (name,org_type,approval_status) SELECT 'RC office','UPRM_DEPARTMENT','APPROVED' WHERE NOT EXISTS (SELECT 1 FROM organizations WHERE name='RC office');" | docker compose -p cc-rc-dec13 exec -T postgres psql -X -v ON_ERROR_STOP=1 -U colegio_connect -d colegio_connect
-```
+**Only one record is seeded by the launcher**, an approved synthetic UPRM department. Proposal page 14 separates organizations from accounts. The Accounts picker can assign an existing department. The [creation workflow](https://github.com/1uismar33r0/Colegio_Connect/issues/129#issuecomment-7686225406) is pending agreement. Company approval stays separate. The moderator comes from verified first-user bootstrap.
+
+## Demonstrate the 15 stories
+
+Use separate browser profiles per actor or sign out before switching. Use only synthetic addresses, unique temporary passwords and the local [Mailpit inbox](http://localhost:38025). Avoid displaying codes, passwords or full mailboxes during the presentation. Register each account at [Create account](http://localhost:35173/register). Use deadlines at least ten days ahead.
+
+| Story | Actions and observable result |
+| --- | --- |
+| US1 | Register `rcmoderator@upr.edu` as a UPRM member. Verify the code, then press Enter in the terminal. Wait for activation before signing in. Repeat registration and verification for `demooffice@upr.edu`, `student48@upr.edu` and `studentpeer@upr.edu`. Only the first account receives bootstrap privileges. |
+| US2 | Moderator opens **Accounts**, searches for demooffice, selects **Manage**, assigns **University office or department** for **Demo department** and checks the audit log. Sign the publisher in again. Use a spare verified account to demonstrate granting and revoking Moderator. The directory depends on #158. |
+| US3 | Register `business@example.test` as a company with name and description. Verify and sign in. Show pending status and blocked publishing. |
+| US4 | Moderator opens **Review queue**, reviews the company and approves it. Refresh the company dashboard. Check the audit event and local notification. To show rejection, use a separate company and enter a reason. |
+| US5 | Office opens **My opportunities**, creates a job named **Island fieldwork**, supplies the required detail, saves, edits and submits. Show its verified label. Use a separate practice listing for moderation. The office supports six categories and the company four. |
+| US6 | Student opens **Discover**, searches for Island, chooses Job and the institutional publisher, sets a later closing date and applies. Expand **More filters** for the organization ID from the office profile link. Open details and show the deadline. |
+| US7 | Save the job, open **Saved opportunities**, revisit its details and remove it. Save again, close it as the publisher and refresh Saved to show that unavailable content is withheld. Renew before US8. |
+| US8 | Student sets both fields in **Profile**, opens the job and applies with only Study area checked. Show the receipt in **My responses**. |
+| US9 | Office opens **Responses** for its own job. Show only the selected field, request contact, then accept as the student. Show mutual contact and withdraw. This is an application introduction, separate from US15. |
+| US10 | Report the practice listing with a synthetic reason. Show the item under **Moderation / Reports**. Use three distinct eligible reporters for automatic hiding, or demonstrate manual hiding with one report. |
+| US11 | Review the report, hide if still published, confirm the decision, check disappearance and clear the hold. Show the audit events. To demonstrate suspension use a spare synthetic account under **Accounts**, confirm and test sign-in denial. Do not suspend a presenter. |
+| US12 | As the approved company post **Sponsor call** in Capstone call. Submit and approve in the moderator queue. A student applies with only Study area selected. Inspect **Student responses** as the original poster. Contact remains absent until a separate request and acceptance. |
+| US13 | On #160, student48 opens **Capstone teams**, creates **Water lab**, invites studentpeer and drafts **River monitor** with **Equipment and mentorship** as support. The peer refreshes teams, enters alias Analyst and joins. Owner submits. Moderator approves before discovery. |
+| US14 | Company opens **Find student projects**, selects River monitor and sends **Monthly equipment loans and mentoring** via **Express Interest**. Show **Sent interest**, both students' **Sponsorship requests** and two separate notifications. |
+| US15 | **Incomplete.** Show PENDING and no released contact details. Stop here. The five [pairing cases](testing/sponsorship-consent.md) describe the missing decisions. There is no working team acceptance or decline endpoint. |
 
 ## Release gates
 
-- [ ] Obtain teammate approval and passing CI on each final head. Resolve #156 changes requested. After #157 lands, integrate only the expanded #35/#71 tests and associated evidence from the RC. #153 merged the four original cases. Check the endpoint inventory against the landed API and run the expanded suite in CI. Land #158 before retargeting #160 to main. Review #159 independently. Review candidate-only profiles, header fixes and rehearsal changes separately from #52. Preserve V20, V21 and V22 in order.
+- [ ] #156, #157 and #159 landed. Review and integrate [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) for the #35/#71 and #33/#70 inventory. Land #158 before retargeting #160. Preserve V20 through V22. Reconcile the added account and team reads with the RC privacy suite. Check teammate reviews and CI on final heads. Candidate profiles, headers and test scripts require their own integration review.
 - [ ] Pair on [#52/#80](testing/sponsorship-consent.md). Record both human programmers, date, commits and a different teammate's security review. Agree recipients, fields, timing, withdrawal, retention and renewed consent. Each participant authorizes only their own fields. Test a second representative of the **same company** alongside a different company. Neither can impersonate the requester or inherit their consent. Verify disclosure only to expressly authorized individuals on every read.
 - [ ] During pairing run the five pending contract tests with `./mvnw.cmd -Dtest=SponsorshipPairingContract test` in backend. Cover concurrent and stale decisions, current membership and role loss, approvals, suspension, rollback, single audit and post-commit notices. Prove zero contacts on decline. Promote the tests, regenerate OpenAPI and types, rerun full CI and exercise registration through authorized release with real browsers.
 - [ ] Confirm [deployment prerequisites](deployment.md), approved environment, TLS, private PostgreSQL credentials, Flyway upgrade, backup, restore and rollback. Check readiness, secure cookies and bootstrap removal. Keep public registration gated until a verified sender, `APP_MAIL_PROVIDER`, `APP_MAIL_FROM`, `RESEND_API_KEY` and HTTPS `APP_REGISTRATION_URL` are configured and actual verification, invitation and decision delivery is evidenced.
