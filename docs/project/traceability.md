@@ -372,9 +372,9 @@ Sources: [canonical #11](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M1 - Access foundation**. Original issue references: I12, C10. Proposal mapping: **O4; I12; US1; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Accepted** for the [original #11 scope](https://github.com/1uismar33r0/Colegio_Connect/issues/11). Main includes the notification interface, SMTP and Resend. The Gmail adapter on `feat/gmail-delivery` is verified on branch.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-40](../testing/test-evidence.md#te-40) covers synthetic verification mail. Hosted Gmail receipt remains unverified.
 
 Exact source description shared by both issues:
 
@@ -874,7 +874,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Merged; acceptance pending** on main via #151, #154 and #159. The original poster and organization checks passed. See [TE-31](../testing/test-evidence.md#te-31) for the remaining #35 review of AC2.
+Engineering state: **Accepted** via #151, #154 and #159. The [#33 closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/33#issuecomment-7687146223) records ownership, cross-organization denial and the #35 evidence for AC2 on main `38bcdf7`.
 
 Exact source description shared by both issues:
 
@@ -899,7 +899,7 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Merged; acceptance pending** on main via #153 and #161. Nine privacy cases passed after #160. The tenth case for project, team and sponsor reads is verified on `test/35-project-privacy` and awaits CI, human review and integration. See [TE-31](../testing/test-evidence.md#te-31) for #35 AC1 and #33 AC2.
+Engineering state: **Accepted** on main `38bcdf7` via #153, #161 and #164. [TE-31](../testing/test-evidence.md#te-31) and the [#35 closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/35#issuecomment-7687142252) record ten passing privacy cases and the route inventory.
 
 Exact source description shared by both issues:
 
@@ -978,9 +978,9 @@ Sources: [canonical #40](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I12. Proposal mapping: **O4; I12; US1, US14–US15; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Main `38bcdf7` sends verification, company decisions, application updates, invitations and Express Interest notices. Gmail transport is verified on `feat/gmail-delivery`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-40](../testing/test-evidence.md#te-40). I12 remains open for paired #52 accept/decline decisions, corresponding notifications and complete delivery evidence.
 
 Exact source description shared by both issues:
 

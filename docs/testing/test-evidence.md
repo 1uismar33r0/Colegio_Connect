@@ -8,6 +8,17 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-40"></a>
+
+### TE-40 - Gmail transport and hosted configuration (#4/#30, #11/#45, #40/#74)
+
+December 14, 2026. Windows, PowerShell 7, Temurin 25, Maven 3.10.2, PostgreSQL 18 Testcontainers and Docker Desktop. Source `04905e43b65565333ad9a37c5e12f08be3d9ecfe` on main `38bcdf7`. All mail inputs were synthetic.
+
+- Backend Maven `-o -B verify` passed 350 tests with no failures, errors or skips. [22 Gmail tests](../../backend/src/test/java/com/colegioconnect/notifications/GmailEmailSenderTest.java) cover environment selection, five existing notifications, UTF-8 MIME, one grant across 12 concurrent sends, expiry, malformed and revoked grants, rejected recipients, redirects, network interruption by disconnect, authorization, limits and server failures. The existing scheduler logged a JDBC connection error near suite shutdown. No test failed. No live Gmail call was made.
+- Early checks exposed reverse DNS delays during Message-ID creation and a rejected multiline recipient reaching the failure log. Setting the session sender and masking malformed recipients resolved both. The log regression failed before the fix and passed afterward.
+- Build with `docker build -f Dockerfile.render -t colegio-connect:gmail-review .`. With disposable PostgreSQL 18.6 on an internal Docker network and signup off, health and readiness were UP for gmail, resend and smtp. Only smtp ran Mailpit. The final Gmail image passed [25 HTTP checks](../../infra/render/smoke.mjs), including CSRF 403, registration and resend 503 with CSRF, and successful readiness. All 23 migrations applied to the empty test database.
+- Existing Render service on `b1231ac` returned 200 UP on retry after an initial 100-second timeout. The managed database blocked external inspection, so its migration history was not verified. The service listed the three OAuth key names and lacked `APP_REGISTRATION_URL`. [Controlled rollout and receipt checks](../deployment/render-staging.md#gmail-rollout-on-the-existing-service-december-14-2026) remain pending. No remote environment, data or access settings changed. #52 decision notices remain outstanding.
+
 <a id="te-36"></a>
 
 ### TE-36 - Moderator-created UPRM offices and departments (#162, US2)
@@ -72,6 +83,10 @@ December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da60
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review
+
+#### December 14, 2026 - Final inventory through #164
+
+[Main CI on 38bcdf7](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49209069428) passed 328 backend and 24 browser tests, including ten privacy and six office organization tests. [Cristian reviewed #164](https://github.com/1uismar33r0/Colegio_Connect/pull/164#issuecomment-7687038751). Add #163's `GET /api/admin/organizations/offices` to the 32 GETs below. Its moderator-only projection has organization ID, name, type and member count. [OfficeOrganizationIntegrationTest](../../backend/src/test/java/com/colegioconnect/organizations/OfficeOrganizationIntegrationTest.java) checks listing, counts, anonymous 401 and 403 for students, institutional members and company representatives. No student roster is returned.
 
 #### December 13, 2026 - Project privacy after #160
 

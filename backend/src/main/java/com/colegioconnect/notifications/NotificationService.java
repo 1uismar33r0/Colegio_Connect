@@ -84,10 +84,12 @@ public class NotificationService {
     }
 
     static String mask(String email) {
-        int at = email.indexOf('@');
-        if (at <= 0) {
+        // Even rejected input reaches the failure log. Never echo extra recipients or line breaks.
+        if (email == null || !EMAIL_LIKE.matcher(email).matches()
+                || email.chars().anyMatch(Character::isISOControl)) {
             return "***";
         }
+        int at = email.indexOf('@');
         return email.charAt(0) + "***" + email.substring(at);
     }
 
