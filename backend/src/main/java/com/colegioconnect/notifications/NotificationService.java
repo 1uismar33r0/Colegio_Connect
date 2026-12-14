@@ -25,6 +25,13 @@ public class NotificationService {
         this.sender = sender;
     }
 
+    public void sendInvitation(String email, String registrationUrl) {
+        String body = "You are invited to Colegio Connect. Open " + registrationUrl
+                + " and create a UPRM account using this address. Choose your own password and verify"
+                + " the code sent to you. Never share your code or password. You may ignore this invitation.";
+        deliver("account-invitation", new EmailMessage(email, "Join Colegio Connect", body));
+    }
+
     public void sendVerificationCode(String email, String code, Duration lifetime) {
         deliver("verification-code", EmailTemplates.verificationCode(email, code, lifetime));
     }

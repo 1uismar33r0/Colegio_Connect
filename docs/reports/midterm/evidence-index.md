@@ -1,5 +1,7 @@
 # Midterm report evidence index
 
+**December 13, 2026 - #129 (#10/#43).** [TE-33](../../testing/test-evidence.md#te-33) records directory, session authorization and invitation checks on `gabriel/129-accounts`.
+
 **I3 - December 11, 2026.** The [discovery benchmark](../../results/2026-12-11-discovery.md) documents a local 25-VU sample for the proposal workload, including resource limits, reproducible dataset, percentile latencies and errors.
 
 **December 11, 2026 · I7.** [TE-31](../../testing/test-evidence.md#te-31) records branch results for synthetic public listings, application receipts, ownership denials and consent decisions. The [issue audit](../../project/2026-12-11-open-issue-audit.md) lists the remaining evidence for issue-wide acceptance.

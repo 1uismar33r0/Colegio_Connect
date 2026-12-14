@@ -1,5 +1,7 @@
 # Development log
 
+**December 13, 2026 - #129 (#10/#43).** [TE-33](../testing/test-evidence.md#te-33) records directory, session authorization and invitation checks on `gabriel/129-accounts`.
+
 **December 11, 2026 - #25/#66.** Gabriel's assigned workload now seeds disposable PostgreSQL data and measures authenticated discovery with 25 VUs. See the [measurement and verification record](../results/2026-12-11-discovery.md).
 
 **December 11, 2026 · #35/#71.** The [privacy verification record](../testing/test-evidence.md#te-31) covers the #151/#152 dependency stack, automated review findings and test commit `d071d52`. The [open issue audit](../project/2026-12-11-open-issue-audit.md) reconciles all 32 live issues against main and identifies the independent workload task.

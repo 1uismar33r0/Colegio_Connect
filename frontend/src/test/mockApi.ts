@@ -218,6 +218,13 @@ export const adminFixtures = {
     totalPages: 1,
   } satisfies AuditPage,
 
+  member: {
+    id: ADMIN_IDS.member,
+    email: 'member@upr.edu',
+    status: 'ACTIVE',
+    emailVerified: true,
+    accountType: 'UPRM_MEMBER',
+  } as const,
   memberRoles: [
     {
       id: '0190dddd-0000-7000-8000-000000000001',
@@ -239,6 +246,10 @@ type AdminApi = Pick<
   | 'getRestrictions'
   | 'getPendingCompanies'
   | 'getAuditEvents'
+  | 'getAccount'
+  | 'getOffices'
+  | 'searchAccounts'
+  | 'inviteMember'
   | 'getRoleAssignments'
   | 'assignRole'
   | 'revokeRole'
@@ -258,6 +269,14 @@ export function mockAdminApi(overrides: AdminOverrides = {}) {
     }),
     getAuditEvents: async () => adminFixtures.auditEvents,
     getRoleAssignments: async () => adminFixtures.memberRoles,
+    getAccount: async (id) => ({
+      ...adminFixtures.member,
+      id,
+      roleAssignments: adminFixtures.memberRoles,
+    }),
+    getOffices: async () => [{ id: ADMIN_IDS.office, name: 'Registrar' }],
+    searchAccounts: async () => ({ items: [adminFixtures.member], totalPages: 1 }),
+    inviteMember: async () => undefined,
     assignRole: async (body) => ({ id: '0190dddd-0000-7000-8000-0000000000ff', ...body }),
     revokeRole: async () => undefined,
   }

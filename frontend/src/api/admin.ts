@@ -63,3 +63,12 @@ export const getCompanyListingSummaries = (id: string, page: number) =>
   unwrap(
     api.GET('/api/admin/companies/{id}/listings', { params: { path: { id }, query: { page } } }),
   )
+
+export type OfficeOption = Schemas['OfficeOption']
+export const getOffices = () => unwrap(api.GET('/api/admin/users/offices'))
+export const searchAccounts = (email: string, page: number) =>
+  unwrap(api.GET('/api/admin/users', { params: { query: { email, page, size: 10 } } }))
+export const getAccount = (id: string) =>
+  unwrap(api.GET('/api/admin/users/{id}', { params: { path: { id } } }))
+export const inviteMember = (email: string) =>
+  unwrap(api.POST('/api/admin/users/invitations', { body: { email } }))

@@ -8,6 +8,17 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-33"></a>
+
+### TE-33 - Moderator accounts (#129, #10/#43)
+
+December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da608ef6422ce1d153cbaec7891165dd74` on main `aa03bf1`. Synthetic accounts only.
+
+- Java 25, PostgreSQL 18.6 Testcontainers. Maven wrapper `clean verify` passed 292/292. The full test rerun with repeat-verification and pending-office checks passed 292/292. After narrowing the OpenAPI role enum, focused verification of registration, assignments and dashboard contract passed 33/33. Coverage includes live session denials, audit entries, company isolation, pagination, CSRF, duplicate invitations and mail failure rollback.
+- Node 24. Vitest passed 221/221 and mock-backed Playwright passed 20/20. Lint, typecheck, Prettier with automatic line endings, production build, Compose configuration and regenerated API type comparison passed.
+- Production frontend on local Spring with Mailpit and disposable PostgreSQL. A seeded moderator sent an invitation. The recipient registered and verified. Chromium confirmed a 390px account view without page overflow, immediate student and moderator changes, office grant, publication, discovery and office revocation. Company approval enabled drafting and rejection blocked it. Both decisions appeared in email and audit. The local harness used temporary ports and a seeded office.
+- Hosted email is unverified. Security review and hosted checks are required before integration.
+
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review
