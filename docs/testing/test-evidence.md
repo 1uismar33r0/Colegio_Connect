@@ -22,6 +22,7 @@ pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1 -Publishing
 pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1
 ```
 
+- **After #160**, December 13, 2026, same environment and runner with `-Publishing -ApplicationRoot ../final-main` on clean main `ef184c3529476dd531f9969d6cafc9d5bde93b95`. All 57 OpenAPI paths matched, all ten publishing journeys, keyboard and focus path, I10 and restart row comparison passed. Six live axe scans reported no violations. Human keyboard and assistive technology review remains open.
 - **Both builds** matched their live OpenAPI snapshots (42 main and 58 RC paths, server URL normalized). All ten combinations passed browser draft, edit, submit, close, renew and student detail checks. Company capstone, job and internship entered review and were inaccessible until approval. The fourth company listing, co-op, published directly. Institutional capstone, job, internship, co-op, research position and research participation published directly. Closed details returned 404. Renewed details showed the edited scope and expected source label.
 - **I10** passed on both builds. A student with two profile fields chose only study area for a company capstone call. The publisher received one response without email or unselected level. Both addresses appeared only after a contact request and acceptance. Withdrawal emptied the publisher list. This result does not cover team consent.
 - **I15** results and remaining manual work are in the [accessibility log](accessibility/results-log.md). The additional RC rehearsal passed the [22 local cases](2026-12-13-acceptance.md), including pending-only sponsorship and separate notices. Backend restart and full fixture row comparison passed in 5.286 seconds on main and 5.324 seconds on the RC publishing run. No hosted test or new load benchmark.
@@ -84,6 +85,26 @@ December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da60
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review
+
+#### December 13, 2026 - After #157
+
+On main `13f7c85db75575fa62c5e6575b1ada7aacca9977` with only the expanded test from `8f41594` (Git blob `b4d5d96`), Maven 3.10.2 `-o -B verify` in backend passed 305 tests, zero failures, errors or skips. Windows, Temurin 25.0.5.1, PostgreSQL 18.6 Testcontainers and synthetic accounts. All nine privacy cases passed, including four publisher and consent combinations, three saved-listing visibility states and two identity and scope checks. The seven saved-listing tests also passed. No forbidden marker appeared in the checked projections.
+
+After #158 landed on `c5246280c81924a81c3df6394e2e2e58b65e2e9f`, the suite added the RC checks for the new account detail and office options. In the same environment, run Maven `-o -B -Dtest=PrivacyResponseIntegrationTest,RoleAssignmentIntegrationTest,SavedListingIntegrationTest,RegistrationIntegrationTest,DashboardOpenApiIntegrationTest test`. All 49 passed with no errors or skips, including all nine privacy cases, 19 role checks and seven saved-listing cases.
+
+**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 45 paths and 53 operations. Of 28 GETs, CSRF has no response body. The other 27 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
+
+| GET routes | Checks |
+| --- | --- |
+| `listings/feed`, `listings/{id}/details`, `me/activity` | Public keys, search, tags, private markers and activity counts |
+| `me/saved-listings` and `/{listingId}` beneath it | Exact envelope and state, nested feed allowlist, real PUT/DELETE, CSRF, anonymous and nonstudent denial, spoofed user ID, cross-user isolation, metadata only for hidden, closed and removed listings |
+| `auth/me`, `student/application-profile`, `student/applications` | Caller identity, private profile isolation, selected fields and consent |
+| Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
+| Under `admin`, `users`, `users/{id}`, `users/offices`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
+
+#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #160 adds team and interest routes. No team contact release is covered here.
+
+#### Historical baseline before #157
 
 **December 11, 2026.** Fetched main `ee34ea5feb15210dac0ca6d394163e4b6dd7d0b1` includes #144 (merge `f83b3d462bfe0ee076a25f979ef63b5727df663e`) and #150. PR #151 head `304e2d4211e6599d990679b67fc53e1817d10b85` is the sole parent of #152 head `9ceb49ef944a4cd37b5eb0d8c053987b79bd0961`. Both had four successful hosted jobs and zero submitted teammate reviews at inspection. The tests are on `test/issue-35-response-privacy` at `d071d527bddc273ae9e2704a1fb5c59b0837391d`. The new [hosted run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48922361531) passed Backend, Frontend, Container and CI Gate.
 

@@ -719,7 +719,9 @@ Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US7, I4. Proposal mapping: **O1; I4; US7; Figures 2–3**.
 
-Engineering state: **Accepted** on main at `13f7c85` via #157. See [TE-30](../testing/test-evidence.md#te-30) and [closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) for the six categories, hidden and closed content protections, security review and CI.
+Engineering state: **Accepted** for #23 AC1 on main `13f7c85` via #157. [Closeout and CI](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) record the review and six-category coverage.
+
+Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md).
 
 Exact source description shared by both issues:
 
@@ -842,7 +844,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Merged; acceptance pending** for company and office publishers: only the original poster sees respondents and only the shared fields; same-organization colleagues and other organizations get 404 (AC1). Main `e9a2ed0` includes #151 and #154 after review by Luis. See the [application policy](../listings/applications.md) and [I7 follow-up](../testing/test-evidence.md#te-31) under #35.
+Engineering state: **Merged; acceptance pending** on main via #151, #154 and #159. The original poster and organization checks passed. See [TE-31](../testing/test-evidence.md#te-31) for the remaining #35 review of AC2.
 
 Exact source description shared by both issues:
 
@@ -867,7 +869,7 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `c524628`. [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) adds the remaining five cases to the four merged in #153. The [refreshed CI run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205269576) includes both additional account reads. Human review and integration remain open for this issue and #33 AC2.
+Engineering state: **Merged; acceptance pending** on main via #153 and #161. Nine privacy cases passed after #160. The tenth case for project, team and sponsor reads is verified on `test/35-project-privacy` and awaits CI, human review and integration. See [TE-31](../testing/test-evidence.md#te-31) for #35 AC1 and #33 AC2.
 
 Exact source description shared by both issues:
 
@@ -1048,7 +1050,7 @@ Sources: [canonical #48](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US13, Figure 2 block C. Proposal mapping: **O4; I11; US13; Figure 2 block C, Figures 3–4**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Location: local `gabriel/local-48` on `aa03bf1`. [TE-34](../testing/test-evidence.md#te-34) covers the student publishing journey. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `ff4b1c7` passed [PR CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205145975) against the combined #157/#158 code. Ownership coordination and human review remain open. Apply #158 V20 before V21 on shared databases.
+Engineering state: **Accepted** on main `ef184c3` via [#160](https://github.com/1uismar33r0/Colegio_Connect/pull/160#issuecomment-7686623973). Team publishing, invitations, aliases and moderator review passed [TE-34](../testing/test-evidence.md#te-34) and [main CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962). [Closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/48).
 
 Exact source description shared by both issues:
 
@@ -1073,7 +1075,7 @@ Sources: [canonical #50](https://github.com/1uismar33r0/Colegio_Connect/issues/5
 
 Milestone: **M4 - Sponsorship and final acceptance**. Original issue references: US14, I12. Proposal mapping: **O4; I11, I12; US14; Figure 2 block C, Figure 3**.
 
-Engineering state: **Verified on branch** (December 13, 2026). Local `gabriel/local-50` builds on #48 at `2fd3613`. [TE-35](../testing/test-evidence.md#te-35) covers intake, team notification and receipt privacy. [Draft #160](https://github.com/1uismar33r0/Colegio_Connect/pull/160) at `ff4b1c7` passed [PR CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205145975) against the combined #157/#158 code. Ownership coordination and human review remain open. [Decision and consent cases](../testing/sponsorship-consent.md) are reserved for #52/#80 pairing.
+Engineering state: **Accepted** on main `ef184c3` via [#160](https://github.com/1uismar33r0/Colegio_Connect/pull/160#issuecomment-7686623973). Interest intake, receipt privacy and team notifications passed [TE-35](../testing/test-evidence.md#te-35) and [main CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962). [Closeout](https://github.com/1uismar33r0/Colegio_Connect/issues/50). [Decision and consent cases](../testing/sponsorship-consent.md) require #52/#80 pairing.
 
 Exact source description shared by both issues:
 

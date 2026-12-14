@@ -1,6 +1,6 @@
 # Colegio Connect demo and release checklist
 
-December 13, 2026. Run the local candidate `integration/dec13-rc` with main `c524628` (including #158) and draft #160 `ff4b1c7`. Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
+December 13, 2026. Run the local candidate `integration/dec13-rc` with main `ef184c3` (including #158, #160 and #161). Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
 
 ## Start a fresh local demo
 
@@ -12,7 +12,7 @@ pwsh -NoProfile -File scripts/testing/demo.ps1
 
 The [launcher](../scripts/testing/demo.ps1) builds the four services under a unique project with a new database and random database password. Leave ports 35173, 38080, 35432, 31025 and 38025 free. Keep the terminal open. Type `stop` at the prompt to remove this demo and its temporary data. Restarting the script creates a fresh dataset. No shared database or hosted email is used.
 
-**Only one record is seeded by the launcher**, an approved synthetic UPRM department. Proposal page 14 separates organizations from accounts. The Accounts picker can assign an existing department. The [creation workflow](https://github.com/1uismar33r0/Colegio_Connect/issues/129#issuecomment-7686225406) is pending agreement. Company approval stays separate. The moderator comes from verified first-user bootstrap.
+**Only one record is seeded by the launcher**, an approved synthetic UPRM department. Proposal page 14 separates organizations from accounts. The Accounts picker can assign an existing department. The [creation workflow](https://github.com/1uismar33r0/Colegio_Connect/pull/163) is under review for #162. Company approval stays separate. The moderator comes from verified first-user bootstrap.
 
 ## Demonstrate the 15 stories
 
@@ -32,13 +32,14 @@ Use separate browser profiles per actor or sign out before switching. Use only s
 | US10 | Report the practice listing with a synthetic reason. Show the item under **Moderation / Reports**. Use three distinct eligible reporters for automatic hiding, or demonstrate manual hiding with one report. |
 | US11 | Review the report, hide if still published, confirm the decision, check disappearance and clear the hold. Show the audit events. To demonstrate suspension use a spare synthetic account under **Accounts**, confirm and test sign-in denial. Do not suspend a presenter. |
 | US12 | As the approved company post **Sponsor call** in Capstone call. Submit and approve in the moderator queue. A student applies with only Study area selected. Inspect **Student responses** as the original poster. Contact remains absent until a separate request and acceptance. |
-| US13 | On #160, student48 opens **Capstone teams**, creates **Water lab**, invites studentpeer and drafts **River monitor** with **Equipment and mentorship** as support. The peer refreshes teams, enters alias Analyst and joins. Owner submits. Moderator approves before discovery. |
+| US13 | Student48 opens **Capstone teams**, creates **Water lab**, invites studentpeer and drafts **River monitor** with **Equipment and mentorship** as support. The peer refreshes teams, enters alias Analyst and joins. Owner submits. Moderator approves before discovery. |
 | US14 | Company opens **Find student projects**, selects River monitor and sends **Monthly equipment loans and mentoring** via **Express Interest**. Show **Sent interest**, both students' **Sponsorship requests** and two separate notifications. |
 | US15 | **Incomplete.** Show PENDING and no released contact details. Stop here. The five [pairing cases](testing/sponsorship-consent.md) describe the missing decisions. There is no working team acceptance or decline endpoint. |
 
 ## Release gates
 
-- [ ] #156 through #159 landed. Review and integrate [#161](https://github.com/1uismar33r0/Colegio_Connect/pull/161) for the #35/#71 and #33/#70 inventory. Review #160 against main after confirming team ownership. Preserve V20 through V22. Reconcile team and interest reads with the RC privacy suite. Check teammate reviews and CI on final heads. Candidate profiles, headers and test scripts require their own integration review.
+- [x] #156 through #161 landed. [Main CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962) passed with V20 through V22.
+- [ ] Check final reviews and CI for [institutional creation](https://github.com/1uismar33r0/Colegio_Connect/pull/163) and [project privacy](https://github.com/1uismar33r0/Colegio_Connect/pull/164). Candidate profiles, headers and test scripts require their own integration review.
 - [ ] Pair on [#52/#80](testing/sponsorship-consent.md). Record both human programmers, date, commits and a different teammate's security review. Agree recipients, fields, timing, withdrawal, retention and renewed consent. Each participant authorizes only their own fields. Test a second representative of the **same company** alongside a different company. Neither can impersonate the requester or inherit their consent. Verify disclosure only to expressly authorized individuals on every read.
 - [ ] During pairing run the five pending contract tests with `./mvnw.cmd -Dtest=SponsorshipPairingContract test` in backend. Cover concurrent and stale decisions, current membership and role loss, approvals, suspension, rollback, single audit and post-commit notices. Prove zero contacts on decline. Promote the tests, regenerate OpenAPI and types, rerun full CI and exercise registration through authorized release with real browsers.
 - [ ] Confirm [deployment prerequisites](deployment.md), approved environment, TLS, private PostgreSQL credentials, Flyway upgrade, backup, restore and rollback. Check readiness, secure cookies and bootstrap removal. Keep public registration gated until a verified sender, `APP_MAIL_PROVIDER`, `APP_MAIL_FROM`, `RESEND_API_KEY` and HTTPS `APP_REGISTRATION_URL` are configured and actual verification, invitation and decision delivery is evidenced.
