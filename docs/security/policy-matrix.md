@@ -19,6 +19,8 @@ First verification gives every UPRM member baseline global `STUDENT` permissions
 
 Under #129, moderators can revoke and restore `STUDENT` with an audit record. Login and repeat verification preserve that decision. The directory and account details include verification status, never credentials. Invitations grant nothing. Recipients register and verify through the usual flow.
 
+The December 11 decision for #129 makes STUDENT an initial grant. An active verified moderator may subsequently revoke or restore the global role with audit. Login and repeat verification must preserve that decision. At #152 head `9ceb49e`, the role service still rejects both moderator operations. The #129 implementation and security review are pending.
+
 A user can hold more than one role. Roles are loaded as `ROLE_*` authorities at login and returned as `roles` by `POST /api/auth/login` and `GET /api/auth/me`, for the UI only. The server never trusts the session roles for a decision. It always rechecks the current role in the database.
 
 Login 403 responses include a stable `code` so the frontend does not depend on the message text:
