@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router'
 import { getCompanyDashboard, type ApprovalStatus } from '../../api/roleData'
 import { Notice } from '../../components/Notice'
 import { OrganizationScope } from '../../components/OrganizationScope'
@@ -22,6 +23,9 @@ const APPROVAL_LABEL: Record<ApprovalStatus, string> = {
 import { Publishing } from './Publishing'
 
 export function OrgDashboard() {
+  const [params] = useSearchParams()
+  const org = params.get('organizationId')
+  const scope = org ? new URLSearchParams({ organizationId: org }).toString() : ''
   return (
     <>
       <PageHeading
@@ -92,7 +96,11 @@ export function OrgDashboard() {
                   <li className="row">
                     <div>
                       <strong>New student responses</strong>
-                      <span className="hint">Review and follow up</span>
+                      {stats.approvalStatus === 'APPROVED' && (
+                        <Link to={{ pathname: '/company/responses', search: scope }}>
+                          Review and follow up
+                        </Link>
+                      )}
                     </div>
                     <StatusPill>{attention.newResponses} new</StatusPill>
                   </li>
