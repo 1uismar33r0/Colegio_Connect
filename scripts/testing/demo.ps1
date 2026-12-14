@@ -1,12 +1,7 @@
 # Run with pwsh -NoProfile -File scripts/testing/demo.ps1 from a clean RC checkout.
 # Only the volume of this newly generated Compose project is disposable.
-param([string]$ApplicationRoot = (Join-Path $PSScriptRoot '../..'))
 $ErrorActionPreference = 'Stop'
-Set-Location -LiteralPath (Resolve-Path -LiteralPath $ApplicationRoot).Path
-$officeForm = Test-Path -LiteralPath 'frontend/src/pages/moderation/OfficeDirectory.tsx'
-if (-not (Test-Path -LiteralPath 'compose.yaml') -or -not (Test-Path -LiteralPath 'frontend/src/pages/moderation/RoleManagement.tsx')) {
-    throw 'Point ApplicationRoot at a Colegio Connect checkout with Accounts.'
-}
+Set-Location -LiteralPath (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $endpoint = docker context inspect --format '{{.Endpoints.docker.Host}}'
 if ($LASTEXITCODE -or $env:DOCKER_HOST -or $endpoint -notmatch '^(npipe|unix)://') {
     throw 'Select a local Docker engine first.'
@@ -32,12 +27,7 @@ try {
     docker @compose up --build -d --wait
     if ($LASTEXITCODE) { throw 'Demo startup failed. Check Docker and the demo ports.' }
     if ((Invoke-DemoSql 'SELECT count(*) FROM organizations') -ne '0') { throw 'Expected a fresh database.' }
-    if ($officeForm) {
-        Write-Host 'No fixtures. Use Moderation > Organizations to create Demo department after activation.'
-    } else {
-        Write-Host 'This revision lacks the creation form. Adding the synthetic Demo department.'
-        Invoke-DemoSql "INSERT INTO organizations(name,org_type,approval_status) VALUES ('Demo department','UPRM_DEPARTMENT','APPROVED')"
-    }
+    Write-Host 'No fixtures. Use Moderation > Organizations to create Demo department after activation.'
     Write-Host 'Register rcmoderator@upr.edu at http://localhost:35173/register and verify with http://localhost:38025.'
     do {
         $reply = Read-Host 'After verification press Enter to activate the moderator, or type stop to exit'

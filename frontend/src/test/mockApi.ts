@@ -1,7 +1,12 @@
 import axe from 'axe-core'
 import { expect, vi } from 'vitest'
 import * as adminApi from '../api/admin'
-import type { AuditPage, PendingCompanyPage, RoleAssignment } from '../api/admin'
+import type {
+  AuditPage,
+  OfficeOrganization,
+  PendingCompanyPage,
+  RoleAssignment,
+} from '../api/admin'
 import { ApiError } from '../api/problem'
 import * as roleData from '../api/roleData'
 import { OPPORTUNITY_CATEGORIES } from '../api/listingOptions'
@@ -238,6 +243,10 @@ export const adminFixtures = {
       organizationId: ADMIN_IDS.office,
     },
   ] satisfies RoleAssignment[],
+
+  officeOrganizations: [
+    { id: ADMIN_IDS.office, name: 'Office of Student Research', type: 'UPRM_OFFICE', members: 1 },
+  ] satisfies OfficeOrganization[],
 }
 
 type AdminApi = Pick<
@@ -253,6 +262,9 @@ type AdminApi = Pick<
   | 'getRoleAssignments'
   | 'assignRole'
   | 'revokeRole'
+  | 'getOfficeOrganizations'
+  | 'createOfficeOrganization'
+  | 'getCompanySummaries'
 >
 type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
 
@@ -279,6 +291,13 @@ export function mockAdminApi(overrides: AdminOverrides = {}) {
     inviteMember: async () => undefined,
     assignRole: async (body) => ({ id: '0190dddd-0000-7000-8000-0000000000ff', ...body }),
     revokeRole: async () => undefined,
+    getOfficeOrganizations: async () => adminFixtures.officeOrganizations,
+    createOfficeOrganization: async (body) => ({
+      id: '0190bbbb-0000-7000-8000-0000000000ff',
+      members: 0,
+      ...body,
+    }),
+    getCompanySummaries: async () => [],
   }
   return installMocks(adminApi, { ...defaults, ...overrides }, 'src/api/admin')
 }

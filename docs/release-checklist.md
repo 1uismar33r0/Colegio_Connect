@@ -1,6 +1,6 @@
 # Colegio Connect demo and release checklist
 
-December 13, 2026. Run the local candidate `integration/dec13-rc` with main `ef184c3` (including #158, #160 and #161). The default walkthrough uses RC publisher profiles. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
+December 13, 2026. Run the local candidate `integration/dec13-rc` with main `6dd25fe` (including #158, #160, #161 and #163). The default walkthrough uses RC publisher profiles. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
 
 ## Start a fresh local demo
 
@@ -12,17 +12,7 @@ pwsh -NoProfile -File scripts/testing/demo.ps1
 
 The [launcher](../scripts/testing/demo.ps1) builds the four services under a unique project with a new database and random database password. Leave ports 35173, 38080, 35432, 31025 and 38025 free. Keep the terminal open. Type `stop` at the prompt to remove this demo and its temporary data. Restarting the script creates a fresh dataset. No shared database or hosted email is used.
 
-**On the RC without #163**, the launcher seeds one synthetic approved department. It adds no members. The moderator comes from verified first-user bootstrap. Company registration and approval stay separate.
-
-**To rehearse US2 without a seed**, use Luis's [#163](https://github.com/1uismar33r0/Colegio_Connect/pull/163) checkout. The form fits the organization model on proposal page 14. From the RC root, with the other demo stopped, use a new worktree path.
-
-```powershell
-git fetch origin feat/office-organizations
-git worktree add --detach ../office-demo 755b0c89d368ae7fbfe959106af3a151fde4c4b3
-pwsh -NoProfile -File scripts/testing/demo.ps1 -ApplicationRoot ../office-demo
-```
-
-After US1, open **Moderation ? Organizations**, create **Demo department** with type **Department** and confirm zero members. Do US2 and verify one member and the creation event in **Audit log**. This [browser rehearsal](https://github.com/1uismar33r0/Colegio_Connect/pull/163#issuecomment-7686792971) used the PR before human approval. Use the ID from Organizations for US6 on this checkout. Publisher profile pages are RC-only.
+**No seeded accounts or organizations are needed.** The first verified user is bootstrapped as moderator by restarting the backend. The [office creation rehearsal](https://github.com/1uismar33r0/Colegio_Connect/pull/163#issuecomment-7686792971) used the approved form from #163. Creating an institution grants nobody access. Companies still follow separate registration and approval.
 
 ## Demonstrate the 15 stories
 
@@ -31,7 +21,7 @@ Use separate browser profiles per actor or sign out before switching. Use only s
 | Story | Actions and observable result |
 | --- | --- |
 | US1 | Register `rcmoderator@upr.edu` as a UPRM member. Verify the code, then press Enter in the terminal. Wait for activation before signing in. Repeat registration and verification for `demooffice@upr.edu`, `student48@upr.edu` and `studentpeer@upr.edu`. Only the first account receives bootstrap privileges. |
-| US2 | Moderator opens **Accounts**, searches for demooffice, selects **Manage**, assigns **University office or department** for **Demo department** and checks the audit log. Sign the publisher in again. Use a spare verified account to demonstrate granting and revoking Moderator. The directory is on main via #158. |
+| US2 | Moderator opens **Moderation / Organizations**, creates **Demo department** with type **Department** and checks zero members. Under **Accounts**, the moderator searches for demooffice, selects **Manage**, assigns **University office or department** for **Demo department** and confirms one member and both audit entries. Sign the publisher in again. Use a spare verified account to demonstrate granting and revoking Moderator. The directory is on main via #158. |
 | US3 | Register `business@example.test` as a company with name and description. Verify and sign in. Show pending status and blocked publishing. |
 | US4 | Moderator opens **Review queue**, reviews the company and approves it. Refresh the company dashboard. Check the audit event and local notification. To show rejection, use a separate company and enter a reason. |
 | US5 | Office opens **My opportunities**, creates a job named **Island fieldwork**, supplies the required detail, saves, edits and submits. Show its verified label. Use a separate practice listing for moderation. The office supports six categories and the company four. |
@@ -49,7 +39,7 @@ Use separate browser profiles per actor or sign out before switching. Use only s
 ## Release gates
 
 - [x] #156 through #161 landed. [Main CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962) passed with V20 through V22.
-- [ ] Check final reviews and CI for [institutional creation](https://github.com/1uismar33r0/Colegio_Connect/pull/163) and [project privacy](https://github.com/1uismar33r0/Colegio_Connect/pull/164). Candidate profiles, headers and test scripts require their own integration review.
+- [ ] Check final review and CI for [project privacy](https://github.com/1uismar33r0/Colegio_Connect/pull/164). Candidate profiles, headers and test scripts require their own integration review.
 - [ ] Pair on [#52/#80](testing/sponsorship-consent.md). Record both human programmers, date, commits and a different teammate's security review. Agree recipients, fields, timing, withdrawal, retention and renewed consent. Each participant authorizes only their own fields. Test a second representative of the **same company** alongside a different company. Neither can impersonate the requester or inherit their consent. Verify disclosure only to expressly authorized individuals on every read.
 - [ ] During pairing run the five pending contract tests with `./mvnw.cmd -Dtest=SponsorshipPairingContract test` in backend. Cover concurrent and stale decisions, current membership and role loss, approvals, suspension, rollback, single audit and post-commit notices. Prove zero contacts on decline. Promote the tests, regenerate OpenAPI and types, rerun full CI and exercise registration through authorized release with real browsers.
 - [ ] Confirm [deployment prerequisites](deployment.md), approved environment, TLS, private PostgreSQL credentials, Flyway upgrade, backup, restore and rollback. Check readiness, secure cookies and bootstrap removal. Keep public registration gated until a verified sender, `APP_MAIL_PROVIDER`, `APP_MAIL_FROM`, `RESEND_API_KEY` and HTTPS `APP_REGISTRATION_URL` are configured and actual verification, invitation and decision delivery is evidenced.
