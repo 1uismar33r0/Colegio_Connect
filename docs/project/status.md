@@ -1,5 +1,7 @@
 # Project status
 
+**December 11, 2026 - #25/#66.** The isolated discovery workload runs on the feature branch `gabriel/issue-25-discovery-workload`. The [I3 measurement](../results/2026-12-11-discovery.md) records the local sample and outstanding acceptance work.
+
 **December 11, 2026 · Open backlog.** The [32-issue audit](2026-12-11-open-issue-audit.md) uses main `ee34ea5`. The #35/#71 response suite is **Verified on branch**, located at `test/issue-35-response-privacy` on the unmerged #151/#152 stack. [TE-31](../testing/test-evidence.md#te-31) records the executed coverage and remaining gates.
 
 ## CI trigger reconciliation on December 10, 2026
