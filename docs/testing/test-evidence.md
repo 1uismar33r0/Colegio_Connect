@@ -73,6 +73,10 @@ December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da60
 
 ### TE-31 — Serialized privacy responses and stacked PR review
 
+#### December 14, 2026 - Final inventory through #164
+
+[Main CI on 38bcdf7](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49209069428) passed 328 backend and 24 browser tests, including ten privacy and six office organization tests. [Cristian reviewed #164](https://github.com/1uismar33r0/Colegio_Connect/pull/164#issuecomment-7687038751). Add #163's `GET /api/admin/organizations/offices` to the 32 GETs below. Its moderator-only projection has organization ID, name, type and member count. [OfficeOrganizationIntegrationTest](../../backend/src/test/java/com/colegioconnect/organizations/OfficeOrganizationIntegrationTest.java) checks listing, counts, anonymous 401 and 403 for students, institutional members and company representatives. No student roster is returned.
+
 #### December 13, 2026 - Project privacy after #160
 
 The [reviewed #161 suite](https://github.com/1uismar33r0/Colegio_Connect/pull/161#issuecomment-7686595512) passed on [main after #160](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962). The contract on `ef184c3529476dd531f9969d6cafc9d5bde93b95` has 57 paths, 67 operations and 32 GETs. Add these four reads to the 28 below.
