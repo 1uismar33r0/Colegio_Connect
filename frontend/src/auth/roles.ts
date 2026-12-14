@@ -21,7 +21,7 @@ export function rolesOf(user: object | null | undefined): Role[] {
 export const ASSIGNABLE_ROLES = [
   'INSTITUTIONAL',
   'MODERATOR',
-  'COMPANY',
+  'STUDENT',
 ] as const satisfies readonly Role[]
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number]
 

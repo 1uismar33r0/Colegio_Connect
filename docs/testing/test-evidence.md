@@ -8,6 +8,17 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-33"></a>
+
+### TE-33 - Moderator accounts (#129, #10/#43)
+
+December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da608ef6422ce1d153cbaec7891165dd74` on main `aa03bf1`. Synthetic accounts only.
+
+- Java 25, PostgreSQL 18.6 Testcontainers. Maven wrapper `clean verify` passed 292/292. The full test rerun with repeat-verification and pending-office checks passed 292/292. After narrowing the OpenAPI role enum, focused verification of registration, assignments and dashboard contract passed 33/33. Coverage includes live session denials, audit entries, company isolation, pagination, CSRF, duplicate invitations and mail failure rollback.
+- Node 24. Vitest passed 221/221 and mock-backed Playwright passed 20/20. Lint, typecheck, Prettier with automatic line endings, production build, Compose configuration and regenerated API type comparison passed.
+- Production frontend on local Spring with Mailpit and disposable PostgreSQL. A seeded moderator sent an invitation. The recipient registered and verified. Chromium confirmed a 390px account view without page overflow, immediate student and moderator changes, office grant, publication, discovery and office revocation. Company approval enabled drafting and rejection blocked it. Both decisions appeared in email and audit. The local harness used temporary ports and a seeded office.
+- Hosted email is unverified. Security review and hosted checks are required before integration.
+
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review
@@ -16,7 +27,9 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 On main `13f7c85db75575fa62c5e6575b1ada7aacca9977` with only the expanded test from `8f41594` (Git blob `b4d5d96`), Maven 3.10.2 `-o -B verify` in backend passed 305 tests, zero failures, errors or skips. Windows, Temurin 25.0.5.1, PostgreSQL 18.6 Testcontainers and synthetic accounts. All nine privacy cases passed, including four publisher and consent combinations, three saved-listing visibility states and two identity and scope checks. The seven saved-listing tests also passed. No forbidden marker appeared in the checked projections.
 
-**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 42 paths and 50 operations. Of 26 GETs, CSRF has no response body. The other 25 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
+After #158 landed on `c5246280c81924a81c3df6394e2e2e58b65e2e9f`, the suite added the RC checks for the new account detail and office options. In the same environment, run Maven `-o -B -Dtest=PrivacyResponseIntegrationTest,RoleAssignmentIntegrationTest,SavedListingIntegrationTest,RegistrationIntegrationTest,DashboardOpenApiIntegrationTest test`. All 49 passed with no errors or skips, including all nine privacy cases, 19 role checks and seven saved-listing cases.
+
+**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 45 paths and 53 operations. Of 28 GETs, CSRF has no response body. The other 27 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
 
 | GET routes | Checks |
 | --- | --- |
@@ -24,9 +37,9 @@ On main `13f7c85db75575fa62c5e6575b1ada7aacca9977` with only the expanded test f
 | `me/saved-listings` and `/{listingId}` beneath it | Exact envelope and state, nested feed allowlist, real PUT/DELETE, CSRF, anonymous and nonstudent denial, spoofed user ID, cross-user isolation, metadata only for hidden, closed and removed listings |
 | `auth/me`, `student/application-profile`, `student/applications` | Caller identity, private profile isolation, selected fields and consent |
 | Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
-| Under `admin`, `users`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
+| Under `admin`, `users`, `users/{id}`, `users/offices`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
 
-#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #158 and #160 add routes. No team contact release is covered here.
+#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #160 adds team and interest routes. No team contact release is covered here.
 
 #### Historical baseline before #157
 

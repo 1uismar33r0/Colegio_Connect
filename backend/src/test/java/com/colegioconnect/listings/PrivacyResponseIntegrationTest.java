@@ -272,7 +272,7 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         }
         for (String suffix : java.util.List.of("companies", "companies/" + business.org().getId() + "/listings",
                 "listings/" + inReview + "/moderation", "review-queue", "organizations/pending",
-                "users?email=" + business.user().getEmail(), "role-assignments?userId=" + business.id(),
+                "users?email=" + business.user().getEmail(), "users/" + business.id(), "users/offices", "role-assignments?userId=" + business.id(),
                 "accounts/" + institution.id() + "/restrictions", "audit-events")) {
             String path = "/api/admin/" + suffix;
             denied(perform(get(path), null, 401), markers);
