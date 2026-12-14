@@ -127,6 +127,11 @@ public class RegistrationService {
 
         emailCode.markUsed();
         user.setEmailVerified(true);
+        // US1: a verified UPRM member gets UPRM (Student) permissions. Company accounts don't.
+        if (user.getAccountType() == AccountType.UPRM_MEMBER) {
+            jdbc.update("INSERT INTO role_assignments(user_id, role) VALUES (?, 'STUDENT') ON CONFLICT DO NOTHING",
+                    user.getId());
+        }
         jdbc.update("""
                 WITH application AS (
                     INSERT INTO organizations(name, org_type, approval_status)

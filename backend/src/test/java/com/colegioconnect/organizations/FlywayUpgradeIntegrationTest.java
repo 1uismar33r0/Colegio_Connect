@@ -65,8 +65,10 @@ class FlywayUpgradeIntegrationTest {
                     }
                     return found;
                 });
-        assertThat(roles).containsExactlyInAnyOrderEntriesOf(Map.of(
+        // The existing assignments survive; V19 only adds the Student role for the verified UPRM member.
+        assertThat(roles).containsAllEntriesOf(Map.of(
                 moderatorAssignmentId, "MODERATOR", companyAssignmentId, "COMPANY"));
+        assertThat(roles.values()).containsExactlyInAnyOrder("MODERATOR", "COMPANY", "STUDENT");
         assertThat(jdbc.queryForObject(
                 "SELECT approval_status FROM " + schema + ".organizations WHERE id = ?",
                 String.class, companyId)).isEqualTo("PENDING");
@@ -76,7 +78,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("18");
+                String.class)).isEqualTo("19");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();
@@ -165,12 +167,18 @@ class FlywayUpgradeIntegrationTest {
                 + " VALUES (?, 'former@upr.edu', 'synthetic', 'UPRM_MEMBER', true)", user);
         jdbc.update("INSERT INTO " + schema + ".audit_log (actor_id,action,target_type,target_id)"
                 + " VALUES (?, 'ROLE_ASSIGNED', 'USER', ?)", user, user);
+        // V19 must skip unverified UPRM accounts and company accounts.
+        jdbc.update("INSERT INTO " + schema + ".users (id,email,password_hash,account_type,email_verified)"
+                + " VALUES (?, 'unverified@upr.edu', 'synthetic', 'UPRM_MEMBER', false)", UUID.randomUUID());
+        jdbc.update("INSERT INTO " + schema + ".users (id,email,password_hash,account_type,email_verified)"
+                + " VALUES (?, 'rep@example.test', 'synthetic', 'EXTERNAL_ORGANIZATION', true)", UUID.randomUUID());
         flyway(schema, null).migrate();
         flyway(schema, null).validate();
         assertThat(jdbc.queryForObject("SELECT bootstrap_completed_at IS NOT NULL FROM "
                 + schema + ".role_admin_state WHERE id=1", Boolean.class)).isTrue();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".role_assignments",
-                Integer.class)).isZero();
+        // No moderator role comes back. The only role is the Student role V19 gives the verified UPRM member.
+        assertThat(jdbc.queryForList("SELECT u.email || ':' || r.role FROM " + schema + ".role_assignments r JOIN "
+                + schema + ".users u ON u.id = r.user_id", String.class)).containsExactly("former@upr.edu:STUDENT");
         assertThat(jdbc.queryForObject("SELECT actor_kind FROM " + schema + ".audit_log WHERE actor_id=?",
                 String.class, user)).isEqualTo("USER");
     }
