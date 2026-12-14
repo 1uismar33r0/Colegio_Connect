@@ -1582,6 +1582,29 @@
         }
       }
     },
+    "/api/me/publisher-profiles": {
+      "get": {
+        "tags": [
+          "publisher-profiles-controller"
+        ],
+        "operationId": "publisherProfiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublisherProfile"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/activity": {
       "get": {
         "tags": [
@@ -3274,6 +3297,48 @@
         },
         "required": [
           "saved"
+        ]
+      },
+      "PublisherProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPRM_OFFICE",
+              "UPRM_DEPARTMENT",
+              "EXTERNAL_COMPANY"
+            ]
+          },
+          "approval": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
         ]
       },
       "StudentActivityResponse": {
