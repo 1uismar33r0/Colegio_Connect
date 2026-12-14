@@ -211,6 +211,16 @@ class PrivacyResponseIntegrationTest extends ListingLifecycleFixtures {
         String path = "/api/listings/" + id + "/details";
         String[] secrets = {owner.team().toString(), owner.id().toString(), owner.user().getEmail(),
                 member.getId().toString(), member.getEmail(), "PrivateAlias"};
+        scan(onlyRow(perform(get("/api/company/interests/organizations"), browser, 200)),
+                Set.of("id", "name"), secrets);
+        var team = onlyRow(perform(get("/api/student/teams"), peer, 200));
+        assertThat(team.propertyNames()).containsExactlyInAnyOrder("id", "name", "access", "members", "projects");
+        assertThat(team.toString()).doesNotContain("@", owner.id().toString(), member.getId().toString());
+        var teammate = onlyRow(team.get("members").toString());
+        scan(teammate, Set.of("id", "alias"), owner.id().toString(), member.getId().toString());
+        assertThat(teammate.get("alias").asString()).isEqualTo("PrivateAlias");
+        scan(onlyRow(team.get("projects").toString()),
+                Set.of("id", "title", "description", "support", "deadline", "status", "version"), secrets);
         denied(perform(get("/api/student/teams"), browser, 403), secrets);
         denied(perform(get(path), browser, 404), secrets);
         lifecycle.moderate(moderator.getId(), id, ListingModeration.APPROVE);
