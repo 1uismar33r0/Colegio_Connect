@@ -2,7 +2,7 @@
 
 **December 13, 2026 - Demo.** Main `ef184c3` includes #157 through #161. [Team publishing](https://github.com/1uismar33r0/Colegio_Connect/issues/48) and [interest intake](https://github.com/1uismar33r0/Colegio_Connect/issues/50) passed review and CI. [Saved listings](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) and [moderator accounts](https://github.com/1uismar33r0/Colegio_Connect/issues/129#issuecomment-7686568718) are accepted for their issue scope. [Local demonstration](../release-checklist.md) uses `integration/dec13-rc` with #158 and #160. The [live checks](../testing/test-evidence.md#te-38) stop at pending sponsorship. #52 requires human pairing.
 
-**December 13, 2026 - #35/#71.** The four original cases merged in #153 at `c4295fd`. Expanded coverage is **Verified on branch** in [the RC](../testing/test-evidence.md#rc-dec13-sync). [TE-31](../testing/test-evidence.md#te-31) records the saved-listing checks, endpoint inventory and remaining gates.
+**December 13, 2026 - #35/#71.** Main has nine cases via #153 and #161. The additional project case and the new reads from #160 passed [#164 CI](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49206645019) and await human review. [TE-31](../testing/test-evidence.md#te-31) records the earlier inventory.
 
 **December 11, 2026 · Open backlog.** The [32-issue audit](2026-12-11-open-issue-audit.md) uses main `ee34ea5`. The #35/#71 response suite is **Verified on branch**, located at `test/issue-35-response-privacy` on the unmerged #151/#152 stack. [TE-31](../testing/test-evidence.md#te-31) records the executed coverage and remaining gates.
 

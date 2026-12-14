@@ -1,6 +1,6 @@
 # Colegio Connect demo and release checklist
 
-December 13, 2026. Run the local candidate `integration/dec13-rc` with main `ef184c3` (including #158, #160 and #161). Only the candidate includes all the steps below. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
+December 13, 2026. Run the local candidate `integration/dec13-rc` with main `ef184c3` (including #158, #160 and #161). The default walkthrough uses RC publisher profiles. [TE-38](testing/test-evidence.md#te-38) identifies the builds and the journeys actually tested. **US15 stops at pending.** This is not a deployment procedure.
 
 ## Start a fresh local demo
 
@@ -12,7 +12,17 @@ pwsh -NoProfile -File scripts/testing/demo.ps1
 
 The [launcher](../scripts/testing/demo.ps1) builds the four services under a unique project with a new database and random database password. Leave ports 35173, 38080, 35432, 31025 and 38025 free. Keep the terminal open. Type `stop` at the prompt to remove this demo and its temporary data. Restarting the script creates a fresh dataset. No shared database or hosted email is used.
 
-**Only one record is seeded by the launcher**, an approved synthetic UPRM department. Proposal page 14 separates organizations from accounts. The Accounts picker can assign an existing department. The [creation workflow](https://github.com/1uismar33r0/Colegio_Connect/pull/163) is under review for #162. Company approval stays separate. The moderator comes from verified first-user bootstrap.
+**On the RC without #163**, the launcher seeds one synthetic approved department. It adds no members. The moderator comes from verified first-user bootstrap. Company registration and approval stay separate.
+
+**To rehearse US2 without a seed**, use Luis's [#163](https://github.com/1uismar33r0/Colegio_Connect/pull/163) checkout. The form fits the organization model on proposal page 14. From the RC root, with the other demo stopped, use a new worktree path.
+
+```powershell
+git fetch origin feat/office-organizations
+git worktree add --detach ../office-demo 755b0c89d368ae7fbfe959106af3a151fde4c4b3
+pwsh -NoProfile -File scripts/testing/demo.ps1 -ApplicationRoot ../office-demo
+```
+
+After US1, open **Moderation ? Organizations**, create **Demo department** with type **Department** and confirm zero members. Do US2 and verify one member and the creation event in **Audit log**. This [browser rehearsal](https://github.com/1uismar33r0/Colegio_Connect/pull/163#issuecomment-7686792971) used the PR before human approval. Use the ID from Organizations for US6 on this checkout. Publisher profile pages are RC-only.
 
 ## Demonstrate the 15 stories
 

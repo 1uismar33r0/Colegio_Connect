@@ -26,6 +26,7 @@ pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1
 - **Both builds** matched their live OpenAPI snapshots (42 main and 58 RC paths, server URL normalized). All ten combinations passed browser draft, edit, submit, close, renew and student detail checks. Company capstone, job and internship entered review and were inaccessible until approval. The fourth company listing, co-op, published directly. Institutional capstone, job, internship, co-op, research position and research participation published directly. Closed details returned 404. Renewed details showed the edited scope and expected source label.
 - **I10** passed on both builds. A student with two profile fields chose only study area for a company capstone call. The publisher received one response without email or unselected level. Both addresses appeared only after a contact request and acceptance. Withdrawal emptied the publisher list. This result does not cover team consent.
 - **I15** results and remaining manual work are in the [accessibility log](accessibility/results-log.md). The additional RC rehearsal passed the [22 local cases](2026-12-13-acceptance.md), including pending-only sponsorship and separate notices. Backend restart and full fixture row comparison passed in 5.286 seconds on main and 5.324 seconds on the RC publishing run. No hosted test or new load benchmark.
+- **US2 without fixtures** passed on [#163 at 755b0c8](https://github.com/1uismar33r0/Colegio_Connect/pull/163#issuecomment-7686792971). Run the launcher interactively. A redirected stop command was consumed during Compose startup in a separate launcher check. The empty test stack was removed manually.
 - **Demo launcher** verified on a fresh Compose stack. Pressing Enter before verification did not activate a moderator. Two synthetic users registered through the UI, verified via Mailpit, and the moderator granted an institutional role through Accounts. The first run exposed a health-check race after restart. The final launcher waits for UP and checks the grant. Stopping removed the temporary volume. The first publishing assertion used an enum instead of the displayed source string. Only the test expectation changed.
 
 <a id="te-37"></a>
@@ -34,9 +35,9 @@ pwsh -NoProfile -File scripts/testing/sponsorship-chrome.ps1
 
 [December 13 local rehearsal](2026-12-13-acceptance.md) maps I1-I17 to results, findings and remaining gates on `gabriel/26-54-local-verification`. No deployed or paired decision result is claimed.
 
-<a id="te-36"></a>
+<a id="te-39"></a>
 
-### TE-36 - Publisher profiles and sponsorship rehearsal (#16, #18, #52/#80)
+### TE-39 - Publisher profiles and sponsorship rehearsal (#16, #18, #52/#80)
 
 December 13, 2026. Local combined branch `integration/dec13-pair-prep`, Windows, Java 25, PostgreSQL 18.6, Mailpit and synthetic accounts. At `652c786`, 326 backend and 23 mocked Chromium tests passed. After resetting preview choices per request, `88eb3da` passed 261 frontend tests, build, lint, formatting and type regeneration.
 
@@ -102,7 +103,7 @@ After #158 landed on `c5246280c81924a81c3df6394e2e2e58b65e2e9f`, the suite added
 | Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
 | Under `admin`, `users`, `users/{id}`, `users/offices`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
 
-#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #160 adds team and interest routes. No team contact release is covered here.
+#154 and #151 received human security review. #159 connected both response tabs. The [#161 review](https://github.com/1uismar33r0/Colegio_Connect/pull/161#issuecomment-7686595512) covers these routes. [#164](https://github.com/1uismar33r0/Colegio_Connect/pull/164) covers the additional team and interest reads from #160. No team contact release is covered here.
 
 #### Historical baseline before #157
 
