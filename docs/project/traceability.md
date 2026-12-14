@@ -735,9 +735,9 @@ Sources: [canonical #23](https://github.com/1uismar33r0/Colegio_Connect/issues/2
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: US7, I4. Proposal mapping: **O1; I4; US7; Figures 2–3**.
 
-Engineering state: **Verified on branch** (2026-12-13). Acceptance note: AC1 passes the automated procedure in [TE-30](../testing/test-evidence.md#te-30), but it is not accepted until a teammate reviews it and CI passes on the pull request. Location: branch `feat/issue-23-saved-listings`, based on main `e9a2ed0`. The `saved_listings` table already existed from V7. The branch adds the `/api/me/saved-listings` endpoints, Save on every feed card and the **Saved opportunities** page.
+Engineering state: **Accepted** for #23 AC1 on main `13f7c85` via #157. [Closeout and CI](https://github.com/1uismar33r0/Colegio_Connect/issues/23#issuecomment-7686337765) record the review and six-category coverage.
 
-Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md). Remaining: review by another member and a CI run on the pull request.
+Evidence / blockers (apply to every AC below): [TE-30](../testing/test-evidence.md#te-30). Saving uses the feed's discoverability rule. A saved listing that later closes, expires, is hidden or loses publisher eligibility stays in the list with no content, so it can still be removed. Authorization is in the [policy matrix](../security/policy-matrix.md).
 
 Exact source description shared by both issues:
 
@@ -874,7 +874,7 @@ Sources: [canonical #33](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: US9, I6, I7. Proposal mapping: **O2; I6, I7; US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for company and office publishers: only the original poster sees respondents and only the shared fields; same-organization colleagues and other organizations get 404 (AC1). Company internships are merged ([TE-24](../testing/test-evidence.md#te-24)); office respondents are on branch `feat/issue-33-office-responses` ([TE-29](../testing/test-evidence.md#te-29)). AC2 (issue-wide I7 scan) belongs with #35. Hosted CI passed. Human pair review and disposition of the publisher-route and office-count findings remain open ([TE-31](../testing/test-evidence.md#te-31)).
+Engineering state: **Merged; acceptance pending** on main via #151, #154 and #159. The original poster and organization checks passed. See [TE-31](../testing/test-evidence.md#te-31) for the remaining #35 review of AC2.
 
 Exact source description shared by both issues:
 
@@ -899,9 +899,9 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** for the serialized responses listed in [TE-31](../testing/test-evidence.md#te-31). Location: `test/issue-35-response-privacy`, test commit `d071d52` on #152 head `9ceb49e`.
+Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `13f7c85`. The original four cases landed in #153.
 
-AC1 remains open for saved-listing records (#23), the remaining listing/user endpoint inventory and teammate review. The full [32-issue audit](2026-12-11-open-issue-audit.md) records the main baseline and remaining dependencies.
+AC1 awaits CI, human review and integration of the [expanded privacy inventory and results](../testing/test-evidence.md#te-31).
 
 Exact source description shared by both issues:
 
