@@ -345,6 +345,8 @@ Sources: [canonical #10](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M1 - Access foundation**. Original issue references: US2. Proposal mapping: **O2, O3; I6, I8; US2; Figures 2–3**.
 
+Related work, 2026-12-13: moderator creation of the UPRM office and department records that institutional role assignments require, on branch `feat/office-organizations` ([TE-33](../testing/test-evidence.md#te-33)). Tracked in #162; it does not change this issue's state.
+
 Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
 
 Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.

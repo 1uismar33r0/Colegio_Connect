@@ -891,6 +891,61 @@
         }
       }
     },
+    "/api/admin/organizations/offices": {
+      "get": {
+        "tags": [
+          "office-organization-controller"
+        ],
+        "summary": "List UPRM offices and departments",
+        "description": "Approved office and department records, by name, with their institutional member count.",
+        "operationId": "listOfficeOrganizations",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfficeResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "office-organization-controller"
+        ],
+        "summary": "Create a UPRM office or department",
+        "description": "The record is approved on creation and audited as ORGANIZATION_CREATED. Nobody gains access until a moderator assigns the institutional role. A name that matches an existing office or department, ignoring case and extra spaces, returns 409.",
+        "operationId": "createOfficeOrganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/listings/{id}/moderation": {
       "get": {
         "tags": [
@@ -2154,6 +2209,57 @@
           "decision"
         ]
       },
+      "OfficeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPRM_OFFICE",
+              "UPRM_DEPARTMENT"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "OfficeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPRM_OFFICE",
+              "UPRM_DEPARTMENT"
+            ]
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Accounts that currently hold the institutional role for this office."
+          }
+        },
+        "required": [
+          "id",
+          "members",
+          "name",
+          "type"
+        ]
+      },
       "ListingDecision": {
         "type": "object",
         "properties": {
@@ -3099,6 +3205,7 @@
               "ROLE_REVOKED",
               "ORGANIZATION_APPROVED",
               "ORGANIZATION_REJECTED",
+              "ORGANIZATION_CREATED",
               "LISTING_APPROVED",
               "LISTING_REJECTED",
               "LISTING_CLEARED",

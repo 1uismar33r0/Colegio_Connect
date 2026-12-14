@@ -8,6 +8,37 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
+<a id="te-33"></a>
+
+### TE-33 - Moderator-created UPRM offices and departments (#162, US2)
+
+**Revision and scope.** December 13, 2026, branch `feat/office-organizations`, based on main `13f7c85`, uncommitted working tree at the time of the run. Tracked in #162. It closes a gap found while rehearsing the core flows: an institutional role assignment needs an office organization ID, but offices could only be created with SQL. The proposal's access model keeps offices and departments as separate organization records with members that an administrator assigns (US2), so this adds no scope.
+
+- `GET /api/admin/organizations/offices` lists approved `UPRM_OFFICE` and `UPRM_DEPARTMENT` records by name, with their current institutional member count.
+- `POST /api/admin/organizations/offices` creates one record. The record is approved on creation and audited as `ORGANIZATION_CREATED` (migration V20 adds the action to `ck_audit_log_action`). Creating a record grants nobody access.
+- Names are trimmed and their internal spaces collapsed, and must be 2 to 255 characters long. `EXTERNAL_COMPANY` is refused, because companies register and are approved. A name that matches an existing office or department, ignoring case and spacing, returns 409. Creation runs under a transaction-scoped advisory lock and rechecks the moderator role inside it.
+- In the frontend, **Moderation → Organizations** now has an offices table (name, type, members, organization ID) and a create form above the existing company oversight. The audit log shows the new action.
+
+**Environment.** As in TE-30: Windows 11 without a host JDK, `eclipse-temurin:25-jdk` with the Maven Wrapper and Testcontainers PostgreSQL 18.6, Node 24.16.0 and Playwright Chromium. All data was synthetic.
+
+**Results.**
+
+- **Focused backend run.** `OfficeOrganizationIntegrationTest` passed **6/6**:
+  - create an office and a department: 201, `APPROVED` in the database, both listed, one audit row each with the moderator as actor, and nothing added to the pending-company queue;
+  - a created office receives an institutional member (201), shows one member, and that member's office overview returns 200;
+  - blank, one-character and 256-character names, a company type, an unknown type and a missing type return 400; case- and spacing-only duplicates return 409; nothing else is written;
+  - four concurrent creations of one name return exactly one 201 and three 409, leaving one row;
+  - anonymous 401; student, office member and company representative 403 on both methods; missing CSRF 403; a revoked and then a suspended moderator session 403; no audit rows;
+  - the service itself returns 403 for an account without the moderator role.
+- `FlywayUpgradeIntegrationTest` now expects V20 and passed 3/3. `RoleAssignmentIntegrationTest` passed 16/16.
+- **Mutation checks.** In throwaway container copies: removing `@PreAuthorize` failed the denial test (200 instead of 403); removing the advisory lock failed the concurrency test; disabling the in-lock moderator recheck failed the service test. The working tree was not changed.
+- **Full backend suite.** `./mvnw --batch-mode verify` passed **306/306**, with no failures, errors or skips, and `BUILD SUCCESS`.
+- **OpenAPI.** The generated document differs from the committed one only by the offices path (operation IDs `listOfficeOrganizations`, `createOfficeOrganization`), the `OfficeRequest` and `OfficeResponse` schemas, and `ORGANIZATION_CREATED` in the audit action enum. The server URL stays `http://localhost:8080`. `schema.d.ts` was regenerated.
+- **Frontend.** Lint, `prettier --check --end-of-line auto`, typecheck and build passed. `vitest run` passed **238 tests in 27 files**, including six new Organizations cases: the table beside company oversight, the empty state, creation with a normalized name, an announced ID and a reloaded list, client-side validation with focus, a server 409, and axe.
+- **Playwright.** **24/24 passed**, including a new axe page state for Moderation → Organizations.
+
+**Limits.** A Pass applies to this procedure only. Offices cannot yet be renamed or removed. Teammate review, the pair review of this authorization code, and CI on a pull request are pending. Open PRs #158 and #160 also add a V20 migration, and #160 also redefines `ck_audit_log_action`; whichever merges later must renumber its migration and keep both action lists.
+
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review

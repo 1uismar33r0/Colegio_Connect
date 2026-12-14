@@ -63,3 +63,11 @@ export const getCompanyListingSummaries = (id: string, page: number) =>
   unwrap(
     api.GET('/api/admin/companies/{id}/listings', { params: { path: { id }, query: { page } } }),
   )
+
+export type Office = Schemas['OfficeResponse']
+export type OfficeRequest = Schemas['OfficeRequest']
+
+export const getOffices = () => unwrap(api.GET('/api/admin/organizations/offices'))
+
+export const createOffice = (body: OfficeRequest) =>
+  unwrap(api.POST('/api/admin/organizations/offices', { body }))

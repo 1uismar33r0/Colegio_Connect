@@ -337,6 +337,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/organizations/offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List UPRM offices and departments
+         * @description Approved office and department records, by name, with their institutional member count.
+         */
+        get: operations["listOfficeOrganizations"];
+        put?: never;
+        /**
+         * Create a UPRM office or department
+         * @description The record is approved on creation and audited as ORGANIZATION_CREATED. Nobody gains access until a moderator assigns the institutional role. A name that matches an existing office or department, ignoring case and extra spaces, returns 409.
+         */
+        post: operations["createOfficeOrganization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/listings/{id}/moderation": {
         parameters: {
             query?: never;
@@ -812,6 +836,23 @@ export interface components {
             decision: "PENDING" | "APPROVED" | "REJECTED";
             reason?: string;
         };
+        OfficeRequest: {
+            name: string;
+            /** @enum {string} */
+            type: "UPRM_OFFICE" | "UPRM_DEPARTMENT";
+        };
+        OfficeResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            type: "UPRM_OFFICE" | "UPRM_DEPARTMENT";
+            /**
+             * Format: int64
+             * @description Accounts that currently hold the institutional role for this office.
+             */
+            members: number;
+        };
         ListingDecision: {
             /** @enum {string} */
             action: "APPROVE" | "REJECT" | "HIDE" | "CLEAR" | "REMOVE";
@@ -1103,7 +1144,7 @@ export interface components {
             /** @enum {string} */
             actorKind?: "USER" | "SYSTEM";
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "ORGANIZATION_CREATED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
             targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */
@@ -1741,6 +1782,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listOfficeOrganizations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfficeResponse"][];
+                };
+            };
+        };
+    };
+    createOfficeOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfficeResponse"];
+                };
             };
         };
     };

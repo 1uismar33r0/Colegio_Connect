@@ -56,13 +56,18 @@ function CompanyListings({ id }: { id: string }) {
   )
 }
 
-export function CompanyOversight() {
+/** With `nested`, the oversight is a titled panel inside a page that has its own heading. */
+export function CompanyOversight({ nested = false }: { nested?: boolean }) {
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string>()
   const companies = useApiData(useCallback(() => getCompanySummaries(page), [page]))
+  const Heading = nested ? 'h2' : 'h1'
   return (
-    <section>
-      <h1>Company oversight</h1>
+    <section
+      className={nested ? 'panel' : undefined}
+      aria-labelledby={nested ? 'company-oversight-heading' : undefined}
+    >
+      <Heading id={nested ? 'company-oversight-heading' : undefined}>Company oversight</Heading>
       <AsyncContent result={companies} loadingLabel="Loading companies…">
         {(rows) => (
           <>

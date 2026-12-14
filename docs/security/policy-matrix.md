@@ -58,6 +58,7 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `GET /api/listings/feed`, `GET /api/listings/{id}/details` | Signed in + `isActive`. The query returns only published, unexpired listings from eligible publishers. |
 | `POST /api/listings/{id}/reports` | Signed in + `isActive`. Service requires an active, verified account (see exceptions). |
 | `GET /api/me/activity` | `@authz.canStudent` |
+| `GET`, `POST /api/admin/organizations/offices` | `@authz.canModerate` on the controller. `POST` rechecks the moderator role inside the creation lock and audits `ORGANIZATION_CREATED`. Only `UPRM_OFFICE` and `UPRM_DEPARTMENT` can be created; a new record grants no access until a moderator assigns the institutional role ([TE-33](../testing/test-evidence.md#te-33)). |
 | `GET /api/me/saved-listings`, `GET`, `PUT`, `DELETE /api/me/saved-listings/{listingId}` | `@authz.canStudent` on the controller (#23). Every query is scoped to the caller's user ID, so a student never sees or changes another student's saves. `PUT` saves only a listing that is discoverable now (the feed's eligibility rule, in the same statement as the insert); anything else returns the same 404 as an unknown ID. `DELETE` works in any listing state. The list returns no content for a saved listing that left discovery. |
 | `GET /api/institution/overview` | `DashboardAccess.requireOffice` |
 | `GET /api/company/dashboard` | `DashboardAccess.companyForDashboard` |

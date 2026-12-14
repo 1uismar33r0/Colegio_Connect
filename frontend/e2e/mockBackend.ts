@@ -230,6 +230,17 @@ export async function mockBackend(page: Page, options: MockOptions = {}): Promis
           return json(route, { items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 })
         case 'GET /api/admin/organizations/pending':
           return json(route, { items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 })
+        case 'GET /api/admin/organizations/offices':
+          return json(route, [
+            {
+              id: id('bbbb', 10),
+              name: 'Office of Student Research',
+              type: 'UPRM_OFFICE',
+              members: 1,
+            },
+          ])
+        case 'GET /api/admin/companies':
+          return json(route, [])
       }
 
       // Anything else is a gap in this mock, not a backend answer: fail loudly in the test.
