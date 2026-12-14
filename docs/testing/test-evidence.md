@@ -73,6 +73,17 @@ December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da60
 
 ### TE-31 — Serialized privacy responses and stacked PR review
 
+#### December 13, 2026 - Project privacy after #160
+
+The [reviewed #161 suite](https://github.com/1uismar33r0/Colegio_Connect/pull/161#issuecomment-7686595512) passed on [main after #160](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/49205871962). The contract on `ef184c3529476dd531f9969d6cafc9d5bde93b95` has 57 paths, 67 operations and 32 GETs. Add these four reads to the 28 below.
+
+| Additional GET routes under `/api` | Checks |
+| --- | --- |
+| `student/teams`, `company/interests/organizations` | Only the membership ID and alias appear for teammates. Check the project keys, absence of account IDs and emails, company denial and the sponsor ID/name projection. The same project must expose no team identifiers or alias in discovery, detail or saved listings, including after hiding. |
+| `student/interests`, `company/interests` | [InterestIntegrationTest](../../backend/src/test/java/com/colegioconnect/listings/InterestIntegrationTest.java) checks exact receipt keys, private markers, membership loss and no premature decision. |
+
+Windows, Temurin 25.0.5.1, Maven 3.10.2 and disposable PostgreSQL with synthetic accounts. On that main revision with test blob `da49d88bc86a2117a92843a58e10c572fb411de5`, run Maven `-o -B -Dtest=PrivacyResponseIntegrationTest,InterestIntegrationTest,TeamPublishingIntegrationTest test` from backend. All 23 passed (10 privacy, eight interest, five publishing), no skips or forbidden markers. No sponsorship decision or contact release was exercised.
+
 #### December 13, 2026 - After #157
 
 On main `13f7c85db75575fa62c5e6575b1ada7aacca9977` with only the expanded test from `8f41594` (Git blob `b4d5d96`), Maven 3.10.2 `-o -B verify` in backend passed 305 tests, zero failures, errors or skips. Windows, Temurin 25.0.5.1, PostgreSQL 18.6 Testcontainers and synthetic accounts. All nine privacy cases passed, including four publisher and consent combinations, three saved-listing visibility states and two identity and scope checks. The seven saved-listing tests also passed. No forbidden marker appeared in the checked projections.
@@ -89,7 +100,7 @@ After #158 landed on `c5246280c81924a81c3df6394e2e2e58b65e2e9f`, the suite added
 | Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
 | Under `admin`, `users`, `users/{id}`, `users/offices`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
 
-#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #160 adds team and interest routes. No team contact release is covered here.
+#154 and #151 received human security review. #159 connected both response tabs. The follow-up above covers #161 and the routes added by #160. No team contact release is covered here.
 
 #### Historical baseline before #157
 

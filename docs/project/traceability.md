@@ -899,9 +899,7 @@ Sources: [canonical #35](https://github.com/1uismar33r0/Colegio_Connect/issues/3
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I7, C6. Proposal mapping: **O2; I7; US6–US9; Figures 2–3**.
 
-Engineering state: **Verified on branch** at `test/35-saved-response-coverage` on main `c524628`. The original four cases landed in #153.
-
-AC1 awaits CI, human review and integration of the [expanded privacy inventory and results](../testing/test-evidence.md#te-31).
+Engineering state: **Merged; acceptance pending** on main via #153 and #161. Nine privacy cases passed after #160. The tenth case for project, team and sponsor reads is verified on `test/35-project-privacy` and awaits CI, human review and integration. See [TE-31](../testing/test-evidence.md#te-31) for #35 AC1 and #33 AC2.
 
 Exact source description shared by both issues:
 
