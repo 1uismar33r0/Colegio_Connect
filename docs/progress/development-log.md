@@ -1,5 +1,7 @@
 # Development log
 
+**December 14, 2026 - #4 and #40.** The [Gmail adapter and Render checks](../testing/test-evidence.md#te-40) use the existing notifications. Review and controlled hosted receipt are pending.
+
 **December 13, 2026 - #129 (#10/#43).** [TE-33](../testing/test-evidence.md#te-33) records directory, session authorization and invitation checks on `gabriel/129-accounts`.
 
 **December 11, 2026 - #25/#66.** Gabriel's assigned workload now seeds disposable PostgreSQL data and measures authenticated discovery with 25 VUs. See the [measurement and verification record](../results/2026-12-11-discovery.md).

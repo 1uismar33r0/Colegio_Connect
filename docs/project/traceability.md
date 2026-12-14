@@ -372,9 +372,9 @@ Sources: [canonical #11](https://github.com/1uismar33r0/Colegio_Connect/issues/1
 
 Milestone: **M1 - Access foundation**. Original issue references: I12, C10. Proposal mapping: **O4; I12; US1; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **Accepted** for the [original #11 scope](https://github.com/1uismar33r0/Colegio_Connect/issues/11). Main includes the notification interface, SMTP and Resend. The Gmail adapter on `feat/gmail-delivery` is verified on branch.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-40](../testing/test-evidence.md#te-40) covers synthetic verification mail. Hosted Gmail receipt remains unverified.
 
 Exact source description shared by both issues:
 
@@ -978,9 +978,9 @@ Sources: [canonical #40](https://github.com/1uismar33r0/Colegio_Connect/issues/4
 
 Milestone: **M3 - Responses and moderation**. Original issue references: I12. Proposal mapping: **O4; I12; US1, US14–US15; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
+Engineering state: **In progress**. Main `38bcdf7` sends verification, company decisions, application updates, invitations and Express Interest notices. Gmail transport is verified on `feat/gmail-delivery`.
 
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Evidence / blockers (apply to every AC below): [TE-40](../testing/test-evidence.md#te-40). I12 remains open for paired #52 accept/decline decisions, corresponding notifications and complete delivery evidence.
 
 Exact source description shared by both issues:
 
