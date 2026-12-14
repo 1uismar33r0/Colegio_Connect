@@ -757,13 +757,11 @@ Definition of Done: the three common requirements above apply; no additional acc
 
 ### Issue #25 / alias #66: Synthetic workload generator and k6 load tests
 
-Sources: [canonical #25](https://github.com/1uismar33r0/Colegio_Connect/issues/25) and [alias #66](https://github.com/1uismar33r0/Colegio_Connect/issues/66); both open. Lead: **Gabriel**. Support: Luis (proposal k6 lead), Cristian (API review); reconcile issue lead with Table 17 before implementation. GitHub assignees: canonical **unassigned**; alias **unassigned**.
+Sources: [canonical #25](https://github.com/1uismar33r0/Colegio_Connect/issues/25) and [alias #66](https://github.com/1uismar33r0/Colegio_Connect/issues/66); both open. Lead: **Gabriel**. Support: Luis (proposal k6 lead), Cristian (API review); the team assigned this implementation to Gabriel on December 11, 2026. Luis remains the proposal k6 lead. GitHub assignees: canonical **unassigned**; alias **unassigned**.
 
 Milestone: **M2 - Publishing and discovery**. Original issue references: Section 3(b), I3. Proposal mapping: **O1; I3; US6; Figure 1**.
 
-Engineering state: **Not started**. Acceptance note: criteria/DoD still pending. Location: No feature implementation located on main; domain package placeholders are not implementation.
-
-Evidence / blockers (apply to every AC below): **TE-00** in [test evidence](../testing/test-evidence.md). Implement the listed tasks and exercise every acceptance clause; prerequisite access/data/UI workflows and CI integration remain incomplete.
+Engineering state: **Verified on branch** for the local proposal workload. Location: branch `gabriel/issue-25-discovery-workload` on main `ee34ea5`. The [local measurement and reproducibility evidence](../results/2026-12-11-discovery.md) covers AC1 and AC2. Human review, integration and comparable sprint measurements remain open.
 
 Exact source description shared by both issues:
 
