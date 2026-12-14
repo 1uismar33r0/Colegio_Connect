@@ -138,6 +138,12 @@ const cases: PageCase[] = [
     mock: { roles: ['MODERATOR'] },
     ready: 'Green Block Network',
   },
+  {
+    name: 'moderation organizations',
+    path: '/moderation/organizations',
+    mock: { roles: ['MODERATOR'] },
+    ready: 'Office of Student Research',
+  },
 ]
 
 for (const c of cases) {

@@ -6,7 +6,7 @@ import type { Role } from './auth/roles'
 import { AppLayout, type RouteHandle } from './components/AppLayout'
 import { RoleShell } from './components/RoleShell'
 import { RouteError } from './components/RouteError'
-import { CompanyArea, CompanyOversight } from './pages/company/CompanyArea'
+import { CompanyArea } from './pages/company/CompanyArea'
 import { Dashboard } from './pages/Dashboard'
 import { Forbidden } from './pages/Forbidden'
 import { Home } from './pages/Home'
@@ -14,6 +14,7 @@ import { OfficeOverview } from './pages/institution/OfficeOverview'
 import { OfficePublishing } from './pages/institution/OfficePublishing'
 import { Login } from './pages/Login'
 import { AuditLog } from './pages/moderation/AuditLog'
+import { Organizations } from './pages/moderation/Organizations'
 import { ReviewQueue } from './pages/moderation/ReviewQueue'
 import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
@@ -112,7 +113,7 @@ export const roleRoutes: RouteObject[] = [
     'Administration sections',
     { label: 'Review queue', element: <ReviewQueue /> },
     [
-      { path: 'organizations', label: 'Organizations', element: <CompanyOversight /> },
+      { path: 'organizations', label: 'Organizations', element: <Organizations /> },
       { path: 'accounts', label: 'Accounts', element: <RoleManagement /> },
       { path: 'reports', label: 'Reports', element: <ReviewQueue key="reports" reportedOnly /> },
       { path: 'audit', label: 'Audit log', element: <AuditLog /> },

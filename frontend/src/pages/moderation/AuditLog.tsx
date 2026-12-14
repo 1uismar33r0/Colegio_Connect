@@ -11,6 +11,7 @@ const ACTION_LABEL: Record<NonNullable<AuditEvent['action']>, string> = {
   ROLE_REVOKED: 'Role revoked',
   ORGANIZATION_APPROVED: 'Organization approved',
   ORGANIZATION_REJECTED: 'Organization rejected',
+  ORGANIZATION_CREATED: 'Office or department created',
   LISTING_APPROVED: 'Listing approved',
   LISTING_REJECTED: 'Listing rejected',
   LISTING_CLEARED: 'Listing cleared',

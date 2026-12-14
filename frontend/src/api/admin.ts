@@ -72,3 +72,11 @@ export const getAccount = (id: string) =>
   unwrap(api.GET('/api/admin/users/{id}', { params: { path: { id } } }))
 export const inviteMember = (email: string) =>
   unwrap(api.POST('/api/admin/users/invitations', { body: { email } }))
+
+export type OfficeOrganization = Schemas['OfficeResponse']
+export type OfficeOrganizationRequest = Schemas['OfficeRequest']
+
+export const getOfficeOrganizations = () => unwrap(api.GET('/api/admin/organizations/offices'))
+
+export const createOfficeOrganization = (body: OfficeOrganizationRequest) =>
+  unwrap(api.POST('/api/admin/organizations/offices', { body }))
