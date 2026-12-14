@@ -32,7 +32,7 @@ describe('Organizations: UPRM offices and departments (/api/admin/organizations/
   })
 
   it('shows an empty state when no office exists', async () => {
-    mockAdminApi({ getOffices: async () => [] })
+    mockAdminApi({ getOfficeOrganizations: async () => [] })
     renderOrganizations()
     expect(
       await screen.findByText('No offices or departments have been created yet.'),
@@ -47,7 +47,7 @@ describe('Organizations: UPRM offices and departments (/api/admin/organizations/
     await userEvent.selectOptions(screen.getByLabelText('Type'), 'UPRM_DEPARTMENT')
     await userEvent.click(screen.getByRole('button', { name: 'Create' }))
 
-    expect(api.createOffice).toHaveBeenCalledWith({
+    expect(api.createOfficeOrganization).toHaveBeenCalledWith({
       name: 'Department of Biology',
       type: 'UPRM_DEPARTMENT',
     })
@@ -58,7 +58,7 @@ describe('Organizations: UPRM offices and departments (/api/admin/organizations/
       'href',
       '/moderation/accounts',
     )
-    expect(api.getOffices).toHaveBeenCalledTimes(2)
+    expect(api.getOfficeOrganizations).toHaveBeenCalledTimes(2)
     expect(screen.getByLabelText(/^Name/)).toHaveValue('')
   })
 
@@ -72,12 +72,12 @@ describe('Organizations: UPRM offices and departments (/api/admin/organizations/
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(input).toHaveFocus()
     expect(input).toHaveAccessibleDescription(/between 2 and 255 characters/)
-    expect(api.createOffice).not.toHaveBeenCalled()
+    expect(api.createOfficeOrganization).not.toHaveBeenCalled()
   })
 
   it('shows the server conflict for a duplicate name and keeps the input', async () => {
     mockAdminApi({
-      createOffice: () =>
+      createOfficeOrganization: () =>
         Promise.reject(
           new ApiError(409, {
             status: 409,

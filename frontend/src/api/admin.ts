@@ -64,10 +64,19 @@ export const getCompanyListingSummaries = (id: string, page: number) =>
     api.GET('/api/admin/companies/{id}/listings', { params: { path: { id }, query: { page } } }),
   )
 
-export type Office = Schemas['OfficeResponse']
-export type OfficeRequest = Schemas['OfficeRequest']
+export type OfficeOption = Schemas['OfficeOption']
+export const getOffices = () => unwrap(api.GET('/api/admin/users/offices'))
+export const searchAccounts = (email: string, page: number) =>
+  unwrap(api.GET('/api/admin/users', { params: { query: { email, page, size: 10 } } }))
+export const getAccount = (id: string) =>
+  unwrap(api.GET('/api/admin/users/{id}', { params: { path: { id } } }))
+export const inviteMember = (email: string) =>
+  unwrap(api.POST('/api/admin/users/invitations', { body: { email } }))
 
-export const getOffices = () => unwrap(api.GET('/api/admin/organizations/offices'))
+export type OfficeOrganization = Schemas['OfficeResponse']
+export type OfficeOrganizationRequest = Schemas['OfficeRequest']
 
-export const createOffice = (body: OfficeRequest) =>
+export const getOfficeOrganizations = () => unwrap(api.GET('/api/admin/organizations/offices'))
+
+export const createOfficeOrganization = (body: OfficeOrganizationRequest) =>
   unwrap(api.POST('/api/admin/organizations/offices', { body }))

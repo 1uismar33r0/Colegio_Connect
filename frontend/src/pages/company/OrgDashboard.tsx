@@ -30,6 +30,14 @@ export function OrgDashboard() {
     <>
       <PageHeading
         title="Organization dashboard"
+        action={
+          <Link
+            className="button-link secondary"
+            to="/listings?sourceLabel=VERIFIED_STUDENT_PROJECT"
+          >
+            Find student projects
+          </Link>
+        }
         description="Share opportunities and manage student interest."
       />
 

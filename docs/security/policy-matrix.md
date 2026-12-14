@@ -17,7 +17,7 @@ Issue #9 lists the names `FACULTY_OFFICE_DEPT`, `EXTERNAL_COMPANY` and `ADMIN_MO
 
 First verification gives every UPRM member baseline global `STUDENT` permissions (US1), including office staff who may apply as students. V19 backfills previously verified members. Moderators grant `INSTITUTIONAL` and `MODERATOR` separately. Company access requires organization approval.
 
-Under #129, moderators must be able to revoke and restore `STUDENT` with an audit record. Login and repeat verification must preserve that decision. The moderator controls for this role remain pending.
+Under #129, moderators can revoke and restore `STUDENT` with an audit record. Login and repeat verification preserve that decision. The directory and account details include verification status, never credentials. Invitations grant nothing. Recipients register and verify through the usual flow.
 
 The December 11 decision for #129 makes STUDENT an initial grant. An active verified moderator may subsequently revoke or restore the global role with audit. Login and repeat verification must preserve that decision. At #152 head `9ceb49e`, the role service still rejects both moderator operations. The #129 implementation and security review are pending.
 
@@ -42,7 +42,7 @@ Login 403 responses include a stable `code` so the frontend does not depend on t
 | Office member | `DashboardAccess.requireOffice` | Active, verified UPRM account with the `INSTITUTIONAL` role in that office or department. |
 | Approved company member | `DashboardAccess.requireApprovedCompany` / `companyForDashboard` | Active, verified external account with the `COMPANY` role in an approved company. |
 | Listing ownership | `ListingLifecycleService`, `CompanyPublishing.lock` | Only the recorded publisher can change a listing, and only while they still have the right role in its organization or team. Company approval and the allowed categories also apply. See the [transition and actor matrix](../listings/lifecycle.md). |
-| Role management | `canModerate` + role service | A moderator can grant and revoke institutional, moderator or approved company roles. The service rechecks the caller after taking the role lock. Self-revocation is blocked. See the [role reconciliation](../roles/reconciliation-123-124-125.md). |
+| Role management | `canModerate` + role service | A moderator can manage global STUDENT and MODERATOR roles and INSTITUTIONAL roles for approved UPRM offices or departments. The role service rechecks authority under lock, prevents self-removal of MODERATOR and rejects COMPANY changes. Company approval remains separate. |
 
 ## Where each endpoint is checked
 
@@ -58,7 +58,7 @@ Every `/api` route except the public ones below goes through `SecurityConfig`, w
 | `GET /api/listings/feed`, `GET /api/listings/{id}/details` | Signed in + `isActive`. The query returns only published, unexpired listings from eligible publishers. |
 | `POST /api/listings/{id}/reports` | Signed in + `isActive`. Service requires an active, verified account (see exceptions). |
 | `GET /api/me/activity` | `@authz.canStudent` |
-| `GET`, `POST /api/admin/organizations/offices` | `@authz.canModerate` on the controller. `POST` rechecks the moderator role inside the creation lock and audits `ORGANIZATION_CREATED`. Only `UPRM_OFFICE` and `UPRM_DEPARTMENT` can be created; a new record grants no access until a moderator assigns the institutional role ([TE-33](../testing/test-evidence.md#te-33)). |
+| `GET`, `POST /api/admin/organizations/offices` | `@authz.canModerate` on the controller. `POST` rechecks the moderator role inside the creation lock and audits `ORGANIZATION_CREATED`. Only `UPRM_OFFICE` and `UPRM_DEPARTMENT` can be created; a new record grants no access until a moderator assigns the institutional role ([TE-36](../testing/test-evidence.md#te-36)). |
 | `GET /api/me/saved-listings`, `GET`, `PUT`, `DELETE /api/me/saved-listings/{listingId}` | `@authz.canStudent` on the controller (#23). Every query is scoped to the caller's user ID, so a student never sees or changes another student's saves. `PUT` saves only a listing that is discoverable now (the feed's eligibility rule, in the same statement as the insert); anything else returns the same 404 as an unknown ID. `DELETE` works in any listing state. The list returns no content for a saved listing that left discovery. |
 | `GET /api/institution/overview` | `DashboardAccess.requireOffice` |
 | `GET /api/company/dashboard` | `DashboardAccess.companyForDashboard` |

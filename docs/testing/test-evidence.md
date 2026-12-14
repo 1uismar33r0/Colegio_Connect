@@ -8,14 +8,14 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
 
 ## Evidence register
 
-<a id="te-33"></a>
+<a id="te-36"></a>
 
-### TE-33 - Moderator-created UPRM offices and departments (#162, US2)
+### TE-36 - Moderator-created UPRM offices and departments (#162, US2)
 
-**Revision and scope.** December 13, 2026, branch `feat/office-organizations`, based on main `13f7c85`, uncommitted working tree at the time of the run. Tracked in #162. It closes a gap found while rehearsing the core flows: an institutional role assignment needs an office organization ID, but offices could only be created with SQL. The proposal's access model keeps offices and departments as separate organization records with members that an administrator assigns (US2), so this adds no scope.
+**Revision and scope.** December 13, 2026, branch `feat/office-organizations`, first committed on main `13f7c85` and then merged with main `ef184c3` (after #158, #160 and #161). The results below are from the merged tree. Tracked in #162. It closes a gap found while rehearsing the core flows: an institutional role assignment needs an office organization ID, but offices could only be created with SQL. The proposal's access model keeps offices and departments as separate organization records with members that an administrator assigns (US2), so this adds no scope.
 
 - `GET /api/admin/organizations/offices` lists approved `UPRM_OFFICE` and `UPRM_DEPARTMENT` records by name, with their current institutional member count.
-- `POST /api/admin/organizations/offices` creates one record. The record is approved on creation and audited as `ORGANIZATION_CREATED` (migration V20 adds the action to `ck_audit_log_action`). Creating a record grants nobody access.
+- `POST /api/admin/organizations/offices` creates one record. The record is approved on creation and audited as `ORGANIZATION_CREATED` (migration V23 adds the action to `ck_audit_log_action`). Creating a record grants nobody access.
 - Names are trimmed and their internal spaces collapsed, and must be 2 to 255 characters long. `EXTERNAL_COMPANY` is refused, because companies register and are approved. A name that matches an existing office or department, ignoring case and spacing, returns 409. Creation runs under a transaction-scoped advisory lock and rechecks the moderator role inside it.
 - In the frontend, **Moderation → Organizations** now has an offices table (name, type, members, organization ID) and a create form above the existing company oversight. The audit log shows the new action.
 
@@ -30,18 +30,68 @@ Results use **Pass**, **Fail**, **Blocked**, or **Not run**. A Pass applies only
   - four concurrent creations of one name return exactly one 201 and three 409, leaving one row;
   - anonymous 401; student, office member and company representative 403 on both methods; missing CSRF 403; a revoked and then a suspended moderator session 403; no audit rows;
   - the service itself returns 403 for an account without the moderator role.
-- `FlywayUpgradeIntegrationTest` now expects V20 and passed 3/3. `RoleAssignmentIntegrationTest` passed 16/16.
+- `FlywayUpgradeIntegrationTest` now expects V23 and passed 3/3. `RoleAssignmentIntegrationTest` passed 16/16.
 - **Mutation checks.** In throwaway container copies: removing `@PreAuthorize` failed the denial test (200 instead of 403); removing the advisory lock failed the concurrency test; disabling the in-lock moderator recheck failed the service test. The working tree was not changed.
-- **Full backend suite.** `./mvnw --batch-mode verify` passed **306/306**, with no failures, errors or skips, and `BUILD SUCCESS`.
+- **Full backend suite.** `./mvnw --batch-mode verify` passed **327/327** on the merged tree, with no failures, errors or skips, and `BUILD SUCCESS`.
 - **OpenAPI.** The generated document differs from the committed one only by the offices path (operation IDs `listOfficeOrganizations`, `createOfficeOrganization`), the `OfficeRequest` and `OfficeResponse` schemas, and `ORGANIZATION_CREATED` in the audit action enum. The server URL stays `http://localhost:8080`. `schema.d.ts` was regenerated.
-- **Frontend.** Lint, `prettier --check --end-of-line auto`, typecheck and build passed. `vitest run` passed **238 tests in 27 files**, including six new Organizations cases: the table beside company oversight, the empty state, creation with a normalized name, an announced ID and a reloaded list, client-side validation with focus, a server 409, and axe.
+- **Frontend.** Lint, `prettier --check --end-of-line auto`, typecheck and build passed. `vitest run` passed **252 tests in 29 files**, including six new Organizations cases: the table beside company oversight, the empty state, creation with a normalized name, an announced ID and a reloaded list, client-side validation with focus, a server 409, and axe.
 - **Playwright.** **24/24 passed**, including a new axe page state for Moderation → Organizations.
 
-**Limits.** A Pass applies to this procedure only. Offices cannot yet be renamed or removed. Teammate review, the pair review of this authorization code, and CI on a pull request are pending. Open PRs #158 and #160 also add a V20 migration, and #160 also redefines `ck_audit_log_action`; whichever merges later must renumber its migration and keep both action lists.
+**Limits.** A Pass applies to this procedure only. Offices cannot yet be renamed or removed. Teammate review, the pair review of this authorization code, and CI on PR #163 are pending. The migration was renumbered from V20 to V23 after #158 and #160 merged V20–V22; V23 keeps every action allowed by V22 and adds `ORGANIZATION_CREATED`.
+<a id="te-35"></a>
+
+### TE-35 - Express Interest (#50/#79)
+
+December 13, 2026. Windows, Java 25, PostgreSQL 18.6, Chromium and Mailpit. Synthetic accounts. Feature `a5c13ca` passed 301 backend, 225 frontend and 20 mocked browser tests. Combined `2586b2e` (V20 through V22) passed 321 backend, 246 frontend and 23 mocked browser tests. Build, lint, formatting and type regeneration passed. The eight focused tests including forged consent passed at `7633d10` and combined `61415d3`. The combined live contract matched 57 paths after normalizing the local server address.
+
+Live on both builds, two verified students formed a team and a seeded moderator approved their project. A seeded approved company submitted support. Both students saw the pending request and each received one separate email. Duplicate submission sent no extra mail. Receipt allowlists, unrelated users, removal, suspension, role revocation, hidden and closed projects passed. Provider failure was simulated. Requests persist and remaining deliveries continue, with no automatic retry or hosted delivery claim.
+
+Proposed limits pending review are one request per organization/project, five per rolling hour and twenty per rolling day across representatives. Decisions and disclosure remain [unimplemented](sponsorship-consent.md).
+
+<a id="te-34"></a>
+
+### TE-34 - Student project publishing (#48/#78)
+
+December 13, 2026. Windows, Java 25, PostgreSQL 18.6, Mailpit and Chromium. Synthetic data only. Local `gabriel/local-48` at `b678cdd` passed 220 frontend tests, 20 mocked browser tests, lint, build and API type regeneration. Of 294 backend tests, only the V19 upgrade expectation failed. At `c791f81` the corrected V21 upgrade and project suites passed 8/8.
+
+Live combined rehearsal `438272a` with V20 and V21 passed. Register and verify two students, create a team, withdraw and repeat an invitation, join by alias, reject a contact-bearing draft, edit, submit and approve with a separate moderator. An approved company saw support needs only after review. Removal ended member access and closing ended discovery. Moderator and company fixtures were seeded. The serialized feed, detail and saved project checks passed, including hidden content.
+
+The V6 owner manages publishing. A membership row with no alias is an invitation, never consent. Invitations appear in the app. Free text still needs human review for disguised contact information. #50 should target the discoverable listing ID and notify eligible owners and accepted members. #52 needs paired decisions and a separate security review before any contact release. No sponsorship consent or hosted delivery was tested.
+
+<a id="te-33"></a>
+
+### TE-33 - Moderator accounts (#129, #10/#43)
+
+December 13, 2026. Local Windows branch `gabriel/129-accounts`, code `191d01da608ef6422ce1d153cbaec7891165dd74` on main `aa03bf1`. Synthetic accounts only.
+
+- Java 25, PostgreSQL 18.6 Testcontainers. Maven wrapper `clean verify` passed 292/292. The full test rerun with repeat-verification and pending-office checks passed 292/292. After narrowing the OpenAPI role enum, focused verification of registration, assignments and dashboard contract passed 33/33. Coverage includes live session denials, audit entries, company isolation, pagination, CSRF, duplicate invitations and mail failure rollback.
+- Node 24. Vitest passed 221/221 and mock-backed Playwright passed 20/20. Lint, typecheck, Prettier with automatic line endings, production build, Compose configuration and regenerated API type comparison passed.
+- Production frontend on local Spring with Mailpit and disposable PostgreSQL. A seeded moderator sent an invitation. The recipient registered and verified. Chromium confirmed a 390px account view without page overflow, immediate student and moderator changes, office grant, publication, discovery and office revocation. Company approval enabled drafting and rejection blocked it. Both decisions appeared in email and audit. The local harness used temporary ports and a seeded office.
+- Hosted email is unverified. Security review and hosted checks are required before integration.
 
 <a id="te-31"></a>
 
 ### TE-31 — Serialized privacy responses and stacked PR review
+
+#### December 13, 2026 - After #157
+
+On main `13f7c85db75575fa62c5e6575b1ada7aacca9977` with only the expanded test from `8f41594` (Git blob `b4d5d96`), Maven 3.10.2 `-o -B verify` in backend passed 305 tests, zero failures, errors or skips. Windows, Temurin 25.0.5.1, PostgreSQL 18.6 Testcontainers and synthetic accounts. All nine privacy cases passed, including four publisher and consent combinations, three saved-listing visibility states and two identity and scope checks. The seven saved-listing tests also passed. No forbidden marker appeared in the checked projections.
+
+After #158 landed on `c5246280c81924a81c3df6394e2e2e58b65e2e9f`, the suite added the RC checks for the new account detail and office options. In the same environment, run Maven `-o -B -Dtest=PrivacyResponseIntegrationTest,RoleAssignmentIntegrationTest,SavedListingIntegrationTest,RegistrationIntegrationTest,DashboardOpenApiIntegrationTest test`. All 49 passed with no errors or skips, including all nine privacy cases, 19 role checks and seven saved-listing cases.
+
+**Response inventory.** The [contract](../../frontend/openapi/openapi.json) has 45 paths and 53 operations. Of 28 GETs, CSRF has no response body. The other 27 are grouped below under `/api`. The [suite](../../backend/src/test/java/com/colegioconnect/listings/PrivacyResponseIntegrationTest.java) also checks login, writes and failure paths. Other mutations return identifiers, status, empty bodies or administrative projections covered by the role and moderation suites.
+
+| GET routes | Checks |
+| --- | --- |
+| `listings/feed`, `listings/{id}/details`, `me/activity` | Public keys, search, tags, private markers and activity counts |
+| `me/saved-listings` and `/{listingId}` beneath it | Exact envelope and state, nested feed allowlist, real PUT/DELETE, CSRF, anonymous and nonstudent denial, spoofed user ID, cross-user isolation, metadata only for hidden, closed and removed listings |
+| `auth/me`, `student/application-profile`, `student/applications` | Caller identity, private profile isolation, selected fields and consent |
+| Both `company` and `institution` listing collections, their `/{listing}/applicants` collections and `/{id}` details, `company/dashboard`, `institution/overview` | Publisher scope, unrelated student markers, receipt allowlists and ownership denials. #154 resolved the earlier route and aggregate findings. |
+| Under `admin`, `users`, `users/{id}`, `users/offices`, `role-assignments`, `accounts/{id}/restrictions`, `companies`, `companies/{id}/listings`, `listings/{id}/moderation`, `review-queue`, `organizations/pending`, `audit-events` | Anonymous and student denials, moderator reads screened for unrelated private values. Audit actor and target IDs are legitimate. These are marker checks, not exhaustive field allowlists. |
+
+#154 and #151 received human security review. #159 connected both response tabs. The expanded test still needs review and CI for #35/#71 and #33/#70. Reconcile the inventory again when #160 adds team and interest routes. No team contact release is covered here.
+
+#### Historical baseline before #157
 
 **December 11, 2026.** Fetched main `ee34ea5feb15210dac0ca6d394163e4b6dd7d0b1` includes #144 (merge `f83b3d462bfe0ee076a25f979ef63b5727df663e`) and #150. PR #151 head `304e2d4211e6599d990679b67fc53e1817d10b85` is the sole parent of #152 head `9ceb49ef944a4cd37b5eb0d8c053987b79bd0961`. Both had four successful hosted jobs and zero submitted teammate reviews at inspection. The tests are on `test/issue-35-response-privacy` at `d071d527bddc273ae9e2704a1fb5c59b0837391d`. The new [hosted run](https://github.com/1uismar33r0/Colegio_Connect/actions/runs/48922361531) passed Backend, Frontend, Container and CI Gate.
 

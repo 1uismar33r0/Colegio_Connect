@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,23 +22,42 @@ import com.colegioconnect.organizations.repository.RoleAssignmentRepository;
 public class AdminUserLookup {
     private final UserRepository users;
     private final RoleAssignmentRepository assignments;
+    private final JdbcTemplate jdbc;
 
-    public AdminUserLookup(UserRepository users, RoleAssignmentRepository assignments) {
+    public AdminUserLookup(UserRepository users, RoleAssignmentRepository assignments, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.users = users;
         this.assignments = assignments;
     }
 
+    public record OfficeOption(UUID id, String name) {}
+
+    public List<OfficeOption> offices() {
+        return jdbc.query("""
+                SELECT id, name FROM organizations
+                WHERE org_type IN ('UPRM_OFFICE','UPRM_DEPARTMENT') AND approval_status='APPROVED'
+                ORDER BY name, id
+                """, (row, index) -> new OfficeOption(row.getObject("id", UUID.class), row.getString("name")));
+    }
+
+    @Transactional(readOnly = true)
+    public AdminUserResponse account(UUID id) {
+        User user = users.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found."));
+        return AdminUserResponse.from(user, assignments.findWithOrganizationByUserIdIn(List.of(id)));
+    }
+
     @Transactional(readOnly = true)
     public AdminUserPageResponse search(String email, int page, int size) {
-        if (page < 0 || size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be non-negative and size must be between 1 and 100");
+        if (page < 0 || page > 10000 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be between 0 and 10000 and size must be between 1 and 100");
         }
         String normalized = email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
-        if (normalized.length() > 254 || !normalized.matches("[^@\\s]+@[^@\\s]+")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A complete email address is required.");
+        if (normalized.length() > 254) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search text is too long.");
         }
-        Page<User> result = users.findByNormalizedEmail(normalized,
-                PageRequest.of(page, size, Sort.by("email", "id")));
+        var bounds = PageRequest.of(page, size, Sort.by("email", "id"));
+        Page<User> result = normalized.isEmpty() ? users.findAll(bounds) : users.searchDirectory(normalized, bounds);
         List<UUID> ids = result.getContent().stream().map(User::getId).toList();
         Map<UUID, List<RoleAssignment>> byUser = ids.isEmpty() ? Map.of()
                 : assignments.findWithOrganizationByUserIdIn(ids).stream()

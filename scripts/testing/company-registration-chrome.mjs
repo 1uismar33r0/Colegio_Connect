@@ -86,6 +86,8 @@ try {
     await company
       .getByRole("link", { name: "enter your verification code" })
       .click();
+    // The registration form also has an email field during the route transition.
+    await company.locator("[name=code]").waitFor();
     await company.locator("[name=email]").fill(email);
     const code = (await message(email, "Verification Code")).match(
       /\b\d{6}\b/,
@@ -138,12 +140,12 @@ try {
     await company
       .getByText("Decision reason: " + reason, { exact: true })
       .waitFor();
-    assert.equal(
-      await company
-        .getByRole("button", { name: /Post an opportunity/ })
-        .isDisabled(),
-      true,
-    );
+    const post = company.getByRole("button", { name: /Post an opportunity/ });
+    assert.equal(await post.isEnabled(), approve);
+    if (approve) {
+      await post.click();
+      await company.getByRole("heading", { name: "New opportunity" }).waitFor();
+    }
     const decision = await message(email, "company decision");
     assert.ok(decision.includes(name) && decision.includes(reason));
     await moderator.goto(site + "/moderation/audit");

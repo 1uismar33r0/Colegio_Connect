@@ -1,6 +1,10 @@
 import { useCallback, useId, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { createOffice, getOffices, type Office } from '../../api/admin'
+import {
+  createOfficeOrganization,
+  getOfficeOrganizations,
+  type OfficeOrganization as Office,
+} from '../../api/admin'
 import { useApiData } from '../../api/useApiData'
 import { useFormSubmit, ValidationFailure } from '../../auth/useFormSubmit'
 import { AsyncContent } from '../../components/AsyncContent'
@@ -21,7 +25,7 @@ const TYPE_LABEL: Record<OfficeType, string> = {
  * belongs to. Creating a record grants nobody access; members are assigned in Accounts.
  */
 export function OfficeDirectory() {
-  const offices = useApiData(useCallback(() => getOffices(), []))
+  const offices = useApiData(useCallback(() => getOfficeOrganizations(), []))
   const [created, setCreated] = useState<Office>()
 
   return (
@@ -99,7 +103,7 @@ function CreateOfficeForm({ onCreated }: { onCreated: (office: Office) => void }
       if (name.length < 2 || name.length > 255) {
         throw new ValidationFailure({ name: 'Enter a name between 2 and 255 characters.' })
       }
-      const office = await createOffice({ name, type })
+      const office = await createOfficeOrganization({ name, type })
       form.reset()
       onCreated(office)
     })

@@ -41,7 +41,9 @@ public class ModerationCaseService {
                 """, (rs, row) -> new ReportReason(rs.getString("detail"), rs.getTimestamp("received_at").toInstant(),
                         rs.getBoolean("contributing")), id);
         return jdbc.query("""
-                SELECT title, summary, status, publisher_user_id, closes_at,
+                SELECT title, CASE WHEN capstone_team_id IS NOT NULL AND category_detail IS NOT NULL
+                       THEN summary || ' - Support needed: ' || category_detail ELSE summary END AS summary,
+                       status, publisher_user_id, closes_at,
                        (SELECT a.id FROM audit_log a WHERE a.target_type='LISTING' AND a.target_id=l.id
                          ORDER BY a.occurred_at DESC, a.id DESC LIMIT 1) AS last_decision
                   FROM listings l WHERE id=? AND (status IN ('IN_REVIEW','HIDDEN') OR ?)

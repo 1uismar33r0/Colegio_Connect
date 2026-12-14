@@ -1,7 +1,12 @@
 import axe from 'axe-core'
 import { expect, vi } from 'vitest'
 import * as adminApi from '../api/admin'
-import type { AuditPage, Office, PendingCompanyPage, RoleAssignment } from '../api/admin'
+import type {
+  AuditPage,
+  OfficeOrganization,
+  PendingCompanyPage,
+  RoleAssignment,
+} from '../api/admin'
 import { ApiError } from '../api/problem'
 import * as roleData from '../api/roleData'
 import { OPPORTUNITY_CATEGORIES } from '../api/listingOptions'
@@ -218,6 +223,13 @@ export const adminFixtures = {
     totalPages: 1,
   } satisfies AuditPage,
 
+  member: {
+    id: ADMIN_IDS.member,
+    email: 'member@upr.edu',
+    status: 'ACTIVE',
+    emailVerified: true,
+    accountType: 'UPRM_MEMBER',
+  } as const,
   memberRoles: [
     {
       id: '0190dddd-0000-7000-8000-000000000001',
@@ -232,9 +244,9 @@ export const adminFixtures = {
     },
   ] satisfies RoleAssignment[],
 
-  offices: [
+  officeOrganizations: [
     { id: ADMIN_IDS.office, name: 'Office of Student Research', type: 'UPRM_OFFICE', members: 1 },
-  ] satisfies Office[],
+  ] satisfies OfficeOrganization[],
 }
 
 type AdminApi = Pick<
@@ -243,11 +255,15 @@ type AdminApi = Pick<
   | 'getRestrictions'
   | 'getPendingCompanies'
   | 'getAuditEvents'
+  | 'getAccount'
+  | 'getOffices'
+  | 'searchAccounts'
+  | 'inviteMember'
   | 'getRoleAssignments'
   | 'assignRole'
   | 'revokeRole'
-  | 'getOffices'
-  | 'createOffice'
+  | 'getOfficeOrganizations'
+  | 'createOfficeOrganization'
   | 'getCompanySummaries'
 >
 type AdminOverrides = { [K in keyof AdminApi]?: AdminApi[K] }
@@ -265,10 +281,18 @@ export function mockAdminApi(overrides: AdminOverrides = {}) {
     }),
     getAuditEvents: async () => adminFixtures.auditEvents,
     getRoleAssignments: async () => adminFixtures.memberRoles,
+    getAccount: async (id) => ({
+      ...adminFixtures.member,
+      id,
+      roleAssignments: adminFixtures.memberRoles,
+    }),
+    getOffices: async () => [{ id: ADMIN_IDS.office, name: 'Registrar' }],
+    searchAccounts: async () => ({ items: [adminFixtures.member], totalPages: 1 }),
+    inviteMember: async () => undefined,
     assignRole: async (body) => ({ id: '0190dddd-0000-7000-8000-0000000000ff', ...body }),
     revokeRole: async () => undefined,
-    getOffices: async () => adminFixtures.offices,
-    createOffice: async (body) => ({
+    getOfficeOrganizations: async () => adminFixtures.officeOrganizations,
+    createOfficeOrganization: async (body) => ({
       id: '0190bbbb-0000-7000-8000-0000000000ff',
       members: 0,
       ...body,

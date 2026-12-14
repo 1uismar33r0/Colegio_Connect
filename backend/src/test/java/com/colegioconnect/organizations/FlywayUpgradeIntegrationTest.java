@@ -78,7 +78,7 @@ class FlywayUpgradeIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "SELECT version FROM " + schema + ".flyway_schema_history "
                         + "WHERE success = TRUE ORDER BY installed_rank DESC LIMIT 1",
-                String.class)).isEqualTo("20");
+                String.class)).isEqualTo("23");
         assertThat(jdbc.queryForObject(
                 "SELECT review_received_at FROM " + schema + ".organizations WHERE id = ?",
                 java.time.OffsetDateTime.class, companyId)).isNull();

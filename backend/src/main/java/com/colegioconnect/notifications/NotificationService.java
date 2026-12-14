@@ -25,6 +25,13 @@ public class NotificationService {
         this.sender = sender;
     }
 
+    public void sendInvitation(String email, String registrationUrl) {
+        String body = "You are invited to Colegio Connect. Open " + registrationUrl
+                + " and create a UPRM account using this address. Choose your own password and verify"
+                + " the code sent to you. Never share your code or password. You may ignore this invitation.";
+        deliver("account-invitation", new EmailMessage(email, "Join Colegio Connect", body));
+    }
+
     public void sendVerificationCode(String email, String code, Duration lifetime) {
         deliver("verification-code", EmailTemplates.verificationCode(email, code, lifetime));
     }
@@ -47,6 +54,17 @@ public class NotificationService {
                     "Sign in to Colegio Connect to view your application updates."));
         } catch (EmailDeliveryException ignored) {
             // The dashboard is authoritative. The delivery adapter logs a masked failure.
+        }
+    }
+
+    @TransactionalEventListener
+    public void interestReceived(InterestReceived notice) {
+        try {
+            deliver("interest-received", new EmailMessage(notice.recipient(),
+                    "Colegio Connect: Express Interest received",
+                    "A company offered support. Sign in and open Sponsorship requests in your student dashboard."));
+        } catch (EmailDeliveryException ignored) {
+            // Already logged with a masked address. Continue delivery to other members.
         }
     }
 

@@ -35,16 +35,51 @@ import com.colegioconnect.organizations.entity.OrgType;
 import com.colegioconnect.organizations.entity.Organization;
 import com.colegioconnect.organizations.entity.Role;
 import com.colegioconnect.organizations.entity.RoleAssignment;
+import com.colegioconnect.notifications.FakeEmailSender;
 import com.colegioconnect.organizations.service.AdminBootstrap;
 import com.colegioconnect.security.NegativeAuthorizationTestHarness;
 
-@SpringBootTest
+@SpringBootTest(properties = {"app.mail.provider=fake", "app.registration-url=https://campus.example.test/register"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
 
     @Autowired private AdminBootstrap adminBootstrap;
     @Autowired private RoleAssignmentService roleService;
+
+    @Autowired private FakeEmailSender mail;
+
+    @Test
+    void invitationsUseSelfRegistrationWithoutCreatingCredentials() throws Exception {
+        mail.clear();
+        var mod = login(activeVerifiedUser("moderator@upr.edu", Role.MODERATOR));
+        var student = login(activeVerifiedUser("reader@upr.edu", Role.STUDENT));
+        String path = "/api/admin/users/invitations";
+        String body = "{\"email\":\"Invite@upr.edu\"}";
+        mockMvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(path).session(student).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(path).session(mod).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post(path).session(mod).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("upr.edu", "example.test"))).andExpect(status().isBadRequest());
+        assertThat(mail.getSentMessages()).isEmpty();
+        mail.failNext(new RuntimeException("Unavailable"));
+        mockMvc.perform(post(path).session(mod).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable());
+        for (String request : java.util.List.of(body, body.toLowerCase(java.util.Locale.ROOT), body.replace("Invite", "reader"))) {
+            var response = mockMvc.perform(post(path).with(csrf()).session(mod)
+                            .contentType(MediaType.APPLICATION_JSON).content(request))
+                    .andExpect(status().isNoContent()).andReturn().getResponse();
+            assertThat(response.getContentAsString()).isEmpty();
+        }
+        assertThat(mail.getSentMessages()).singleElement().satisfies(message -> {
+            assertThat(message.to()).isEqualTo("invite@upr.edu");
+            assertThat(message.body()).contains("https://campus.example.test/register").doesNotContain("token=", TEST_PASSWORD);
+        });
+        assertThat(userRepository.existsByEmail("invite@upr.edu")).isFalse();
+    }
 
     // ---- Assign ----
 
@@ -179,10 +214,12 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
         // institutional needs a UPRM organization
         assign(session, target.getId(), "INSTITUTIONAL", null).andExpect(status().isBadRequest());
         assign(session, target.getId(), "INSTITUTIONAL", company.getId()).andExpect(status().isBadRequest());
+        var pending = organization("Pending office", OrgType.UPRM_OFFICE, ApprovalStatus.PENDING);
+        assign(session, target.getId(), "INSTITUTIONAL", pending.getId()).andExpect(status().isBadRequest());
         // moderator is a platform role, no organization
         assign(session, target.getId(), "MODERATOR", office.getId()).andExpect(status().isBadRequest());
-        // other roles are not handled by this endpoint
-        assign(session, target.getId(), "STUDENT", null).andExpect(status().isBadRequest());
+        // Student is global too
+        assign(session, target.getId(), "STUDENT", office.getId()).andExpect(status().isBadRequest());
 
         assertThat(roleAssignmentRepository.findByUserId(target.getId())).isEmpty();
         assertThat(auditEventRepository.count()).isZero();
@@ -219,28 +256,74 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
     }
 
     @Test
-    void approvedCompanyGrantAndRevokeAreScopedToOneOrganization() throws Exception {
+    void companyAccessCannotBeChangedThroughGenericRoles() throws Exception {
         User mod = activeVerifiedUser("scope.mod@upr.edu", Role.MODERATOR);
         User companyUser = new User("scope@example.test", passwordEncoder.encode(TEST_PASSWORD),
                 com.colegioconnect.accounts.entity.AccountType.EXTERNAL_ORGANIZATION);
         companyUser.setEmailVerified(true);
         userRepository.saveAndFlush(companyUser);
         Organization first = organization("First", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
-        Organization second = organization("Second", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
-        Organization pending = organization("Pending", OrgType.EXTERNAL_COMPANY, ApprovalStatus.PENDING);
         MockHttpSession session = login(mod);
-        assign(session, companyUser.getId(), "COMPANY", pending.getId()).andExpect(status().isConflict());
-        assign(session, mod.getId(), "COMPANY", first.getId()).andExpect(status().isBadRequest());
-        assign(session, companyUser.getId(), "COMPANY", first.getId()).andExpect(status().isCreated());
-        assign(session, companyUser.getId(), "COMPANY", second.getId()).andExpect(status().isCreated());
-        UUID id = roleAssignmentRepository.findByUserId(companyUser.getId()).stream()
-                .filter(a -> a.getOrganization().getId().equals(first.getId())).findFirst().orElseThrow().getId();
+        assign(session, companyUser.getId(), "COMPANY", first.getId()).andExpect(status().isBadRequest());
+        assign(session, companyUser.getId(), "STUDENT", null).andExpect(status().isBadRequest());
+        UUID id = assign(companyUser, Role.COMPANY, first).getId();
         mockMvc.perform(delete("/api/admin/role-assignments/{id}", id).session(session).with(csrf()))
+                .andExpect(status().isBadRequest());
+        assertThat(roleAssignmentRepository.findById(id)).isPresent();
+        assertThat(auditEventRepository.count()).isZero();
+    }
+
+    @Test
+    void studentRevocationSurvivesLoginAndAppliesToExistingSessions() throws Exception {
+        var mod = activeVerifiedUser("mod@upr.edu", Role.MODERATOR);
+        var student = activeVerifiedUser("learner@upr.edu", Role.STUDENT);
+        var admin = login(mod);
+        var original = login(student);
+        var id = roleAssignmentRepository.findByUserId(student.getId()).getFirst().getId();
+        mockMvc.perform(get("/api/me/activity").session(original)).andExpect(status().isOk());
+        mockMvc.perform(delete("/api/admin/role-assignments/{id}", id).session(admin).with(csrf()))
                 .andExpect(status().isNoContent());
-        assertThat(roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationId(
-                companyUser.getId(), Role.COMPANY, first.getId())).isFalse();
-        assertThat(roleAssignmentRepository.existsByUserIdAndRoleAndOrganizationId(
-                companyUser.getId(), Role.COMPANY, second.getId())).isTrue();
+        mockMvc.perform(post("/api/auth/verify").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"learner@upr.edu\",\"code\":\"000000\"}"))
+                .andExpect(status().isBadRequest());
+        for (var session : java.util.List.of(original, login(student))) {
+            mockMvc.perform(get("/api/me/activity").session(session)).andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/student/applications").session(session)).andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/auth/me").session(session)).andExpect(jsonPath("$.roles").isEmpty());
+        }
+        assign(admin, student.getId(), "STUDENT", null).andExpect(status().isCreated());
+        assign(admin, student.getId(), "STUDENT", null).andExpect(status().isConflict());
+        mockMvc.perform(get("/api/me/activity").session(original)).andExpect(status().isOk());
+        assertThat(auditEventRepository.findAll()).extracting(e -> e.getAction())
+                .containsExactlyInAnyOrder(AuditAction.ROLE_ASSIGNED, AuditAction.ROLE_REVOKED);
+    }
+
+    @Test
+    void directoryIsBoundedLiteralAndModeratorOnly() throws Exception {
+        var mod = login(activeVerifiedUser("admin@upr.edu", Role.MODERATOR));
+        var student = login(activeVerifiedUser("student@upr.edu", Role.STUDENT));
+        String path = "/api/admin/users";
+        var target = userRepository.findByEmail("student@upr.edu").orElseThrow();
+        organization("Office", OrgType.UPRM_OFFICE, ApprovalStatus.APPROVED);
+        organization("Company", OrgType.EXTERNAL_COMPANY, ApprovalStatus.APPROVED);
+        for (String url : java.util.List.of(path + "/offices", path + "/" + target.getId())) {
+            mockMvc.perform(get(url).session(student)).andExpect(status().isForbidden());
+        }
+        mockMvc.perform(get(path + "/offices").session(mod)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].name").value("Office"));
+        mockMvc.perform(get(path + "/" + target.getId()).session(mod)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailVerified").value(true)).andExpect(jsonPath("$.passwordHash").doesNotExist());
+        mockMvc.perform(get(path + "/" + UUID.randomUUID()).session(mod)).andExpect(status().isNotFound());
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get(path).session(student)).andExpect(status().isForbidden());
+        mockMvc.perform(get(path).session(mod).param("size","1").param("page","1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.items[0].email").value("student@upr.edu"));
+        mockMvc.perform(get(path).session(mod).param("email","STUD"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(get(path).session(mod).param("email","%_"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mockMvc.perform(get(path).session(mod).param("page","10001")).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -272,6 +355,7 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.items[0].id").value(target.getId().toString()))
                 .andExpect(jsonPath("$.items[0].email").value(target.getEmail()))
                 .andExpect(jsonPath("$.items[0].accountType").value("UPRM_MEMBER"))
+                .andExpect(jsonPath("$.items[0].emailVerified").value(true))
                 .andExpect(jsonPath("$.items[0].status").value("ACTIVE"))
                 .andExpect(jsonPath("$.items[0].roles[0]").value("INSTITUTIONAL"))
                 .andExpect(jsonPath("$.items[0].roles[1]").value("STUDENT"))
@@ -282,7 +366,7 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.size").value(1))
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(body).doesNotContain("passwordHash", "verificationCode", "session", "emailVerified");
+        assertThat(body).doesNotContain("passwordHash", "verificationCode", "session", "token", "password");
 
         mockMvc.perform(get("/api/admin/users?email=search.target@upr.edu&page=1&size=1")
                         .session(session))
@@ -291,7 +375,7 @@ class RoleAssignmentIntegrationTest extends NegativeAuthorizationTestHarness {
                 .andExpect(jsonPath("$.totalElements").value(1));
         mockMvc.perform(get("/api/admin/users?email=x&size=101").session(session))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/admin/users?email=x").session(session))
+        mockMvc.perform(get("/api/admin/users").param("email", "a".repeat(255)).session(session))
                 .andExpect(status().isBadRequest());
     }
 
