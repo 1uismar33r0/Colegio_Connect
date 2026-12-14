@@ -11,6 +11,49 @@
     }
   ],
   "paths": {
+    "/api/student/teams/{team}/projects/{id}": {
+      "put": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "editProject",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/student/application-profile": {
       "get": {
         "tags": [
@@ -188,6 +231,257 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/teams": {
+      "get": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "myTeams",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudentTeam"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "createTeam",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/projects": {
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "createProject",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/projects/{id}/{action}": {
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "projectAction",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUBMIT",
+                "REOPEN",
+                "CLOSE"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/invitations": {
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "inviteStudent",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/invitations/withdraw": {
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "withdrawInvitation",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/accept": {
+      "post": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "joinTeam",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamAlias"
               }
             }
           },
@@ -696,6 +990,79 @@
         }
       }
     },
+    "/api/company/interests": {
+      "get": {
+        "tags": [
+          "interest-controller"
+        ],
+        "operationId": "sentInterests",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterestReceipt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "interest-controller"
+        ],
+        "operationId": "expressInterest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterestOffer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/verify": {
       "post": {
         "tags": [
@@ -1048,6 +1415,41 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountRestrictions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/student/interests": {
+      "get": {
+        "tags": [
+          "interest-controller"
+        ],
+        "operationId": "incomingInterests",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterestReceipt"
+                  }
                 }
               }
             }
@@ -1458,6 +1860,29 @@
         }
       }
     },
+    "/api/company/interests/organizations": {
+      "get": {
+        "tags": [
+          "interest-controller"
+        ],
+        "operationId": "sponsors",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Sponsor"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/company/dashboard": {
       "get": {
         "tags": [
@@ -1847,6 +2272,63 @@
         }
       }
     },
+    "/api/student/teams/{team}/membership": {
+      "delete": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "leaveTeam",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/student/teams/{team}/members/{membership}": {
+      "delete": {
+        "tags": [
+          "team-publishing-controller"
+        ],
+        "operationId": "removeMember",
+        "parameters": [
+          {
+            "name": "team",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membership",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/admin/role-assignments/{id}": {
       "delete": {
         "tags": [
@@ -1874,6 +2356,42 @@
   },
   "components": {
     "schemas": {
+      "ProjectDraft": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "support": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 0
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "deadline",
+          "description",
+          "support",
+          "title",
+          "version"
+        ]
+      },
       "Fields": {
         "type": "object",
         "properties": {
@@ -1994,6 +2512,46 @@
           "title"
         ]
       },
+      "TeamName": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "TeamInvite": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "TeamAlias": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "alias"
+        ]
+      },
       "Answer": {
         "type": "object",
         "properties": {
@@ -2035,6 +2593,29 @@
         },
         "required": [
           "email"
+        ]
+      },
+      "InterestOffer": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "support": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "organizationId",
+          "projectId",
+          "support"
         ]
       },
       "VerifyRequest": {
@@ -2322,6 +2903,143 @@
         "required": [
           "reviewRequired",
           "status"
+        ]
+      },
+      "StudentTeam": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MEMBER",
+              "INVITED"
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Teammate"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamProject"
+            }
+          }
+        },
+        "required": [
+          "access",
+          "id",
+          "members",
+          "name",
+          "projects"
+        ]
+      },
+      "TeamProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "support": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "REJECTED",
+              "CLOSED",
+              "HIDDEN",
+              "REMOVED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "deadline",
+          "description",
+          "id",
+          "status",
+          "support",
+          "title",
+          "version"
+        ]
+      },
+      "Teammate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "alias": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alias",
+          "id"
+        ]
+      },
+      "InterestReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company": {
+            "type": "string"
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "support": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "company",
+          "id",
+          "status",
+          "submittedAt",
+          "support"
         ]
       },
       "Receipt": {
@@ -2737,6 +3455,22 @@
             "format": "int64"
           }
         }
+      },
+      "Sponsor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "CompanyActiveItem": {
         "type": "object",
@@ -3215,6 +3949,18 @@
               "LISTING_REMOVED",
               "POSTER_FLAG_CLEARED",
               "ACCOUNT_SUSPENDED",
+              "TEAM_CREATED",
+              "TEAM_INVITE_REQUESTED",
+              "TEAM_INVITE_WITHDRAWN",
+              "TEAM_JOINED",
+              "TEAM_LEFT",
+              "TEAM_MEMBER_REMOVED",
+              "PROJECT_CREATED",
+              "PROJECT_EDITED",
+              "PROJECT_SUBMITTED",
+              "PROJECT_REOPENED",
+              "PROJECT_CLOSED",
+              "INTEREST_SENT",
               "SPONSORSHIP_ACCEPTED"
             ]
           },
@@ -3224,6 +3970,7 @@
               "USER",
               "ORGANIZATION",
               "LISTING",
+              "TEAM",
               "SPONSORSHIP_REQUEST"
             ]
           },

@@ -18,6 +18,8 @@ import { ReviewQueue } from './pages/moderation/ReviewQueue'
 import { RoleManagement } from './pages/moderation/RoleManagement'
 import { NotFound } from './pages/NotFound'
 import { SectionPlaceholder } from './pages/SectionPlaceholder'
+import { IncomingInterests, SentInterests } from './pages/Interests'
+import { Teams } from './pages/student/Teams'
 import { ApplicationProfile, StudentApplications } from './pages/student/Applications'
 import { SavedListings } from './pages/student/SavedListings'
 import { StudentDiscover, StudentAreaShell } from './pages/student/StudentDiscover'
@@ -74,6 +76,8 @@ export const roleRoutes: RouteObject[] = [
     'Student sections',
     { label: 'Discover', element: <StudentDiscover /> },
     [
+      { path: 'interests', label: 'Sponsorship requests', element: <IncomingInterests /> },
+      { path: 'teams', label: 'Capstone teams', element: <Teams /> },
       { path: 'responses', label: 'My responses', element: <StudentApplications /> },
       { path: 'saved', label: 'Saved opportunities', element: <SavedListings /> },
       { path: 'profile', label: 'Profile', element: <ApplicationProfile /> },
@@ -96,6 +100,7 @@ export const roleRoutes: RouteObject[] = [
     'Organization sections',
     { label: 'Dashboard', element: <CompanyArea /> },
     [
+      { path: 'interests', label: 'Sent interest', element: <SentInterests /> },
       { path: 'opportunities', label: 'Opportunities', element: <CompanyArea /> },
       { path: 'responses', label: 'Student responses', element: <CompanyArea responses /> },
       { path: 'profile', label: 'Organization profile', issue: 16 },

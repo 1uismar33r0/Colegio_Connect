@@ -57,6 +57,17 @@ public class NotificationService {
         }
     }
 
+    @TransactionalEventListener
+    public void interestReceived(InterestReceived notice) {
+        try {
+            deliver("interest-received", new EmailMessage(notice.recipient(),
+                    "Colegio Connect: Express Interest received",
+                    "A company offered support. Sign in and open Sponsorship requests in your student dashboard."));
+        } catch (EmailDeliveryException ignored) {
+            // Already logged with a masked address. Continue delivery to other members.
+        }
+    }
+
     private void deliver(String template, EmailMessage message) {
         String provider = sender.getClass().getSimpleName();
         String recipient = mask(message.to());

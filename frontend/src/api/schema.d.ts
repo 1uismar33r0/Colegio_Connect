@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/student/teams/{team}/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["editProject"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/student/application-profile": {
         parameters: {
             query?: never;
@@ -71,6 +87,102 @@ export interface paths {
         get?: never;
         put: operations["edit"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myTeams"];
+        put?: never;
+        post: operations["createTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/projects/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["projectAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inviteStudent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/invitations/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["joinTeam"];
         delete?: never;
         options?: never;
         head?: never;
@@ -241,6 +353,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sentInterests"];
+        put?: never;
+        post: operations["expressInterest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/verify": {
         parameters: {
             query?: never;
@@ -380,6 +508,22 @@ export interface paths {
         get: operations["accountRestrictions"];
         put?: never;
         post: operations["changeRestriction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incomingInterests"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -552,6 +696,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["applicant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/interests/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sponsors"];
         put?: never;
         post?: never;
         delete?: never;
@@ -746,6 +906,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/student/teams/{team}/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["leaveTeam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/student/teams/{team}/members/{membership}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/role-assignments/{id}": {
         parameters: {
             query?: never;
@@ -766,6 +958,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ProjectDraft: {
+            title: string;
+            description: string;
+            support: string;
+            /** Format: date-time */
+            deadline: string;
+            /** Format: int64 */
+            version: number;
+        };
         Fields: {
             /** @enum {string} */
             studyArea?: "ENGINEERING" | "SCIENCE" | "BUSINESS" | "HUMANITIES" | "AGRICULTURE" | "OTHER";
@@ -795,6 +996,16 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        TeamName: {
+            name: string;
+        };
+        TeamInvite: {
+            /** Format: email */
+            email: string;
+        };
+        TeamAlias: {
+            alias: string;
+        };
         Answer: {
             /** @enum {string} */
             decision: "ACCEPT" | "DECLINE";
@@ -805,6 +1016,13 @@ export interface components {
         };
         Offer: {
             email: string;
+        };
+        InterestOffer: {
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            projectId: string;
+            support: string;
         };
         VerifyRequest: {
             /** Format: email */
@@ -885,6 +1103,43 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED";
             reviewRequired: boolean;
+        };
+        StudentTeam: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            access: "OWNER" | "MEMBER" | "INVITED";
+            members: components["schemas"]["Teammate"][];
+            projects: components["schemas"]["TeamProject"][];
+        };
+        TeamProject: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: string;
+            support: string;
+            /** Format: date-time */
+            deadline: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
+            /** Format: int64 */
+            version: number;
+        };
+        Teammate: {
+            /** Format: uuid */
+            id: string;
+            alias: string;
+        };
+        InterestReceipt: {
+            /** Format: uuid */
+            id: string;
+            company: string;
+            project?: string | null;
+            support: string;
+            status: string;
+            /** Format: date-time */
+            submittedAt: string;
         };
         Receipt: {
             /** Format: uuid */
@@ -1022,6 +1277,11 @@ export interface components {
             status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "CLOSED" | "HIDDEN" | "REMOVED";
             /** Format: int64 */
             version?: number;
+        };
+        Sponsor: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         CompanyActiveItem: {
             /** Format: uuid */
@@ -1165,9 +1425,9 @@ export interface components {
             /** @enum {string} */
             actorKind?: "USER" | "SYSTEM";
             /** @enum {string} */
-            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "SPONSORSHIP_ACCEPTED";
+            action?: "ROLE_ASSIGNED" | "ROLE_REVOKED" | "ORGANIZATION_APPROVED" | "ORGANIZATION_REJECTED" | "LISTING_APPROVED" | "LISTING_REJECTED" | "LISTING_CLEARED" | "LISTING_HIDDEN" | "LISTING_AUTO_HIDDEN" | "LISTING_REMOVED" | "POSTER_FLAG_CLEARED" | "ACCOUNT_SUSPENDED" | "TEAM_CREATED" | "TEAM_INVITE_REQUESTED" | "TEAM_INVITE_WITHDRAWN" | "TEAM_JOINED" | "TEAM_LEFT" | "TEAM_MEMBER_REMOVED" | "PROJECT_CREATED" | "PROJECT_EDITED" | "PROJECT_SUBMITTED" | "PROJECT_REOPENED" | "PROJECT_CLOSED" | "INTEREST_SENT" | "SPONSORSHIP_ACCEPTED";
             /** @enum {string} */
-            targetType?: "USER" | "ORGANIZATION" | "LISTING" | "SPONSORSHIP_REQUEST";
+            targetType?: "USER" | "ORGANIZATION" | "LISTING" | "TEAM" | "SPONSORSHIP_REQUEST";
             /** Format: uuid */
             targetId?: string;
             /** Format: date-time */
@@ -1204,6 +1464,31 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    editProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectDraft"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     profile: {
         parameters: {
             query?: never;
@@ -1344,6 +1629,172 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    myTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentTeam"][];
+                };
+            };
+        };
+    };
+    createTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamName"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    createProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    projectAction: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                team: string;
+                id: string;
+                action: "SUBMIT" | "REOPEN" | "CLOSE";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inviteStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInvite"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdrawInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamInvite"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    joinTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamAlias"];
             };
         };
         responses: {
@@ -1646,6 +2097,53 @@ export interface operations {
             };
         };
     };
+    sentInterests: {
+        parameters: {
+            query: {
+                organizationId: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InterestReceipt"][];
+                };
+            };
+        };
+    };
+    expressInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterestOffer"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     verify: {
         parameters: {
             query?: never;
@@ -1924,6 +2422,28 @@ export interface operations {
             };
         };
     };
+    incomingInterests: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InterestReceipt"][];
+                };
+            };
+        };
+    };
     mine_1: {
         parameters: {
             query?: never;
@@ -2151,6 +2671,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sponsors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Sponsor"][];
                 };
             };
         };
@@ -2394,6 +2934,47 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AuditPageResponse"];
                 };
+            };
+        };
+    };
+    leaveTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team: string;
+                membership: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

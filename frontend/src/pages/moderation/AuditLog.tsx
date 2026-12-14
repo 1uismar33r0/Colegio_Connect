@@ -19,6 +19,18 @@ const ACTION_LABEL: Record<NonNullable<AuditEvent['action']>, string> = {
   LISTING_REMOVED: 'Listing removed',
   POSTER_FLAG_CLEARED: 'Poster review flag cleared',
   ACCOUNT_SUSPENDED: 'Account suspended',
+  TEAM_CREATED: 'Team created',
+  TEAM_INVITE_REQUESTED: 'Team invitation requested',
+  TEAM_INVITE_WITHDRAWN: 'Team invitation withdrawn',
+  TEAM_JOINED: 'Team joined',
+  TEAM_LEFT: 'Team left or invitation declined',
+  TEAM_MEMBER_REMOVED: 'Team member removed',
+  PROJECT_CREATED: 'Project created',
+  PROJECT_EDITED: 'Project edited',
+  PROJECT_SUBMITTED: 'Project submitted',
+  PROJECT_REOPENED: 'Project reopened',
+  PROJECT_CLOSED: 'Project closed',
+  INTEREST_SENT: 'Sponsorship interest sent',
   SPONSORSHIP_ACCEPTED: 'Sponsorship accepted',
 }
 
@@ -26,6 +38,7 @@ const TARGET_LABEL: Record<NonNullable<AuditEvent['targetType']>, string> = {
   USER: 'Account',
   ORGANIZATION: 'Organization',
   LISTING: 'Listing',
+  TEAM: 'Capstone team',
   SPONSORSHIP_REQUEST: 'Sponsorship request',
 }
 
