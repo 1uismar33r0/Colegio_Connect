@@ -145,7 +145,7 @@ async function signIn(role, companyName) {
   }
   return { page, email };
 }
-try {
+async function sponsorship() {
   const { page: p } = await signIn("student48");
   p.setDefaultTimeout(15000);
   const link = (page, name) =>
@@ -447,6 +447,19 @@ from users u,organizations o,generate_series(1,1) i where email='publisher@upr.e
   );
   await checks.accounts(m, learner, officeId, scan);
   await checks.approvals(m, signIn);
+}
+try {
+  if (process.env.REHEARSAL_MODE === "publishing") {
+    const { publisherDemo } = await import("./publisher-demo.mjs");
+    sql(`insert into organizations(name,org_type,approval_status)
+      values ('Fixture department','UPRM_DEPARTMENT','APPROVED');
+      insert into role_assignments(user_id,role,organization_id)
+      select u.id,'INSTITUTIONAL',o.id from users u,organizations o
+      where email='publisher@upr.edu' and o.org_type='UPRM_DEPARTMENT';`);
+    await publisherDemo(url, login, headers, load.resolve("axe-core/axe.min.js"));
+  } else {
+    await sponsorship();
+  }
   assert.equal(failures, 0, "uncaught browser errors, CSP violations or 5xx");
 } finally {
   await browser.close();

@@ -1,7 +1,10 @@
 # From a new pwsh process with Java 25, Docker, a packaged backend, frontend build and Chromium.
-param([switch]$Passive)
+param([switch]$Passive, [switch]$Publishing, [string]$ApplicationRoot)
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '../..'))
+if ($Publishing -and $Passive) { throw 'Passive checks need the complete rehearsal.' }
+if ($ApplicationRoot) { Set-Location -LiteralPath $ApplicationRoot }
+$env:REHEARSAL_MODE = if ($Publishing) { 'publishing' } else { 'sponsorship' }
 $endpoint = docker context inspect --format '{{.Endpoints.docker.Host}}'
 if ($LASTEXITCODE -or $env:DOCKER_HOST -or $endpoint -notmatch '^(npipe|unix)://') {
     throw 'A local Docker context is required.'

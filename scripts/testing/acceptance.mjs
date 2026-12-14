@@ -147,19 +147,22 @@ export function workflow(url, headers) {
       );
     }
   }
-  async function companyCall(student, company, mod) {
+  async function companyCall(student, company, mod, publishedId) {
     const title = "Sponsor call";
-    const id = await post(
-      company,
-      "/api/company/listings",
-      draft("CAPSTONE", title),
-      201,
-    );
-    assert.equal(
-      await post(company, "/api/company/listings/" + id + "/SUBMIT"),
-      "IN_REVIEW",
-    );
-    assert.equal(await moderate(mod, id, "APPROVE"), "PUBLISHED");
+    let id = publishedId;
+    if (!id) {
+      id = await post(
+        company,
+        "/api/company/listings",
+        draft("CAPSTONE", title),
+        201,
+      );
+      assert.equal(
+        await post(company, "/api/company/listings/" + id + "/SUBMIT"),
+        "IN_REVIEW",
+      );
+      assert.equal(await moderate(mod, id, "APPROVE"), "PUBLISHED");
+    }
     await call(
       student,
       "PUT",
@@ -302,5 +305,5 @@ export function workflow(url, headers) {
       );
     }
   }
-  return { reports, categories, companyCall, accounts, approvals };
+  return { reports, categories, companyCall, accounts, approvals, moderate };
 }
