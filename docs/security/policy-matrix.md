@@ -15,7 +15,9 @@ The database uses the names agreed in V1. They map to the proposal like this:
 
 Issue #9 lists the names `FACULTY_OFFICE_DEPT`, `EXTERNAL_COMPANY` and `ADMIN_MODERATOR`. The team kept the V1 names above instead, and this table is the mapping.
 
-Verifying a UPRM email gives the account the global `STUDENT` role (US1); V19 gives it to UPRM accounts verified before that change. Company accounts get `COMPANY` only when a moderator approves their organization. `INSTITUTIONAL` and `MODERATOR` are granted by a moderator.
+First verification gives every UPRM member baseline global `STUDENT` permissions (US1), including office staff who may apply as students. V19 backfills previously verified members. Moderators grant `INSTITUTIONAL` and `MODERATOR` separately. Company access requires organization approval.
+
+Under #129, moderators must be able to revoke and restore `STUDENT` with an audit record. Login and repeat verification must preserve that decision. The moderator controls for this role remain pending.
 
 The December 11 decision for #129 makes STUDENT an initial grant. An active verified moderator may subsequently revoke or restore the global role with audit. Login and repeat verification must preserve that decision. At #152 head `9ceb49e`, the role service still rejects both moderator operations. The #129 implementation and security review are pending.
 

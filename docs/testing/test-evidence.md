@@ -30,15 +30,17 @@ Verification locks the user row and writes the initial global STUDENT role in th
 
 **Coverage limits.** Only the saved count exists at these revisions. Save/unsave/revisit record scanning depends on #23/#65. Finish the remaining listing/user endpoint inventory and human review before accepting #35 or #33. Organization application introductions exercise a different workflow from the team consent and pair-programming criteria in #52/#80. Integration requires a human teammate's review before #151 and a refreshed base/diff and CI check for #152 afterward.
 
-<a id="te-30"></a>
+<a id="te-32"></a>
 
-### TE-30 - Student role on UPRM email verification (#7/#36, US1)
+### TE-32 - Student role on UPRM email verification (#7/#36, US1)
 
 **Revision and scope.** December 11, 2026, branch `fix/student-role-on-verify`, stacked on `feat/issue-33-office-responses` (TE-29). A browser check found that a newly verified `@upr.edu` account had no role: `RegistrationService.verify()` marked the email verified but never assigned `STUDENT`, while the role service refuses to assign `STUDENT` because "student roles are managed at registration". The team chose to give every verified UPRM account the Student role. `verify()` now inserts the global `STUDENT` assignment for `UPRM_MEMBER` accounts in the same transaction (`ON CONFLICT DO NOTHING`); company accounts get no role. V19 gives the role to UPRM accounts that were verified before the change. Office staff also register with `@upr.edu`, so they also hold `STUDENT`; their office role still comes from a moderator.
 
 **Results.** Backend, macOS, Java 25, Docker Desktop and PostgreSQL 18.6 Testcontainers: `./mvnw clean verify` passed **287 tests** (BUILD SUCCESS). `correctCodeVerifiesEmail` now checks the Student role. The new `verifiedCompanyAccountDoesNotGetTheStudentRole` checks that a verified company account has no role. `FlywayUpgradeIntegrationTest` expects V19 and checks that the backfill gives the role only to verified UPRM accounts (not unverified UPRM or company accounts) and does not restore a revoked moderator role. A first run failed in test cleanup: verifying a company creates `company_application_owners` and registration rows that reference the organization, so `cleanDatabase` now deletes those first. No API change, so OpenAPI was not regenerated.
 
 **Limits.** No hosted CI result yet; teammate review pending. Existing sessions keep their old roles until the user signs in again.
+
+**December 11, 2026, #33/#70 correction.** On Windows with Java 25 and PostgreSQL Testcontainers, the implementation at `459164f84bc59c9778886b2e370a0c73c49a6570` passed 13/13 focused tests (`OfficeApplicationsIntegrationTest,OfficeOverviewIntegrationTest,ApplicationPrivacyIntegrationTest`) and 288/288 tests under Maven clean verify. Both opposite route families denied list, detail and contact actions. Office colleagues retained published/draft totals and listing metadata while their response total was zero and other posters' per-listing counts were null. [PR #154](https://github.com/1uismar33r0/Colegio_Connect/pull/154) targets the exact #151 branch for teammate security review. No new API fields or types.
 
 <a id="te-29"></a>
 

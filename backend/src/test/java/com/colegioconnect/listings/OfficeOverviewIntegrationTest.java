@@ -75,6 +75,15 @@ class OfficeOverviewIntegrationTest extends NegativeAuthorizationTestHarness {
         User student = activeVerifiedUser("office.respondent@upr.edu", Role.STUDENT);
         jdbc.update("INSERT INTO listing_responses (listing_id, user_id, status) "
                         + "VALUES (?, ?, 'ACTIVE')", published, student.getId());
+        var colleague = activeVerifiedUser("colleague.counts@upr.edu");
+        assign(colleague, Role.INSTITUTIONAL, first);
+        mockMvc.perform(get("/api/institution/overview").session(login(colleague, status().isOk())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stats.published").value(1))
+                .andExpect(jsonPath("$.stats.drafts").value(1))
+                .andExpect(jsonPath("$.stats.newResponses").value(0))
+                .andExpect(jsonPath("$.recent.length()").value(4))
+                .andExpect(jsonPath("$.recent[?(@.newResponses != null)]").isEmpty());
         var session = login(member, status().isOk());
 
         mockMvc.perform(get("/api/institution/overview").session(session))
