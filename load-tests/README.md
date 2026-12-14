@@ -1,0 +1,23 @@
+# Discovery workload · #25 / alias #66
+
+From the repository root, run `python load-tests/run.py` with Python 3.10+, Java 25, the checked-in Maven wrapper, and local Docker Compose v2. The command packages the backend, starts a fresh PostgreSQL 18.6 database, waits for Spring and database readiness, generates and verifies the fixture, runs k6, writes a sanitized JSON result under `docs/results/` and tears down the project even on threshold failure. Set `JAVA_HOME` to the Java 25 JDK. On Unix use `python3` if needed.
+
+For fixture verification alone, run `python load-tests/run.py --seed-only --anchor 2026-12-12`. Use the same UTC date for repeatability comparisons. The integrity query evaluates eligibility as of that date. The benchmark uses today's UTC date so that Spring's live clock and generated deadlines agree. Only disposable login credentials and their salts vary between runs. Stable IDs, owners, titles, categories, states and timestamps determine the listing digest.
+
+## Isolation and dataset
+
+The runner accepts no target URL, database connection or existing Compose project. It requires a local Docker socket, creates a unique project with an internal network, exposes no ports, and stores PostgreSQL data in tmpfs. The SQL checks the database name, a server marker and empty application tables inside the seed transaction. Seed-only mode attempts a second import and checks that the guard rejects it. The API and database each have a one-CPU limit, with 768 MiB and 512 MiB memory respectively. k6 runs separately without a container CPU cap. Only the disposable HTTP session cookie configuration differs from HTTPS deployment. No external mail is sent.
+
+The fixture contains 1,000 verified accounts, 50 organizations (25 companies, 15 offices, 10 departments), 25 student teams and 5,000 listings. Every publisher has a matching account type, role and organization or team relationship. Companies publish four supported categories, institutional publishers use all six, and team listings are capstone projects. Deterministic distributions include all seven lifecycle states, three trust labels, open and expired published listings, publication dates spread across 30 days, seven searchable topics and future deadlines spread across 90 days. The run records distributions, FK-backed eligibility counts and a digest for the listing rows.
+
+## Workload and evidence
+
+Each of 25 simulated students obtains a CSRF token and authenticates through the actual login endpoint. Setup confirms the session using `/api/auth/me`. An anonymous feed request must return 401 before the positive workload begins. The setup and expected denial are separate from measured discovery errors.
+
+All 25 VUs operate throughout a 30-second warm-up and a 120-second measurement window, using their own sessions and a 250 ms pause after each request. A ten-request cycle consists of four feed requests, three keyword searches, two filters and one paginated request. Offsetting the cycle by VU spreads the operations over time. Filters exercise category, source, organization and deadline. Pagination traverses pages 1 through 40. Each timed request checks HTTP 200 and the returned result shape. Keyword and filter cases also check result semantics. Unexpected denials, malformed responses, transport failures and HTTP errors count toward the error rate. The report includes 5xx separately.
+
+The combined discovery distribution uses k6 HTTP request duration (send, wait and receive). I3 requires p95 below 2,000 ms and errors below 1%. Throughput divides measured requests by 120 seconds. Docker CPU percent and memory usage are sampled for the API and database during warm-up and steady state. One full logical CPU corresponds to approximately 100% in Docker stats. Keep the raw samples and record observed sample peaks separately from container limits. The local run measures this configuration only.
+
+After integration, a maintainer can run **Actions → Local discovery workload → Run workflow**. The manual job builds its own disposable runner-local stack and uploads the result JSON, including threshold failures. The ordinary CI workflow continues to run backend, frontend and container regressions. For sprint comparisons retain the exact revision, UTC anchor, environment, image IDs and results under `docs/results/`.
+
+The [preliminary progress-report benchmark](https://github.com/1uismar33r0/Colegio_Connect/blob/deed8eb/docs/reports/progress/evidence/preliminary-performance-2026-11-10.md) informed the isolated project, synthetic session and separate warm-up procedures. Its authentication and recovery measurements cover different operations.

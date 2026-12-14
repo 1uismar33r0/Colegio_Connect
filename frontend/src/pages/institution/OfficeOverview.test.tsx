@@ -54,17 +54,21 @@ describe('University office Overview', () => {
     expect(api.getOfficeOverview).toHaveBeenCalledWith(undefined)
   })
 
-  it('shows Edit and no response count for drafts', async () => {
+  it('links drafts to opportunities and published entries to responses', async () => {
     renderOverview()
     const draft = (await screen.findByText('Fall Research Participation Study')).closest('tr')!
     expect(draft).toHaveTextContent('—')
     expect(draft).toHaveTextContent('Draft')
-    expect(
-      within(draft).getByRole('button', { name: 'Edit Fall Research Participation Study' }),
-    ).toBeDisabled()
+    expect(within(draft).getByRole('link', { name: 'My opportunities' })).toHaveAttribute(
+      'href',
+      '/institution/opportunities',
+    )
     const published = screen.getByText('Student Research Assistant').closest('tr')!
     expect(published).toHaveTextContent('3 new')
-    expect(within(published).getByRole('button', { name: /^Manage/ })).toBeInTheDocument()
+    expect(within(published).getByRole('link', { name: /^View responses/ })).toHaveAttribute(
+      'href',
+      '/institution/responses?applicants=' + fixtures.officeOverview.recent[1].id,
+    )
   })
 
   it('keeps the primary action at the top and links it to the publisher screen', () => {
